@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-DETHRACE_VERSION = v0.10.1
+DETHRACE_VERSION = v0.11.0
 DETHRACE_SITE = https://github.com/dethrace-labs/dethrace
 DETHRACE_SITE_METHOD = git
 DETHRACE_GIT_SUBMODULES = YES

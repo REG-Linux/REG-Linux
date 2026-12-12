@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] forold linux kernel definitions
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/90cc0693a9
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 90cc0693a9 (2016-05-28), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/uinput_gamepad.h b/src/uinput_gamepad.h
 index 1b32d3c..a512e11 100755
 --- a/src/uinput_gamepad.h

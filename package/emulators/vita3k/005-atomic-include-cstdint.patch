@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] atomic include cstdint
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 5fe806a621 (2026-10-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/vita3k/mem/include/mem/atomic.h
 +++ b/vita3k/mem/include/mem/atomic.h
 @@ -17,6 +17,7 @@

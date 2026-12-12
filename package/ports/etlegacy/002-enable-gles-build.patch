@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] enable gles build
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 95a41b1309 (2024-04-17), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/cmake/ETLSetupFeatures.cmake	2024-04-17 11:36:26.410011188 +0200
 +++ b/cmake/ETLSetupFeatures.cmake	2024-04-17 11:59:41.475667843 +0200
 @@ -10,9 +10,11 @@

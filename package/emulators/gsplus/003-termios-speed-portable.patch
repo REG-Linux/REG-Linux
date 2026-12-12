@@ -1,0 +1,30 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Date: Sat, 24 Oct 2026 07:41:31 +0200
+Subject: [PATCH] scc_unixdriver: read the termios speed with cfgetispeed()
+
+scc_unixdriver.c prints termios_buf.c_ispeed, a glibc-only field (musl
+calls it __c_ispeed), so it fails to build on musl. Use the POSIX
+cfgetispeed() accessor instead; the values are only printed.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/gsplus/src/scc_unixdriver.c
++++ b/gsplus/src/scc_unixdriver.c
+@@ -83,7 +83,7 @@
+ 
+ #if 1
+ 	printf("baudrate: %d, iflag:%x, oflag:%x, cflag:%x, lflag:%x\n",
+-		(int)termios_buf.c_ispeed, (int)termios_buf.c_iflag,
++		(int)cfgetispeed(&termios_buf), (int)termios_buf.c_iflag,
+ 		(int)termios_buf.c_oflag, (int)termios_buf.c_cflag,
+ 		(int)termios_buf.c_lflag);
+ #endif
+@@ -125,7 +125,7 @@
+ #endif
+ 
+ 	printf("fd: %d, baudrate: %d, iflag:%x, oflag:%x, cflag:%x, lflag:%x\n",
+-		fd, (int)termios_buf.c_ispeed, (int)termios_buf.c_iflag,
++		fd, (int)cfgetispeed(&termios_buf), (int)termios_buf.c_iflag,
+ 		(int)termios_buf.c_oflag, (int)termios_buf.c_cflag,
+ 		(int)termios_buf.c_lflag);
+ 	ret = tcsetattr(fd, TCSANOW, &termios_buf);

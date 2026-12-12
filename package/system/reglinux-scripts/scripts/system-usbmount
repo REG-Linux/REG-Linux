@@ -1,15 +1,27 @@
-#!/bin/sh
+#!/bin/dash
 
-# the aim of this script
-# is to make things happend in this way :
+# the aim of this script is to make things happend in this way:
 # udev
 # mounting /userdata
 # mounting other devices
 #
 # because:
-# 1) there are 2 drivers for ntfs ; not the 2 are possible at the same time
+# 1) there are 2 drivers for ntfs; not the 2 are possible at the same time
 # 2) for ntfs, if the device is not correctly removed, we've to try to fix (ntfsfix) or fallback in case of error, and the device must not be mounted
 # 3) for some others actions, such as /dev/mmcblk0p3 fs growing, it must not be mounted
+
+# a partition of a disk with Android on it (a handheld's eMMC with its stock OS): never mounted
+android_disk_part() {
+    D="${DEVNAME#/dev/}"
+    [ -n "${D}" ] && [ -e "/sys/class/block/${D}/partition" ] || return 1
+    DISK=$(basename "$(dirname "$(readlink -f "/sys/class/block/${D}")")")
+    for U in /sys/block/"${DISK}"/"${DISK}"*/uevent; do
+        [ -e "${U}" ] && sed -n "s|^PARTNAME=||p" "${U}"
+    done | grep -qxE '(recovery|super|vbmeta|misc|frp|dtbo|system|vendor)(_[ab])?'
+}
+if test "$1" = "add" && android_disk_part; then
+    exit 0
+fi
 
 # if share is already mounted, just use the basic usbmount
 if test -e /var/run/system.share.mounted; then

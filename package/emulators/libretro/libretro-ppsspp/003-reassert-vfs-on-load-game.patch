@@ -1,4 +1,5 @@
-Re-assert the assets VFS on every retro_load_game.
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Re-assert the assets VFS on every retro_load_game.
 
 retro_init() registers g_VFS and retro_unload_game() clears it, but the
 libretro lifecycle allows many load/unload pairs per init. A host that
@@ -7,12 +8,16 @@ player) therefore loses the VFS after the first game: PPGe fails with
 "Missing filesystem for 'ppge_atlas.zim'" and retries per frame, so any
 title that opens a PSP system dialog drops below 2 fps on relaunch.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 668af86e9f (2026-08-12), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
 --- a/libretro/libretro.cpp
 +++ b/libretro/libretro.cpp
-@@ -1187,6 +1187,12 @@
-    { NULL, 0 }
- };
+@@ -1201,6 +1201,12 @@
+ // RetroLogCallback's handle, so retro_deinit() can remove it
+ static int log_callback_handle = -1;
  
 +/* REG-Linux: retro_init() computes the assets base directory into a LOCAL
 + * and registers it with g_VFS. retro_unload_game() clears g_VFS. A host that
@@ -23,15 +28,15 @@ diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
  void retro_init(void)
  {
     TimeInit();
-@@ -1294,6 +1300,7 @@
-    g_Config.bDiscordRichPresence = false;
+@@ -1317,6 +1323,7 @@
+    g_Config.nandRootDirectory = GetSysDirectory(PSPDirectories::DIRECTORY_NAND);
  
     g_VFS.Register("", new DirectoryReader(retro_base_dir));
 +   reg_vfs_base_dir = retro_base_dir;
  
     g_threadManager.Init(cpu_info.num_cores, cpu_info.logical_cpu_count);
  
-@@ -1513,6 +1520,27 @@
+@@ -1594,6 +1601,27 @@
        return false;
     }
  

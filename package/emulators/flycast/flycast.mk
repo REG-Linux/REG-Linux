@@ -30,6 +30,11 @@ FLYCAST_DEPENDENCIES += libao libminiupnpc
 
 FLYCAST_SUPPORTS_IN_SOURCE_BUILD = NO
 
+# Target kernel page size, for board/reglinux/patches/aarch64_16k/flycast/002-page-size-16k.patch
+# (16K boards only; 4K boards keep upstream's behaviour)
+ifneq ($(BR2_ARM64_PAGE_SIZE_16K)$(BR2_ARM64_PAGE_SIZE_64K),)
+FLYCAST_CONF_OPTS += -DPAGE_SIZE=$(REGLINUX_HOST_PAGE_SIZE)
+endif
 FLYCAST_CONF_OPTS += -DCMAKE_BUILD_TYPE=Release
 FLYCAST_CONF_OPTS += -DBUILD_SHARED_LIBS=OFF
 FLYCAST_CONF_OPTS += -DLIBRETRO=OFF

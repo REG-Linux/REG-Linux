@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] enable flto auto
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 79549aeca0 (2025-10-19), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/libretro/Makefile	2025-10-16 10:32:32.854922839 +0800
 +++ b/libretro/Makefile	2025-10-16 10:33:13.785460177 +0800
 @@ -2,7 +2,7 @@

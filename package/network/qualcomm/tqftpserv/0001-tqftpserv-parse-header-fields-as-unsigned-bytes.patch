@@ -1,5 +1,5 @@
 From 5ac087c72b64c2c4c9a483546b96ad2ae5ed947d Mon Sep 17 00:00:00 2001
-From: Romain TISSERAND <romain@playdigious.com>
+From: Romain TISSERAND <romain.tisserand@gmail.com>
 Date: Sun, 4 Oct 2026 01:35:01 +0200
 Subject: [PATCH] tqftpserv: parse header fields as unsigned bytes
 
@@ -12,6 +12,8 @@ PD never loads wlanmdsp.mbn ("User-PD grace timer expired for
 wlan_process").
 
 Cast the bytes to uint8_t before combining them.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
  tqftpserv.c | 14 +++++++-------
  1 file changed, 7 insertions(+), 7 deletions(-)

@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] sdl2gfx
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/8a2c1cc39d
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 8a2c1cc39d (2020-05-01), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile b/Makefile
 index ed4bff6..07fe1a4 100644
 --- a/Makefile

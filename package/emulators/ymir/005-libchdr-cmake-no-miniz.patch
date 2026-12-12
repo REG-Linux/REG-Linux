@@ -1,16 +1,22 @@
-Use system zstd via pkg-config (no zstdConfig.cmake shipped) and build the
-miniz dependency from the bundled libchdr/deps/miniz-3.1.1 sources instead
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Use system zstd via pkg-config (no zstdConfig.cmake shipped) and build the
+
+miniz dependency from the bundled libchdr/deps/miniz-3.1.2 sources instead
 of looking for an external vcpkg miniz package.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 61b951a7ad (2026-05-09), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/vendor/libchdr/CMakeLists.txt
 +++ b/vendor/libchdr/CMakeLists.txt
 @@ -2,9 +2,19 @@
-     add_subdirectory(libchdr/deps/miniz-3.1.1 EXCLUDE_FROM_ALL)
+     add_subdirectory(libchdr/deps/miniz-3.1.2 EXCLUDE_FROM_ALL)
      add_subdirectory(libchdr/deps/zstd-1.5.7 EXCLUDE_FROM_ALL)
  else ()
 -    find_package(miniz CONFIG REQUIRED)
 +    if (NOT TARGET miniz)
-+        add_subdirectory(libchdr/deps/miniz-3.1.1 EXCLUDE_FROM_ALL)
++        add_subdirectory(libchdr/deps/miniz-3.1.2 EXCLUDE_FROM_ALL)
 +    endif()
 +    if (NOT TARGET miniz::miniz)
 +        add_library(miniz::miniz ALIAS miniz)

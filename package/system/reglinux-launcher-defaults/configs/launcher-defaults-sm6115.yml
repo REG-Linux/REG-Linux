@@ -5,14 +5,14 @@ pcenginecd:
   emulator: libretro
   core:     pce
 nds:
-  emulator: libretro
-  core:     melondsds
+  emulator: melonds
+  core:     melonds
 fmtowns:
   emulator: libretro
   core:     mame
 ps2:
-  emulator: libretro
-  core:     play
+  emulator: pcsx2
+  core:     pcsx2
 jaguar:
   emulator: bigpemu
   core:     bigpemu

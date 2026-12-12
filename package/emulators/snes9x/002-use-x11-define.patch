@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] use x11 define
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/d56e6f2df8
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit d56e6f2df8 (2023-10-09), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/qt/src/EmuCanvasOpenGL.cpp	2023-10-09 15:40:38.129062568 +0200
 +++ b/qt/src/EmuCanvasOpenGL.cpp	2023-10-09 15:43:42.921095743 +0200
 @@ -6,10 +6,12 @@

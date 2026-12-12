@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] capsimage legacy types
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 64b4c8f3e9 (2026-08-06), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/floppy_ipf.c
 +++ b/src/floppy_ipf.c
 @@ -31,6 +31,9 @@

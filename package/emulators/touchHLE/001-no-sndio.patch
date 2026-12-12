@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] no sndio
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit cf6f843d7a (2026-08-30), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/audio/openal_soft_wrapper/build.rs
 +++ b/src/audio/openal_soft_wrapper/build.rs
 @@ -57,7 +57,7 @@ fn main() {

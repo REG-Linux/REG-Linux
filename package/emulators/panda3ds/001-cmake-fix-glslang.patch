@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] cmake fix glslang
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 1672f82560 (2024-11-23), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2024-11-22 01:52:43.000000000 +0100
 +++ b/CMakeLists.txt	2024-11-23 23:21:50.497113277 +0100
 @@ -452,8 +452,7 @@

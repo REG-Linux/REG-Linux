@@ -4,3 +4,11 @@ config BR2_PACKAGE_REGLINUX_BEZELS
           REG Linux bezels
 
 	  https://github.com/REG-Linux/REG-bezel
+
+config BR2_PACKAGE_REGLINUX_BEZELS_BOARD_SYSTEMS_ONLY
+	bool "Only the bezels of the systems the board ships"
+	depends on BR2_PACKAGE_REGLINUX_BEZELS
+	help
+	  Drop the system bezels whose system has no roms directory in
+	  datainit. Saves boot partition space on boards with a small
+	  one.

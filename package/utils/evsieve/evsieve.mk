@@ -22,8 +22,14 @@ define EVSIEVE_POST_INSTALL_CMDS
 	$(INSTALL) -D -m 0755 $(BR2_EXTERNAL_REGLINUX_PATH)/package/utils/evsieve/evsieve-merge-devices \
  		$(TARGET_DIR)/usr/bin/evsieve-merge-devices
 	$(TARGET_STRIP) -s $(TARGET_DIR)/usr/bin/evsieve
-	$(INSTALL) -D -m 0755 $(BR2_EXTERNAL_REGLINUX_PATH)/package/utils/evsieve/evsieve-helper $(TARGET_DIR)/usr/bin/evsieve-helper
+	$(INSTALL) -D -m 0755 $(@D)/evsieve-helper $(TARGET_DIR)/usr/bin/evsieve-helper
 endef
+
+define EVSIEVE_BUILD_HELPER
+	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) -Wall -Wextra \
+		-o $(@D)/evsieve-helper $(EVSIEVE_PKGDIR)/evsieve-helper.c
+endef
+EVSIEVE_POST_BUILD_HOOKS += EVSIEVE_BUILD_HELPER
 
 EVSIEVE_POST_INSTALL_TARGET_HOOKS += EVSIEVE_STRIP_BINARY
 EVSIEVE_POST_INSTALL_TARGET_HOOKS += EVSIEVE_POST_INSTALL_CMDS

@@ -1,4 +1,5 @@
-Fix build against Boost < 1.86
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Fix build against Boost < 1.86
 
 boost::container::erase_if() was only added in Boost 1.86, while Buildroot
 still ships Boost 1.83, so sanitizing the Vulkan instance layer list fails to
@@ -9,6 +10,10 @@ boost::container::static_vector).
 Also include <algorithm> and <cstring> explicitly, as std::find_if and
 std::strcmp were only reached through the precompiled header.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit b53bce1c73 (2026-09-09), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/video_core/renderer_vulkan/vk_platform.cpp
 +++ b/src/video_core/renderer_vulkan/vk_platform.cpp
 @@ -14,6 +14,8 @@

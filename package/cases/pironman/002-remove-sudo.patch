@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] remove sudo
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/f398796002
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit f398796002 (2024-02-24), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/pironman/main.py b/pironman/main.py
 index ee3820a7bd..6ee63a43b3 100644
 --- a/pironman/main.py

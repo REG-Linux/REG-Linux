@@ -1,4 +1,5 @@
-Extend the Windows x64->ARM64 host-shader-cc workaround to Linux cross builds
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Extend the Windows x64->ARM64 host-shader-cc workaround to Linux cross builds
 
 xenia-shader-cc (a build-time host tool: GLSL/XeSL -> SPIR-V -> .h codegen,
 run *during* the build itself via XeniaHelpers.cmake custom commands) must
@@ -56,6 +57,10 @@ without going through this Buildroot package produces).
 
 Signed-off-by: Carlos Martins <cjom@reglinux.org>
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ Signed-off-by above (Carlos Martins, cjom)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/third_party/CMakeLists.txt
 +++ b/third_party/CMakeLists.txt
 @@ -187,11 +187,22 @@

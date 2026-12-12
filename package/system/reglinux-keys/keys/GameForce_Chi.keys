@@ -1,0 +1,16 @@
+# Button 1 (Volume -)
+BTN_TRIGGER_HAPPY1  1  volume -5
+
+# Button 2 (Volume +)
+BTN_TRIGGER_HAPPY2  1  volume +5
+
+# Button 1 + Button 2 (mute toggle)
+BTN_TRIGGER_HAPPY1+BTN_TRIGGER_HAPPY2  1  mute
+
+# HK + Button 1 (Brightness -)
+BTN_TRIGGER_HAPPY1+BTN_TRIGGER_HAPPY3  1  brightness -5
+
+# HK + Button 2 (Brightness +)
+BTN_TRIGGER_HAPPY2+BTN_TRIGGER_HAPPY3  1  brightness +5
+
+KEY_POWER                        * power

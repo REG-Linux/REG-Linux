@@ -1,5 +1,9 @@
 config BR2_PACKAGE_REGLINUX_TEST
 	bool "reglinux-test"
+	# Disabled: Python (python3 + pyyaml + pillow on the target only for
+	# this). To be rewritten in Rust, probably inside regmsg; see the
+	# "Rewrite" section of README.md. Sources kept as the reference.
+	depends on BR2_BROKEN
 	select BR2_PACKAGE_PYTHON3
 	select BR2_PACKAGE_PYTHON_PYYAML
 	select BR2_PACKAGE_PYTHON_PILLOW
@@ -25,3 +29,5 @@ config BR2_PACKAGE_REGLINUX_TEST_WL_PROBE
 	  wayland-protocols + host-wayland-scanner build.
 
 endif
+
+comment "reglinux-test disabled, to be rewritten (see its README.md)"

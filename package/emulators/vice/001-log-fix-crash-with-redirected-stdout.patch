@@ -1,4 +1,4 @@
-From: REG-Linux <cjom@reglinux.org>
+From: cjom <cjom@reglinux.org>
 Subject: [PATCH] log: fix crash when stdout is not a terminal
 
 Backport of upstream r46240 (bug #2259) and r46177 (bug #2240).

@@ -1,4 +1,5 @@
-Honor SYSROOT and SYSTEM_PROCESSOR env vars for CMake's own cross detection
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Honor SYSROOT and SYSTEM_PROCESSOR env vars for CMake's own cross detection
 
 run_cmake_configure() already reads CC/CXX from the environment so a cross
 compiler wrapper can be swapped in, but never tells CMake's own
@@ -38,6 +39,10 @@ and braces.
 
 Signed-off-by: Carlos Martins <cjom@reglinux.org>
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ Signed-off-by above (Carlos Martins, cjom)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/xenia-build.py
 +++ b/xenia-build.py
 @@ -879,6 +879,43 @@

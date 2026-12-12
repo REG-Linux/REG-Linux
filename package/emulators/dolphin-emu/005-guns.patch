@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] guns
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1d6ce9ef82
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1d6ce9ef82 (2022-11-05), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Source/Core/InputCommon/ControllerInterface/evdev/evdev.cpp b/Source/Core/InputCommon/ControllerInterface/evdev/evdev.cpp
 index 10be6d8..bab0f99 100644
 --- a/Source/Core/InputCommon/ControllerInterface/evdev/evdev.cpp

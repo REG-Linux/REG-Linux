@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] configpath
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/564d2db8cf
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 564d2db8cf (2021-01-20), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/paths.c b/src/paths.c
 index 7548115..f37fc7a 100644
 --- a/src/paths.c

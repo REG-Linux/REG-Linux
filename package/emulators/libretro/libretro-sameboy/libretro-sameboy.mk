@@ -4,7 +4,7 @@
 #
 ################################################################################
 # Version: Release 1.0.4 on Oct 9, 2026
-LIBRETRO_SAMEBOY_VERSION = v1.0.4
+LIBRETRO_SAMEBOY_VERSION = v1.0.5
 LIBRETRO_SAMEBOY_SITE = $(call github,LIJI32,SameBoy,$(LIBRETRO_SAMEBOY_VERSION))
 LIBRETRO_SAMEBOY_LICENSE = Expat
 LIBRETRO_SAMEBOY_DEPENDENCIES = host-rgbds host-xxd host-util-linux

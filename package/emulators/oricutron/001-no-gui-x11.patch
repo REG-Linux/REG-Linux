@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] no gui x11
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 5698b14b06 (2024-06-03), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2024-06-03 22:32:01.053033241 +0200
 +++ b/CMakeLists.txt	2024-06-03 22:32:09.696860132 +0200
 @@ -94,7 +94,7 @@

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] build 68k tables
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit af817228a5 (2026-01-29), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile.libretro b/Makefile.libretro
 index 4b3bc0d..1040cea 100644
 --- a/Makefile.libretro

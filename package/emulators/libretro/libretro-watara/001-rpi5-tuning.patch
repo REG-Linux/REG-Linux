@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] rpi5 tuning
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/893451f4d8
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 893451f4d8 (2023-12-02), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/platform/libretro/Makefile b/platform/libretro/Makefile
 index af5e61b779..1f317f81c0 100644
 --- a/platform/libretro/Makefile

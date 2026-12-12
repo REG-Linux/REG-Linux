@@ -403,10 +403,10 @@ index 0000000..6f8a2b2
 2.47.1
 --- a/Makefiles/Makefile.UNIX	2025-01-26 14:10:00.080824500 +0100
 +++ b/Makefiles/Makefile.UNIX	2025-01-26 14:10:22.668386446 +0100
-@@ -73,7 +73,7 @@
- #
+@@ -72,7 +72,7 @@
 
  PLATFORM_CXXFLAGS = $(SDL2_CFLAGS) -O3
+ PLATFORM_TEST_LDFLAGS = -lz -lstdc++ -lm -lpthread
 -PLATFORM_LDFLAGS = $(SDL2_LIBS) -lGL -lGLU -lz -lm -lstdc++ -lpthread
 +PLATFORM_LDFLAGS = $(SDL2_LIBS) -lGL -lGLU -lz -lm -lstdc++ -lpthread -ludev
  PLATFORM_BINARY_EXTENSION =

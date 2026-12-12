@@ -1,4 +1,4 @@
-From: REG-Linux <cjom@reglinux.org>
+From: Romain TISSERAND <romain.tisserand@gmail.com>
 Subject: [PATCH] build: cross-compilation fixes
 
 Lets the libretro MAME build be driven by an external toolchain:
@@ -8,6 +8,10 @@ NO_USE_BGFX_KHRONOS switch, NO_USE_PULSEAUDIO for the retro OSD, and
 minimp3 HAVE_SSE guards.
 
 Refreshed against lrmame0289 (all hunks previously applied with fuzz).
+
+Rebased by cjom for later MAME versions.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 
 --- a/3rdparty/minimp3/minimp3.h	2026-07-31 18:42:46.000000000 +0100
 +++ b/3rdparty/minimp3/minimp3.h	2026-08-13 21:38:46.468769074 +0100

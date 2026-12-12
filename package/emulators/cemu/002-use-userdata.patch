@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] use userdata
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/62abadc351
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 62abadc351 (2022-08-24), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/Cemu/Logging/CemuLogging.cpp b/src/Cemu/Logging/CemuLogging.cpp
 index 28a86427f6..a4f78b6d94 100644
 --- a/src/Cemu/Logging/CemuLogging.cpp

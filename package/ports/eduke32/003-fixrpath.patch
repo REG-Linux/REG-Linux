@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] fixrpath
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/d4feb46075
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit d4feb46075 (2022-09-22), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Common.mak b/Common.mak
 index 7fba3da..4a87a4a 100644
 --- a/Common.mak

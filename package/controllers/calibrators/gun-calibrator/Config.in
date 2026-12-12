@@ -1,0 +1,4 @@
+config BR2_PACKAGE_GUN_CALIBRATOR
+	bool "gun-calibrator"
+	help
+	  gun calibration support

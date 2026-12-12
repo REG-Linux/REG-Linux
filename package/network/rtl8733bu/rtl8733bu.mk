@@ -21,5 +21,13 @@ define RTL8733BU_INSTALL_MODPROBE_CONF
 endef
 RTL8733BU_POST_INSTALL_TARGET_HOOKS += RTL8733BU_INSTALL_MODPROBE_CONF
 
+# The chip comes back deaf from deep sleep: take WiFi and Bluetooth down
+# around suspend (no-op when 8733bu is not loaded)
+define RTL8733BU_INSTALL_SLEEP_HOOK
+	$(INSTALL) -m 0755 -D $(RTL8733BU_PKGDIR)/50-rtl8733bu \
+		$(TARGET_DIR)/etc/pm/sleep.d/50-rtl8733bu
+endef
+RTL8733BU_POST_INSTALL_TARGET_HOOKS += RTL8733BU_INSTALL_SLEEP_HOOK
+
 $(eval $(kernel-module))
 $(eval $(generic-package))

@@ -14,21 +14,19 @@ IKEMEN_LICENSE_FILES = LICENSE
 
 IKEMEN_DEPENDENCIES = libgtk3 sdl2 libgl
 
-# GOFLAGS="-modcacherw" is used to fix directory permissions to make sure cleanbuild works.
+# Ikemen builds in module mode. GOFLAGS="-modcacherw" is used to fix directory
+# permissions to make sure cleanbuild works.
 # For details see: https://github.com/golang/go/issues/27161 https://github.com/golang/go/issues/27455
-HOST_GO_COMMON_ENV = GOFLAGS="-mod=mod -modcacherw" \
-		     GO111MODULE=on \
-		     GOPROXY=direct \
-		     GOROOT="$(HOST_GO_ROOT)" \
-		     GOPATH="$(HOST_GO_GOPATH)" \
-		     GOCACHE="$(HOST_GO_TARGET_CACHE)" \
-		     GOMODCACHE="$(@D)" \
-		     PATH=$(BR_PATH) \
-		     GOBIN= \
-		     CGO_ENABLED=$(HOST_GO_CGO_ENABLED)
+# Keep this local to ikemen: redefining HOST_GO_COMMON_ENV here changed the Go
+# environment of every Go package (rclone then left its vendor dir and failed).
+# Later assignments win, so this overrides the matching HOST_GO_TARGET_ENV ones.
+IKEMEN_GO_MOD_ENV = \
+	GOFLAGS="-mod=mod -modcacherw" \
+	GOPROXY=direct \
+	GOMODCACHE="$(@D)"
 
 define IKEMEN_BUILD_CMDS
-	$(HOST_GO_TARGET_ENV) $(MAKE) -C $(@D) -f Makefile Ikemen_GO_Linux
+	$(HOST_GO_TARGET_ENV) $(IKEMEN_GO_MOD_ENV) $(MAKE) -C $(@D) -f Makefile Ikemen_GO_Linux
 endef
 
 define IKEMEN_INSTALL_TARGET_CMDS

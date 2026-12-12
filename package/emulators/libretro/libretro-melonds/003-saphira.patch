@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] saphira
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/0a3b538c82
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 0a3b538c82 (2021-02-25), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Makefile	2024-05-30 12:01:45.547693955 +0200
 +++ b/Makefile	2024-05-30 12:02:38.140825778 +0200
 @@ -254,6 +254,19 @@

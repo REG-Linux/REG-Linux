@@ -1,3 +1,12 @@
+From: Lbrpdx <lionel.bringuier@gmail.com>
+Subject: [PATCH] paths
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/6c64d95f1b
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 6c64d95f1b (2023-08-07), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff '--color=auto' -uri hurrican-lbrpdx/Hurrican/src/Main.cpp hurrican-67da195a2fea7cb43202626a18f13357ac6adac2/Hurrican/src/Main.cpp
 --- hurrican-lbrpdx/Hurrican/src/Main.cpp	2023-08-02 08:11:47.000000000 -0700
 +++ hurrican-67da195a2fea7cb43202626a18f13357ac6adac2/Hurrican/src/Main.cpp	2023-08-07 17:31:30.331188767 -0700

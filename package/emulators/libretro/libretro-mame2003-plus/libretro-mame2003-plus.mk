@@ -36,6 +36,11 @@ LIBRETRO_MAME2003_PLUS_EXTRA_ARGS = HAS_CYCLONE=1 HAS_DRZ80=1
 else ifeq ($(BR2_cortex_a7),y)
 LIBRETRO_MAME2003_PLUS_PLATFORM = classic_armv7_a7
 LIBRETRO_MAME2003_PLUS_EXTRA_ARGS = HAS_CYCLONE=1 HAS_DRZ80=1
+
+# any other 32-bit ARM board builds the generic "armv*" platform, which
+# compiles the DrZ80 Z80 core (GPL-2.0); the named platforms above do not
+else ifeq ($(BR2_arm),y)
+LIBRETRO_MAME2003_PLUS_LICENSE += , GPL-2.0 (DrZ80)
 endif
 
 define LIBRETRO_MAME2003_PLUS_BUILD_CMDS

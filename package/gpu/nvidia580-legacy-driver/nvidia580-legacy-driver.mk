@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-NVIDIA580_LEGACY_DRIVER_VERSION = 580.119.02
+NVIDIA580_LEGACY_DRIVER_VERSION = 580.178.04
 NVIDIA580_LEGACY_DRIVER_SUFFIX = $(if $(BR2_x86_64),_64)
 NVIDIA580_LEGACY_DRIVER_SITE = \
     http://download.nvidia.com/XFree86/Linux-x86$(NVIDIA580_LEGACY_DRIVER_SUFFIX)/$(NVIDIA580_LEGACY_DRIVER_VERSION)
@@ -28,20 +28,20 @@ NVIDIA580_LEGACY_DRIVER_EXTRACT_DEPENDENCIES = host-zstd
 # are build dependencies of packages that depend on nvidia-driver, so
 # they should be built prior to those packages, and the only simple
 # way to do so is to make nvidia-driver depend on them.
-#batocera enable nvidia-driver and mesa3d to coexist in the same fs
+# REG: enable nvidia-driver and mesa3d to coexist in the same fs
 NVIDIA580_LEGACY_DRIVER_DEPENDENCIES = mesa3d xlib_libX11 xlib_libXext libglvnd \
     nvidia470-legacy-driver
 
 # NVIDIA580_LEGACY_DRIVER_PROVIDES = libgl libegl libgles
 
-# batocera modified to suport the vendor-neutral "dispatching" API/ABI
+# REG: modified to suport the vendor-neutral "dispatching" API/ABI
 #   https://github.com/aritger/linux-opengl-abi-proposal/blob/master/linux-opengl-abi-proposal.txt
-#batocera generic GL libraries are provided by libglvnd
-#batocera only vendor version are installed
+# REG: generic GL libraries are provided by libglvnd
+# REG: only vendor version are installed
 NVIDIA580_LEGACY_DRIVER_LIBS_GL = \
 	libGLX_nvidia.so.$(NVIDIA580_LEGACY_DRIVER_VERSION)
 
-# batocera don't take the libEGL.so.1.1.0 library
+# REG: don't take the libEGL.so.1.1.0 library
 # or the libEGL.so.$(NVIDIA580_LEGACY_DRIVER_VERSION)
 # this is provided by libglvnd
 NVIDIA580_LEGACY_DRIVER_LIBS_EGL = \
@@ -51,19 +51,20 @@ NVIDIA580_LEGACY_DRIVER_LIBS_GLES = \
 	libGLESv1_CM_nvidia.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
 	libGLESv2_nvidia.so.$(NVIDIA580_LEGACY_DRIVER_VERSION)
 
-#batocera libnvidia-egl-wayland soname bump
+# REG: libnvidia-egl-wayland soname bump
+# No libnvidia-rtcore: Vulkan ray tracing, which Maxwell, Pascal and
+# Volta only run in software; glcore dlopen()s it and goes without.
 NVIDIA580_LEGACY_DRIVER_LIBS_MISC = \
     libnvidia-allocator.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
 	libnvidia-api.so.1 \
 	libnvidia-cfg.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
 	libnvidia-eglcore.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
-	libnvidia-egl-gbm.so.1.1.2 \
+	libnvidia-egl-gbm.so.1.1.3 \
 	libnvidia-egl-wayland.so.1.1.20 \
 	libnvidia-glcore.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
 	libnvidia-glsi.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
 	libnvidia-glvkspirv.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
 	libnvidia-gpucomp.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
-	libnvidia-rtcore.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
 	libnvidia-tls.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
 	libnvidia-ml.so.$(NVIDIA580_LEGACY_DRIVER_VERSION) \
 	libnvidia-wayland-client.so.$(NVIDIA580_LEGACY_DRIVER_VERSION)
@@ -74,7 +75,7 @@ NVIDIA580_LEGACY_DRIVER_LIBS += \
 	$(NVIDIA580_LEGACY_DRIVER_LIBS_GLES) \
 	$(NVIDIA580_LEGACY_DRIVER_LIBS_MISC)
 
-# batocera 32bit libraries (only usable with a 32-bit runtime; see
+# REG: 32bit libraries (only usable with a 32-bit runtime; see
 # BR2_PACKAGE_REGLINUX_NVIDIA_32BIT)
 ifeq ($(BR2_PACKAGE_REGLINUX_NVIDIA_32BIT),y)
 NVIDIA580_LEGACY_DRIVER_32 = \
@@ -97,9 +98,9 @@ define NVIDIA580_LEGACY_DRIVER_INSTALL_GL_DEV
 	$(SED) 's:__GENERATED_BY__:Buildroot:' $(STAGING_DIR)/usr/lib/libGL.la
 	$(SED) 's:__LIBGL_PATH__:/usr/lib:' $(STAGING_DIR)/usr/lib/libGL.la
 	$(SED) 's:-L[^[:space:]]\+::' $(STAGING_DIR)/usr/lib/libGL.la
-	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_BATOCERA_PATH)/package/nvidia-driver/gl.pc \
+	$(INSTALL) -D -m 0644 $(NVIDIA580_LEGACY_DRIVER_PKGDIR)/gl.pc \
 	    $(STAGING_DIR)/usr/lib/pkgconfig/gl.pc
-	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_BATOCERA_PATH)/package/nvidia-driver/egl.pc \
+	$(INSTALL) -D -m 0644 $(NVIDIA580_LEGACY_DRIVER_PKGDIR)/egl.pc \
 	    $(STAGING_DIR)/usr/lib/pkgconfig/egl.pc
 endef
 
@@ -113,7 +114,7 @@ NVIDIA580_LEGACY_DRIVER_LIBS += \
 endif
 
 # We refer to the destination path; the origin file has no directory component
-# batocera libnvidia-wfb removed in 418.43
+# REG: libnvidia-wfb removed in 418.43
 NVIDIA580_LEGACY_DRIVER_X_MODS = \
 	drivers/nvidia_drv.so
 #	libnvidia-wfb.so.$(NVIDIA580_LEGACY_DRIVER_VERSION)
@@ -204,7 +205,7 @@ define NVIDIA580_LEGACY_DRIVER_INSTALL_LIBS
 	)
 endef
 
-# batocera install 32bit libraries
+# REG: install 32bit libraries
 define NVIDIA580_LEGACY_DRIVER_INSTALL_32
 	$(foreach lib,$(NVIDIA580_LEGACY_DRIVER_32),\
 		$(INSTALL) -D -m 0644 $(@D)/32/$(lib) $(1)/lib32/nvidia-580-legacy/$(notdir $(lib))
@@ -221,7 +222,7 @@ define NVIDIA580_LEGACY_DRIVER_INSTALL_32
 	)
 endef
 
-# batocera nvidia libs are runtime linked via libglvnd
+# REG: nvidia libs are runtime linked via libglvnd
 # For staging, install libraries and development files
 # define NVIDIA580_LEGACY_DRIVER_INSTALL_STAGING_CMDS
 # 	$(call NVIDIA580_LEGACY_DRIVER_INSTALL_LIBS,$(STAGING_DIR))
@@ -243,11 +244,11 @@ define NVIDIA580_LEGACY_DRIVER_INSTALL_TARGET_CMDS
 # install nvidia-modprobe, required
 	$(INSTALL) -D -m 0755 $(@D)/nvidia-modprobe $(TARGET_DIR)/usr/bin/nvidia-modprobe
 
-# batocera install files needed by Vulkan
+# REG: install files needed by Vulkan
 	$(INSTALL) -D -m 0644 $(@D)/nvidia_layers.json \
 		$(TARGET_DIR)/usr/share/vulkan/implicit_layer.d/nvidia580_legacy_layers.json
 
-# batocera install files needed by libglvnd etc
+# REG: install files needed by libglvnd etc
 	$(INSTALL) -D -m 0644 $(@D)/10_nvidia.json \
 		$(TARGET_DIR)/usr/share/glvnd/egl_vendor.d/10_nvidia580_legacy.json
 	$(INSTALL) -D -m 0644 $(@D)/10_nvidia_wayland.json \

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix vmand missing vl parameter gcc15
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit c0e6bb96f1 (2026-09-28), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -473,6 +473,16 @@

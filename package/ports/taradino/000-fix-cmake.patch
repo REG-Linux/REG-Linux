@@ -1,11 +1,18 @@
---- a/CMakeLists.txt	2025-08-11 13:52:33.670981274 +0200
-+++ b/CMakeLists.txt	2025-08-11 13:53:11.481816728 +0200
-@@ -47,7 +47,7 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Link SDL2_mixer by name: Buildroot's SDL2_mixer provides no CMake target.
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 74f2461a66 (2025-08-11), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -74,7 +74,7 @@
  target_link_libraries(taradino PRIVATE
  	$<TARGET_NAME_IF_EXISTS:SDL2::SDL2main>
  	$<IF:$<TARGET_EXISTS:SDL2::SDL2>,SDL2::SDL2,SDL2::SDL2-static>
 -	$<IF:$<TARGET_EXISTS:SDL2_mixer::SDL2_mixer>,SDL2_mixer::SDL2_mixer,SDL2_mixer::SDL2_mixer-static>
 +	SDL2_mixer
+ 	$<$<BOOL:${TARADINO_ASAN}>:ASAN::ASAN>
  )
- target_compile_definitions(taradino PRIVATE PACKAGE_STRING="${TARADINO_TITLE} ${CMAKE_PROJECT_VERSION}")
- target_compile_definitions(taradino PRIVATE PACKAGE_TARNAME="${CMAKE_PROJECT_NAME}")
+ 

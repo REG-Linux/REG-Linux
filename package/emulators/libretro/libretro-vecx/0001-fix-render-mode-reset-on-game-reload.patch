@@ -1,4 +1,6 @@
-Fix: re-resolve vecx_use_hw (and every other check_variables() option)
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Fix: re-resolve vecx_use_hw (and every other check_variables() option)
+
 when a new ROM is loaded into an already-running core instance.
 
 retro_load_game() decides which rendering context to (re-)request purely
@@ -43,6 +45,10 @@ gets the same fresh, correct per-game resolution a brand-new process
 would — regardless of what the previous game in this process left
 behind.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit c3367a5dc9 (2026-07-08), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/libretro.c
 +++ b/libretro.c
 @@ -695,6 +695,22 @@

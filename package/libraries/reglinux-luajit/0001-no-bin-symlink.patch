@@ -1,7 +1,14 @@
-Do not use a symlink for the binary, simply name it luajit
+From: Francois Perrad <fperrad@gmail.com>
+Subject: [PATCH] Do not use a symlink for the binary, simply name it luajit
 
 Signed-off-by: Thomas Petazzoni <thomas.petazzoni@free-electrons.com>
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/f93e17f0b4
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit f93e17f0b4 (2012-07-18), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 Index: b/Makefile
 ===================================================================
 --- a/Makefile

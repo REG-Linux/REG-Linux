@@ -5,7 +5,7 @@
 ################################################################################
 
 # Release 0.83.0 on Aug 27, 2026
-DOSBOX_STAGING_VERSION = v0.83.0
+DOSBOX_STAGING_VERSION = v0.83.1
 DOSBOX_STAGING_SITE = $(call github,dosbox-staging,dosbox-staging,$(DOSBOX_STAGING_VERSION))
 DOSBOX_STAGING_DEPENDENCIES = alsa-lib asio sdl2 sdl2_net sdl2_image zlib libpng libogg libvorbis opus opusfile slirp iir speexdsp fluidsynth libmt32emu
 DOSBOX_STAGING_LICENSE = GPLv2

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] makefile
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 4bc668f448 (2024-06-08), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/libretro/Makefile	2024-06-08 15:50:41.851402372 +0200
 +++ b/libretro/Makefile	2024-06-08 15:52:39.193908102 +0200
 @@ -149,7 +149,7 @@

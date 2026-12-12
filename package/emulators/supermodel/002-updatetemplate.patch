@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] updatetemplate
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/801d4c52cb
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 801d4c52cb (2021-01-18), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Src/OSD/ConfigFile.h
 +++ b/Src/OSD/ConfigFile.h
 @@ -263,8 +263,8 @@

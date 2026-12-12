@@ -3,8 +3,8 @@
 # libretro-scummvm
 #
 ################################################################################
-# Version: 2026.3.0
-LIBRETRO_SCUMMVM_VERSION = v2026.3.0
+# Version: 2026.4.0
+LIBRETRO_SCUMMVM_VERSION = v2026.4.0
 LIBRETRO_SCUMMVM_SITE = $(call github,scummvm,scummvm,$(LIBRETRO_SCUMMVM_VERSION))
 LIBRETRO_SCUMMVM_LICENSE = GPLv2
 LIBRETRO_SCUMMVM_DEPENDENCIES = giflib
@@ -52,8 +52,8 @@ endef
 
 # Details from backends/platform/libretro/dependencies.mk
 define LIBRETRO_SCUMMVM_DEPS
-	$(call LIBRETRO_CLONE_AND_INIT,libretro-deps,a2a865e74f58035c416a0c63be5772fdcf35b071)
-	$(call LIBRETRO_CLONE_AND_INIT,libretro-common,70ed90c42ddea828f53dd1b984c6443ddb39dbd6)
+	$(call LIBRETRO_CLONE_AND_INIT,libretro-deps,bab7d258c451c0e7cba4b6a79f1b062c13efff38)
+	$(call LIBRETRO_CLONE_AND_INIT,libretro-common,879c8d507b0b52e77e27d759239c2b5df1e26dfd)
 endef
 
 define LIBRETRO_SCUMMVM_BUILD_CMDS

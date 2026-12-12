@@ -22,7 +22,6 @@ Upstream: https://github.com/Vita3K/Vita3K
 | `libogg`             | Ogg container format support                      |
 | `libvorbis`          | Vorbis audio decoding                             |
 | `boost`              | C++ utility libraries                             |
-| `python-ruamel-yaml` | YAML parsing (configuration files)                |
 | `fmt`                | Fast formatting library                           |
 | `libcurl`            | Network transfers (shader cache, etc.)            |
 

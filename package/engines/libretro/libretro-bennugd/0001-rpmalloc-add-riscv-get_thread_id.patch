@@ -1,5 +1,7 @@
-From: REG-Linux <reg@linux>
+From: Romain TISSERAND <romain.tisserand@gmail.com>
 Subject: [PATCH] rpmalloc: add RISC-V get_thread_id() using tp register
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 
 --- a/core/common/rpmalloc.c
 +++ b/core/common/rpmalloc.c

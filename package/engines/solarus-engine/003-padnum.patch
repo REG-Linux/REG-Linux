@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] padnum
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/7a248a0301
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 7a248a0301 (2021-01-07), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/core/InputEvent.cpp b/src/core/InputEvent.cpp
 index ef9c8d4..4a2ba6e 100644
 --- a/src/core/InputEvent.cpp

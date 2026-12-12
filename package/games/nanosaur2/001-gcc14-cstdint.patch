@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] gcc14 cstdint
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 43263ff08a (2026-03-21), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/extern/Pomme/src/PommeDebug.h
 +++ b/extern/Pomme/src/PommeDebug.h
 @@ -3,6 +3,7 @@

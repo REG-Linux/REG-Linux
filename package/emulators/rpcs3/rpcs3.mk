@@ -4,7 +4,7 @@
 #
 ################################################################################
 # Version v0.0.43 - Commits on Oct 1, 2026
-RPCS3_VERSION = v0.0.43
+RPCS3_VERSION = v0.0.44
 RPCS3_SITE = https://github.com/RPCS3/rpcs3.git
 RPCS3_SITE_METHOD=git
 RPCS3_GIT_SUBMODULES=YES
@@ -42,7 +42,7 @@ RPCS3_CONF_OPTS += -DUSE_NATIVE_INSTRUCTIONS=OFF
 # clang -flto=thin. host-lld (above) + CMAKE_LINKER/-fuse-ld=lld and
 # CMAKE_AR/CMAKE_RANLIB=llvm-ar/llvm-ranlib (below, in the clang block)
 # are what make this actually link: host-lld now wired through
-# prebuild-llvm.sh's tarball harvest (was the original gap here), and
+# prebuild.sh llvm's tarball harvest (was the original gap here), and
 # llvm-ar/llvm-ranlib because GNU ar/ranlib can't build a correct symbol
 # index for bitcode objects without the gold plugin, which this
 # toolchain doesn't carry.
@@ -94,9 +94,7 @@ endif
 # CMAKE_SYSROOT (already set in toolchainfile.cmake) supplies --sysroot to
 # every compile itself, so we aren't losing the wrapper's sysroot injection,
 # only the incompatible -mtune it also carried.
-ifeq ($(BR2_PACKAGE_CLANG),y)
 ifeq ($(BR2_x86_64)$(BR2_aarch64),y)
-RPCS3_DEPENDENCIES += clang
 # x86_64's wrapper doesn't carry an incompatible flag, so it stays on the
 # plain (already-verified-working) wrapper path; only aarch64 needs .br_real.
 ifeq ($(BR2_aarch64),y)
@@ -119,7 +117,6 @@ RPCS3_CONF_OPTS += -DCMAKE_MODULE_LINKER_FLAGS="-fuse-ld=lld"
 # wrapper scripts that inject board-specific flags, just plain binaries.
 RPCS3_CONF_OPTS += -DCMAKE_AR=$(HOST_DIR)/bin/llvm-ar
 RPCS3_CONF_OPTS += -DCMAKE_RANLIB=$(HOST_DIR)/bin/llvm-ranlib
-endif
 endif
 
 define RPCS3_BUILD_CMDS

@@ -3,6 +3,10 @@ config BR2_PACKAGE_EKA2L1
 
     select BR2_PACKAGE_REGLINUX_QT6
     select BR2_PACKAGE_FFMPEG
+    select BR2_PACKAGE_FFMPEG_SWSCALE
+    select BR2_PACKAGE_OPENCORE_AMR
+    select BR2_PACKAGE_SDL2
+    select BR2_PACKAGE_WAYLAND
 
     help
       Symbian OS / N-Gage emulator

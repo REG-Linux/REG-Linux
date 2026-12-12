@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix musl
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 0068650b6a (2025-08-26), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/osdep/sigsegv_handler.cpp	2025-08-25 22:20:36.070541497 +0200
 +++ b/src/osdep/sigsegv_handler.cpp	2025-08-25 22:21:05.414363576 +0200
 @@ -36,7 +36,7 @@

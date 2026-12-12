@@ -3,8 +3,8 @@ default:
     gfxbackend: gl
 
 nds:
-  emulator: libretro
-  core:     melondsds
+  emulator: melonds
+  core:     melonds
 fmtowns:
   emulator: libretro
   core:     mame

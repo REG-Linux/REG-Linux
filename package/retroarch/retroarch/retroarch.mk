@@ -60,10 +60,7 @@ else
 endif
 
 ifeq ($(BR2_PACKAGE_LIBDRM),y)
-# PowerVR GE8300 is fbdev-only — no GBM, so KMS context cannot be built
-ifneq ($(BR2_PACKAGE_POWERVR_GE8300_DRIVER),y)
     RETROARCH_CONF_OPTS += --enable-kms
-endif
 endif
 
 ifeq ($(BR2_ARM_FPU_NEON_VFPV4)$(BR2_ARM_FPU_NEON)$(BR2_ARM_FPU_NEON_FP_ARMV8),y)

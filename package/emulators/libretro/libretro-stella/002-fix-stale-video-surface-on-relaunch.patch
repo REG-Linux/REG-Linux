@@ -1,4 +1,5 @@
-Reset the cached TIA-surface pointer when the console is destroyed.
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Reset the cached TIA-surface pointer when the console is destroyed.
 
 getVideoBuffer() memoizes the console's TIA-surface base pointer in the
 StellaLIBRETRO member render_surface (fetched once, on first call). The
@@ -14,6 +15,10 @@ never hit this.
 Clear render_surface in destroy() so getVideoBuffer() re-fetches the live
 surface for the next console.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit c3367a5dc9 (2026-07-08), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/os/libretro/StellaLIBRETRO.cxx
 +++ b/src/os/libretro/StellaLIBRETRO.cxx
 @@ -121,6 +121,14 @@

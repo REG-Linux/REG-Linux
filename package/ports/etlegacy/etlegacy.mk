@@ -17,10 +17,15 @@ ETLEGACY_DEPENDENCIES += minizip cjson jpeg sqlite minizip-zlib
 
 ifeq ($(BR2_PACKAGE_REGLINUX_XWAYLAND),y)
 ETLEGACY_DEPENDENCIES += libgl libglew libglu
+else ifeq ($(BR2_PACKAGE_LIBGLEW)$(BR2_PACKAGE_LIBGLU),yy)
+ETLEGACY_DEPENDENCIES += libgl libglew libglu
 endif
 
 ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
 ETLEGACY_DEPENDENCIES += libexecinfo
+# backtrace() is in libexecinfo on musl, but upstream only links it on the BSDs
+ETLEGACY_CONF_OPTS += -DCMAKE_C_STANDARD_LIBRARIES=-lexecinfo
+ETLEGACY_CONF_OPTS += -DCMAKE_CXX_STANDARD_LIBRARIES=-lexecinfo
 endif
 
 ETLEGACY_SUPPORTS_IN_SOURCE_BUILD = NO

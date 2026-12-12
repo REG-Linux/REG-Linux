@@ -7,7 +7,7 @@ usage() {
         "	overscan [enable|disable|set L R T B]" \
         "	canupdate" \
         "	update" \
-        "	storage [current|list|INTERNAL|ANYEXTERNAL|RAM|DEV UUID]" \
+        "	storage [current|list|INTERNAL|RAM|DEV UUID]" \
         "	tz [|tz]"
     exit 1
 }
@@ -130,51 +130,11 @@ case "$command" in
         ;;
 
     canupdate)
-        updatetype="$(/usr/bin/regmsg systemconf getconfigkey updates.type)"
-        [ "$updatetype" != "beta" ] && updatetype="stable"
-
-        board=$(cat /boot/boot/system.board 2>/dev/null) || board="unknown"
-        installed=$(/usr/bin/system-version)
-
-        latestrelease=$(curl -s "https://api.github.com/repos/REG-Linux/REG-Linux/releases/latest" | jq -r '.tag_name')
-        if [ "$updatetype" = "beta" ]; then
-            latestbeta=$(curl -s https://api.github.com/repos/REG-Linux/REG-Linux/releases | jq -r 'map(select(.prerelease)) | first | .tag_name')
-            if [ -n "$latestbeta" ] && { [ -z "$latestrelease" ] || [ "${latestbeta%.*}" != "${latestrelease%.*}" ] || [ "$latestbeta" \> "$latestrelease" ]; }; then
-                latestrelease="$latestbeta"
-            fi
-        fi
-
-        if [ -z "$latestrelease" ] || [ -z "$installed" ]; then
-            exit 12
-        fi
-
-        need_update=0
-        case "$installed" in
-            *beta*)
-                if [ "$latestrelease" != "${latestrelease#*beta}" ]; then
-                    [ "$latestrelease" \> "$installed" ] && need_update=1
-                else
-                    [ "${latestrelease%.*}" \> "${installed%%-*}" ] && need_update=1
-                fi
-                ;;
-            *)
-                if [ "$latestrelease" != "${latestrelease#*beta}" ]; then
-                    [ "${latestrelease%%-*}" \> "${installed%%.*}" ] && need_update=1
-                else
-                    [ "$latestrelease" \> "$installed" ] && need_update=1
-                fi
-                ;;
-        esac
-
-        [ "$need_update" = "1" ] || exit 12
-
-        url="https://github.com/REG-Linux/REG-Linux/releases/download/${latestrelease}/boot-${board}.tar.zst"
-        if curl -sfIL "$url" > /dev/null; then
-            echo "$latestrelease"
-            exit 0
-        else
-            exit 12
-        fi
+        # the newest release with this board's update, newer than this system
+        # (beta channel: prereleases too); exit 12 when there is none
+        latestrelease=$(/usr/bin/system-release upgrade) || exit 12
+        echo "$latestrelease"
+        exit 0
         ;;
 
     update)
@@ -193,17 +153,30 @@ case "$command" in
             exit 0
         elif [ "$mode" = "list" ]; then
             echo "INTERNAL INTERNAL"
-            echo "ANYEXTERNAL ANY EXTERNAL"
             INTERNAL_DEVICE=$(/usr/bin/system-part share_internal)
             PARTPREFIX=$(/usr/bin/system-part prefix "$INTERNAL_DEVICE")
+            # every filesystem system-mount can mount for /userdata
+            FSTYPES="ext2|ext3|ext4|btrfs|exfat|vfat|ntfs"
+            # skip eMMC disks (stock firmware partitions), keep SD and USB
+            EMMC=""
+            for t in /sys/block/mmcblk*/device/type; do
+                [ "$(cat "$t" 2>/dev/null)" = "MMC" ] || continue
+                d=${t#/sys/block/}
+                EMMC="$EMMC|${d%%/*}"
+            done
+            EMMC=${EMMC#|}
             lsblk -n -P -o NAME,FSTYPE,LABEL,UUID,SIZE,TYPE |
             grep -E 'TYPE="(part|lvm)"' |
-            grep -vE 'FSTYPE="(swap|LVM2_member)"' |
-            sed -e 's|^NAME="|NAME="/dev/|' -e 's|LABEL=""|LABEL="NO_NAME"|' |
+            grep -E "FSTYPE=\"($FSTYPES)\"" |
+            # a partition without a UUID would be saved as "DEV " and fall back to RAM
+            grep -v 'UUID=""' |
+            sed -e 's|^NAME="|NAME="/dev/|' \
+                -e 's|^NAME="\([^"]*\)" FSTYPE="\([^"]*\)" LABEL=""|NAME="\1" FSTYPE="\2" LABEL="NO_NAME (in \1)"|' |
             grep -v "^NAME=\"${PARTPREFIX}" |
+            grep -vE "^NAME=\"/dev/(${EMMC:-none})p" |
             sed -n 's|^NAME="[^"]*" FSTYPE="[^"]*" LABEL="\([^"]*\)" UUID="\([^"]*\)" SIZE="\([^"]*\)" TYPE="[^"]*"$|DEV \2 \1 - \3|p'
             exit 0
-        elif [ "$mode" = "INTERNAL" ] || [ "$mode" = "ANYEXTERNAL" ] || [ "$mode" = "RAM" ] || [ "$mode" = "DEV" ]; then
+        elif [ "$mode" = "INTERNAL" ] || [ "$mode" = "RAM" ] || [ "$mode" = "DEV" ]; then
             preBootConfig
             if [ "$mode" = "DEV" ]; then
                 newval="DEV $extra1"

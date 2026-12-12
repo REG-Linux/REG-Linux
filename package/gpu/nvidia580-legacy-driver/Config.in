@@ -1,11 +1,11 @@
 comment "nvidia580-legacy-driver needs a glibc toolchain"
-#batocera nvidia dropped x86 support
+# REG: nvidia dropped x86 support
 	depends on BR2_x86_64
 	depends on !BR2_TOOLCHAIN_USES_GLIBC
 
 config BR2_PACKAGE_NVIDIA580_LEGACY_DRIVER
 	bool "nvidia580-legacy-driver"
-#batocera nvidia dropped x86 support
+# REG: nvidia dropped x86 support
 	depends on BR2_x86_64
 	depends on BR2_TOOLCHAIN_USES_GLIBC
 	select BR2_PACKAGE_NVIDIA470_LEGACY_DRIVER
@@ -25,7 +25,7 @@ config BR2_PACKAGE_NVIDIA580_LEGACY_DRIVER_XORG
 	default n
 	select BR2_PACKAGE_XWAYLAND
 	depends on BR2_x86_64
-#batocera mesa3d and nvidia580-legacy-driver must coexist
+# REG: mesa3d and nvidia580-legacy-driver must coexist
 	select BR2_PACKAGE_MESA3D
 	select BR2_PACKAGE_XLIB_LIBX11
 	select BR2_PACKAGE_XLIB_LIBXEXT

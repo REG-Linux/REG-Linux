@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-JAZZ2_NATIVE_VERSION = 3.8.0
+JAZZ2_NATIVE_VERSION = 3.9.0
 JAZZ2_NATIVE_SITE = $(call github,deathkiller,jazz2-native,$(JAZZ2_NATIVE_VERSION))
 JAZZ2_NATIVE_LICENSE = GPL-3.0
 JAZZ2_NATIVE_LICENSE_FILE = LICENSE
@@ -28,8 +28,19 @@ JAZZ2_NATIVE_CONF_OPTS += -DNCINE_DOWNLOAD_DEPENDENCIES=OFF
 # held hard over; SDL2 skips them because udev tags them ID_INPUT_TOUCHSCREEN.
 JAZZ2_NATIVE_CONF_OPTS += -DNCINE_PREFERRED_BACKEND=SDL2
 
+# No desktop GL: build a GLES profile. nCine 3.8 replaced NCINE_WITH_OPENGLES
+# with NCINE_RHI_GL_PROFILE, which defaults to ES3 only on ARM; anywhere else
+# (riscv64) it picks Core and fails without libGL. ES2 on GLES2-only boards,
+# which render with the Software RHI below anyway.
 ifneq ($(BR2_PACKAGE_XORG7)$(BR2_PACKAGE_HAS_LIBGL),yy)
-    JAZZ2_NATIVE_CONF_OPTS += -DNCINE_WITH_OPENGLES=ON
+ifeq ($(BR2_PACKAGE_HAS_GLES3),y)
+    JAZZ2_NATIVE_CONF_OPTS += -DNCINE_RHI_GL_PROFILE=ES3
+else
+    JAZZ2_NATIVE_CONF_OPTS += -DNCINE_RHI_GL_PROFILE=ES2
+endif
+ifeq ($(BR2_PACKAGE_HAS_LIBGLES),y)
+    JAZZ2_NATIVE_DEPENDENCIES += libgles
+endif
 endif
 
 # nCine picks the GLES 3.0 profile by default on ARM Linux (ncine_options.cmake:
@@ -53,6 +64,12 @@ endif
 # this slow. Swap to -DNCINE_RHI_GL_PROFILE=ES2 to go back to the GPU.
 ifneq ($(BR2_PACKAGE_HAS_GLES3),y)
     JAZZ2_NATIVE_CONF_OPTS += -DNCINE_PREFERRED_RHI=Software
+endif
+
+# 64-bit atomics are libatomic calls on targets without native 8-byte
+# atomics (32-bit MIPS / jz4770).
+ifeq ($(BR2_TOOLCHAIN_HAS_SYNC_8)$(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
+JAZZ2_NATIVE_CONF_OPTS += -DCMAKE_EXE_LINKER_FLAGS="$(TARGET_LDFLAGS) -latomic"
 endif
 
 $(eval $(cmake-package))

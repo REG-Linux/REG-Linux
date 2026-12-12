@@ -1,3 +1,12 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] fix configure
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/651f26b202
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 651f26b202 (2018-02-25), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/qb/qb.comp.sh b/qb/qb.comp.sh
 index bde2b8f..f09754a 100644
 --- a/qb/qb.comp.sh

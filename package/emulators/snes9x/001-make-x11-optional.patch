@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] make x11 optional
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/d56e6f2df8
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit d56e6f2df8 (2023-10-09), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/qt/CMakeLists.txt	2023-10-09 14:50:29.726163445 +0200
 +++ b/qt/CMakeLists.txt	2023-10-09 14:52:03.980336589 +0200
 @@ -100,12 +100,13 @@

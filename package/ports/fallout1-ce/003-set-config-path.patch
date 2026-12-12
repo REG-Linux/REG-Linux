@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] set config path
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/5f42134526
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 5f42134526 (2023-11-03), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/game/gconfig.cc b/src/game/gconfig.cc
 index 98226b54d4..cc819315ee 100644
 --- a/src/game/gconfig.cc

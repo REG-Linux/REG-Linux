@@ -1,3 +1,12 @@
+From: Lbrpdx <lionel.bringuier@gmail.com>
+Subject: [PATCH] add sm8250
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/895b187713
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 895b187713 (2024-10-22), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff '--color=auto' -uri mangohud-lbrpdx/src/cpu.cpp mangohud-12620c91eaca0917a7939a92ec33915cadf24475/src/cpu.cpp
 --- mangohud-lbrpdx/src/cpu.cpp	2024-06-15 04:27:17.000000000 -0700
 +++ mangohud-12620c91eaca0917a7939a92ec33915cadf24475/src/cpu.cpp	2024-10-22 11:55:44.856218396 -0700

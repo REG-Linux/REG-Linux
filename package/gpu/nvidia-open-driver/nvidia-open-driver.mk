@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-NVIDIA_OPEN_DRIVER_VERSION = 590.48.01
+NVIDIA_OPEN_DRIVER_VERSION = 620.70.06
 NVIDIA_OPEN_DRIVER_SUFFIX = $(if $(BR2_x86_64),_64)
 NVIDIA_OPEN_DRIVER_SITE = \
     http://download.nvidia.com/XFree86/Linux-x86$(NVIDIA_OPEN_DRIVER_SUFFIX)/$(NVIDIA_OPEN_DRIVER_VERSION)
@@ -28,20 +28,20 @@ NVIDIA_OPEN_DRIVER_EXTRACT_DEPENDENCIES = host-zstd
 # are build dependencies of packages that depend on nvidia-driver, so
 # they should be built prior to those packages, and the only simple
 # way to do so is to make nvidia-driver depend on them.
-#batocera enable nvidia-driver and mesa3d to coexist in the same fs
+# REG: enable nvidia-driver and mesa3d to coexist in the same fs
 NVIDIA_OPEN_DRIVER_DEPENDENCIES = mesa3d xlib_libX11 xlib_libXext libglvnd \
     nvidia470-legacy-driver nvidia580-legacy-driver
 
 # NVIDIA_OPEN_DRIVER_PROVIDES = libgl libegl libgles
 
-# batocera modified to suport the vendor-neutral "dispatching" API/ABI
+# REG: modified to suport the vendor-neutral "dispatching" API/ABI
 #   https://github.com/aritger/linux-opengl-abi-proposal/blob/master/linux-opengl-abi-proposal.txt
-#batocera generic GL libraries are provided by libglvnd
-#batocera only vendor version are installed
+# REG: generic GL libraries are provided by libglvnd
+# REG: only vendor version are installed
 NVIDIA_OPEN_DRIVER_LIBS_GL = \
 	libGLX_nvidia.so.$(NVIDIA_OPEN_DRIVER_VERSION)
 
-# batocera don't take the libEGL.so.1.1.0 library
+# REG: don't take the libEGL.so.1.1.0 library
 # or the libEGL.so.$(NVIDIA_OPEN_DRIVER_VERSION)
 # this is provided by libglvnd
 NVIDIA_OPEN_DRIVER_LIBS_EGL = \
@@ -51,7 +51,7 @@ NVIDIA_OPEN_DRIVER_LIBS_GLES = \
 	libGLESv1_CM_nvidia.so.$(NVIDIA_OPEN_DRIVER_VERSION) \
 	libGLESv2_nvidia.so.$(NVIDIA_OPEN_DRIVER_VERSION)
 
-#batocera libnvidia-egl-wayland soname bump
+# REG: libnvidia-egl-wayland soname bump
 NVIDIA_OPEN_DRIVER_LIBS_MISC = \
     libnvidia-allocator.so.$(NVIDIA_OPEN_DRIVER_VERSION) \
 	libnvidia-api.so.1 \
@@ -74,7 +74,7 @@ NVIDIA_OPEN_DRIVER_LIBS += \
 	$(NVIDIA_OPEN_DRIVER_LIBS_GLES) \
 	$(NVIDIA_OPEN_DRIVER_LIBS_MISC)
 
-# batocera 32bit libraries (only usable with a 32-bit runtime; see
+# REG: 32bit libraries (only usable with a 32-bit runtime; see
 # BR2_PACKAGE_REGLINUX_NVIDIA_32BIT)
 ifeq ($(BR2_PACKAGE_REGLINUX_NVIDIA_32BIT),y)
 NVIDIA_OPEN_DRIVER_32 = \
@@ -97,9 +97,9 @@ define NVIDIA_OPEN_DRIVER_INSTALL_GL_DEV
 	$(SED) 's:__GENERATED_BY__:Buildroot:' $(STAGING_DIR)/usr/lib/libGL.la
 	$(SED) 's:__LIBGL_PATH__:/usr/lib:' $(STAGING_DIR)/usr/lib/libGL.la
 	$(SED) 's:-L[^[:space:]]\+::' $(STAGING_DIR)/usr/lib/libGL.la
-	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_REGLINUX_PATH)/package/nvidia-driver/gl.pc \
+	$(INSTALL) -D -m 0644 $(NVIDIA_OPEN_DRIVER_PKGDIR)/gl.pc \
 	    $(STAGING_DIR)/usr/lib/pkgconfig/gl.pc
-	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_REGLINUX_PATH)/package/nvidia-driver/egl.pc \
+	$(INSTALL) -D -m 0644 $(NVIDIA_OPEN_DRIVER_PKGDIR)/egl.pc \
 	    $(STAGING_DIR)/usr/lib/pkgconfig/egl.pc
 endef
 
@@ -113,25 +113,22 @@ NVIDIA_OPEN_DRIVER_LIBS += \
 endif
 
 # We refer to the destination path; the origin file has no directory component
-# batocera libnvidia-wfb removed in 418.43
+# REG: libnvidia-wfb removed in 418.43
 NVIDIA_OPEN_DRIVER_X_MODS = \
 	drivers/nvidia_drv.so
 #	libnvidia-wfb.so.$(NVIDIA_OPEN_DRIVER_VERSION)
 
-# cuda required for vkd3d
-# don't install large unessesary cuda libs however
+# libcuda is required by vkd3d, and by Vulkan Video: with ffmpeg 7.1 the
+# driver fails vkCreateDevice (VK_ERROR_INITIALIZATION_FAILED) when its
+# EGL/GL core cannot dlopen() libcuda. Nothing uses NVDEC or NVENC
+# (ffmpeg is built without cuvid/nvenc): no libnvcuvid, no
+# libnvidia-encode, and none of the large CUDA compiler libraries.
 ifeq ($(BR2_PACKAGE_NVIDIA_OPEN_DRIVER_CUDA),y)
 NVIDIA_OPEN_DRIVER_LIBS += \
-	libcuda.so.$(NVIDIA_OPEN_DRIVER_VERSION) \
-	libnvcuvid.so.$(NVIDIA_OPEN_DRIVER_VERSION) \
-	libnvidia-encode.so.$(NVIDIA_OPEN_DRIVER_VERSION) \
-	# libnvidia-ptxjitcompiler.so.$(NVIDIA_OPEN_DRIVER_VERSION) \
-	#libnvidia-nvvm.so.$(NVIDIA_OPEN_DRIVER_VERSION)
+	libcuda.so.$(NVIDIA_OPEN_DRIVER_VERSION)
 ifeq ($(BR2_PACKAGE_REGLINUX_NVIDIA_32BIT),y)
 NVIDIA_OPEN_DRIVER_32 += \
-	libcuda.so.$(NVIDIA_OPEN_DRIVER_VERSION) \
-	libnvcuvid.so.$(NVIDIA_OPEN_DRIVER_VERSION) \
-	libnvidia-encode.so.$(NVIDIA_OPEN_DRIVER_VERSION)
+	libcuda.so.$(NVIDIA_OPEN_DRIVER_VERSION)
 endif
 ifeq ($(BR2_PACKAGE_NVIDIA_OPEN_DRIVER_CUDA_PROGS),y)
 NVIDIA_OPEN_DRIVER_PROGS = nvidia-cuda-mps-control nvidia-cuda-mps-server
@@ -204,7 +201,7 @@ define NVIDIA_OPEN_DRIVER_INSTALL_LIBS
 	)
 endef
 
-# batocera install 32bit libraries
+# REG: install 32bit libraries
 define NVIDIA_OPEN_DRIVER_INSTALL_32
 	$(foreach lib,$(NVIDIA_OPEN_DRIVER_32),\
 		$(INSTALL) -D -m 0644 $(@D)/32/$(lib) $(1)/lib32/nvidia-production/$(notdir $(lib))
@@ -221,7 +218,7 @@ define NVIDIA_OPEN_DRIVER_INSTALL_32
 	)
 endef
 
-# batocera nvidia libs are runtime linked via libglvnd
+# REG: nvidia libs are runtime linked via libglvnd
 # For staging, install libraries and development files
 # define NVIDIA_OPEN_DRIVER_INSTALL_STAGING_CMDS
 # 	$(call NVIDIA_OPEN_DRIVER_INSTALL_LIBS,$(STAGING_DIR))
@@ -243,11 +240,11 @@ define NVIDIA_OPEN_DRIVER_INSTALL_TARGET_CMDS
 # install nvidia-modprobe, required
 	$(INSTALL) -D -m 0755 $(@D)/nvidia-modprobe $(TARGET_DIR)/usr/bin/nvidia-modprobe
 
-# batocera install files needed by Vulkan
+# REG: install files needed by Vulkan
 	$(INSTALL) -D -m 0644 $(@D)/nvidia_layers.json \
 		$(TARGET_DIR)/usr/share/vulkan/implicit_layer.d/nvidia_production_layers.json
 
-# batocera install files needed by libglvnd etc
+# REG: install files needed by libglvnd etc
 	$(INSTALL) -D -m 0644 $(@D)/10_nvidia.json \
 		$(TARGET_DIR)/usr/share/glvnd/egl_vendor.d/10_nvidia_production.json
 	$(INSTALL) -D -m 0644 $(@D)/10_nvidia_wayland.json \
@@ -309,38 +306,40 @@ endif
 
 KVER = $(shell expr $(BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE))
 
-# keep a copy of the production driver for legacy -> production migrations
+# move the production driver to /usr/share/nvidia/modules, as the legacy
+# drivers do: system-drivers-nvidia links the selected driver into updates/
+# and runs depmod at boot, so a second copy in updates/ is not needed
 # Note: kernel modules may be compressed (.ko.zst) by Buildroot
 define NVIDIA_OPEN_DRIVER_RENAME_KERNEL_MODULES
 	mkdir -p $(TARGET_DIR)/usr/share/nvidia
 	mkdir -p $(TARGET_DIR)/usr/share/nvidia/modules
     # rename the kernel modules to avoid conflict (handle both .ko and .ko.zst)
 	if [ -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia.ko.zst ]; then \
-		cp $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia.ko.zst \
+		mv -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia.ko.zst \
 		    $(TARGET_DIR)/usr/share/nvidia/modules/nvidia-production.ko.zst; \
 	elif [ -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia.ko ]; then \
-		cp $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia.ko \
+		mv -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia.ko \
 		    $(TARGET_DIR)/usr/share/nvidia/modules/nvidia-production.ko; \
 	fi
 	if [ -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-modeset.ko.zst ]; then \
-		cp $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-modeset.ko.zst \
+		mv -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-modeset.ko.zst \
 		    $(TARGET_DIR)/usr/share/nvidia/modules/nvidia-modeset-production.ko.zst; \
 	elif [ -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-modeset.ko ]; then \
-		cp $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-modeset.ko \
+		mv -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-modeset.ko \
 		    $(TARGET_DIR)/usr/share/nvidia/modules/nvidia-modeset-production.ko; \
 	fi
 	if [ -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-drm.ko.zst ]; then \
-		cp $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-drm.ko.zst \
+		mv -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-drm.ko.zst \
 		    $(TARGET_DIR)/usr/share/nvidia/modules/nvidia-drm-production.ko.zst; \
 	elif [ -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-drm.ko ]; then \
-		cp $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-drm.ko \
+		mv -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-drm.ko \
 		    $(TARGET_DIR)/usr/share/nvidia/modules/nvidia-drm-production.ko; \
 	fi
 	if [ -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-uvm.ko.zst ]; then \
-		cp $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-uvm.ko.zst \
+		mv -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-uvm.ko.zst \
 		    $(TARGET_DIR)/usr/share/nvidia/modules/nvidia-uvm-production.ko.zst; \
 	elif [ -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-uvm.ko ]; then \
-		cp $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-uvm.ko \
+		mv -f $(TARGET_DIR)/lib/modules/$(LINUX_VERSION_PROBED)/updates/nvidia-uvm.ko \
 		    $(TARGET_DIR)/usr/share/nvidia/modules/nvidia-uvm-production.ko; \
 	fi
 	# set the driver version file

@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] sdl2image cmake fix
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/ac012e67c5
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit ac012e67c5 (2023-07-11), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMake/finders/FindSDL2_image.cmake	2023-07-11 18:40:21.950940303 +0200
 +++ b/CMake/finders/FindSDL2_image.cmake	2023-07-11 18:40:31.051141065 +0200
 @@ -1,6 +1,6 @@

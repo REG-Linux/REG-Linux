@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] cmake fix paths
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/48d003caf3
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 48d003caf3 (2021-03-14), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2021-03-14 21:33:52.327608475 +0100
 +++ b/CMakeLists.txt	2021-03-14 21:35:24.632299509 +0100
 @@ -12,9 +12,9 @@

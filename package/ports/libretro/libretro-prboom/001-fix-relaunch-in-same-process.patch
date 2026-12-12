@@ -1,0 +1,69 @@
+From aeb2718868157b8905b3e07f9428606e95b96270 Mon Sep 17 00:00:00 2001
+From: cjom <cjom@reglinux.org>
+Date: Tue, 27 Oct 2026 00:48:50 +0000
+Subject: [PATCH] Fix relaunching a game with the core kept loaded
+
+A frontend that keeps the core loaded between games (Libra caches every
+core and calls retro_load_game again) got two leftovers from the first
+game:
+
+- quit_pressed and has_exited were never reset, so after a game left
+  through the menu's Quit every later retro_run requested SHUTDOWN at
+  once: the game closed as soon as it started.
+- M_InitDefaults converts the setup menus' variable names into pointers
+  in place; run again it read those pointers as names and logged an
+  error for every setup entry.
+
+Reset the quit flags in retro_load_game and convert the setup menus
+once.
+
+Signed-off-by: REG-Linux <cjom@reglinux.org>
+---
+ libretro/libretro.c | 6 ++++++
+ src/m_menu.c        | 6 ++++++
+ 2 files changed, 12 insertions(+)
+
+diff --git a/libretro/libretro.c b/libretro/libretro.c
+index e20b3ee..0ed8cc7 100644
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -1288,6 +1288,7 @@ void retro_reset(void)
+ }
+ 
+ extern dbool   quit_pressed;
++extern int     has_exited;
+ 
+ /* Snap an arbitrary host rate to the nearest rate prboom renders at. */
+ static int prboom_nearest_supported_rate(unsigned host_rate)
+@@ -2273,6 +2274,11 @@ bool retro_load_game(const struct retro_game_info *info)
+     * unload (unusual but legal), we'd otherwise leak. */
+    free_load_argv();
+ 
++   /* A quit from the previous game (its menu's Quit) must not end this one:
++    * the core may stay loaded between games. */
++   quit_pressed = false;
++   has_exited   = 0;
++
+    if (environ_cb(RETRO_ENVIRONMENT_GET_RUMBLE_INTERFACE, &rumble))
+    {
+       if (log_cb)
+diff --git a/src/m_menu.c b/src/m_menu.c
+index a3fa9bf..dd3631a 100644
+--- a/src/m_menu.c
++++ b/src/m_menu.c
+@@ -4128,6 +4128,12 @@ static void M_InitDefaults(void)
+   setup_menu_t *const *p, *t;
+   default_t *dp;
+   int i;
++  /* the conversion is in place: a frontend that keeps the core loaded
++   * between games (retro_load_game again) must not run it twice */
++  static dbool converted = false;
++  if (converted)
++    return;
++  converted = true;
+   for (i = 0; i < ss_max-1; i++)
+     for (p = setup_screens[i]; *p; p++)
+       for (t = *p; !(t->m_flags & S_END); t++)
+-- 
+2.53.0
+

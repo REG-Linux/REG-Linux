@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] add findzstd.cmake
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit c19d6cd533 (2025-12-26), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- /dev/null	2025-12-25 18:47:31.765351769 +0100
 +++ b/cmake_modules/Findzstd.cmake	2025-12-25 21:09:27.616960725 +0100
 @@ -0,0 +1,29 @@

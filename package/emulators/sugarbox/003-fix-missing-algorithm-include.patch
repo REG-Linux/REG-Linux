@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix missing algorithm include
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 7af972f7aa (2026-09-06), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/CPCCore/CPCCoreEmu/BreakpointToken.h b/CPCCore/CPCCoreEmu/BreakpointToken.h
 index 55c1d7a..915dd1b 100644
 --- a/CPCCore/CPCCoreEmu/BreakpointToken.h

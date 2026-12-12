@@ -1,3 +1,12 @@
+From: Fabrice CARUSO <fabrice.caruso@free.fr>
+Subject: [PATCH] fix pad axis combos player running
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/3c1fe99c3a
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 3c1fe99c3a (2020-10-05), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/engine/openbor.c b/engine/openbor.c
 index fde1b1af..46905d06 100644
 --- a/engine/openbor.c

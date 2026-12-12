@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-AMIBERRY_VERSION = v8.3.0
+AMIBERRY_VERSION = v8.5.0
 AMIBERRY_SITE = $(call github,BlitterStudio,amiberry,$(AMIBERRY_VERSION))
 AMIBERRY_LICENSE = GPLv3
 AMIBERRY_DEPENDENCIES =  sdl3 sdl3_image sdl3_ttf mpg123 libxml2 libmpeg2 flac

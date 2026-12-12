@@ -30,7 +30,7 @@ REGLINUX_SHIM_SIGNED_EXTRA_DOWNLOADS = \
 	$(REGLINUX_SHIM_SIGNED_DEBIAN_POOL)/shim-helpers-amd64-signed/shim-helpers-amd64-signed_$(REGLINUX_SHIM_SIGNED_HELPERS_VERSION)_amd64.deb \
 	$(REGLINUX_SHIM_SIGNED_DEBIAN_POOL)/shim-helpers-i386-signed/shim-helpers-i386-signed_$(REGLINUX_SHIM_SIGNED_HELPERS_VERSION)_i386.deb
 
-REGLINUX_SHIM_SIGNED_TOKEN = $(shell cat /build/gh_token)
+REGLINUX_SHIM_SIGNED_TOKEN = $(shell cat $(HOME)/gh_token 2>/dev/null)
 
 define REGLINUX_SHIM_SIGNED_EXTRACT_CMDS
 	mkdir -p $(@D)/x64 $(@D)/x64-helpers $(@D)/ia32 $(@D)/ia32-helpers
@@ -39,8 +39,11 @@ define REGLINUX_SHIM_SIGNED_EXTRACT_CMDS
 	dpkg-deb -R $(REGLINUX_SHIM_SIGNED_DL_DIR)/shim-signed_$(REGLINUX_SHIM_SIGNED_VERSION)_i386.deb $(@D)/ia32
 	dpkg-deb -R $(REGLINUX_SHIM_SIGNED_DL_DIR)/shim-helpers-i386-signed_$(REGLINUX_SHIM_SIGNED_HELPERS_VERSION)_i386.deb $(@D)/ia32-helpers
 
-	# Download reglinux-mok.key from REG-Linux keys repository (if available) to be able to verify signatures of the binaries
-	@wget --header="Authorization: token $(REGLINUX_SHIM_SIGNED_TOKEN)" -O $(REGLINUX_SHIM_SIGNED_PKGDIR)/reglinux-mok.key "https://raw.githubusercontent.com/REG-Linux/keys/main/secure-boot/reglinux-mok.key" || true	
+	# Download reglinux-mok.key from REG-Linux keys repository (if available) to be able to verify signatures of the binaries.
+	# wget -O leaves an empty file on failure: remove it, so that
+	# create-boot-script.sh does not try to sign with it.
+	@wget --header="Authorization: token $(REGLINUX_SHIM_SIGNED_TOKEN)" -O $(REGLINUX_SHIM_SIGNED_PKGDIR)/reglinux-mok.key "https://raw.githubusercontent.com/REG-Linux/keys/main/secure-boot/reglinux-mok.key" || \
+		rm -f $(REGLINUX_SHIM_SIGNED_PKGDIR)/reglinux-mok.key
 endef
 
 define REGLINUX_SHIM_SIGNED_BUILD_CMDS

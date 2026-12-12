@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] Fix file paths
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1c8912275f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1c8912275f (2022-06-16), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 Index: src/gameconfigfile.cpp
 IDEA additional info:
 Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP

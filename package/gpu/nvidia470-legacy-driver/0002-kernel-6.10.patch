@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] kernel 6.10
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/e086cfbbfc
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit e086cfbbfc (2024-07-28), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -ruNb a/kernel/conftest.sh b/kernel/conftest.sh
 --- a/kernel/conftest.sh        2024-07-19 04:36:26.183701185 -0500
 +++ b/kernel/conftest.sh        2024-07-19 04:36:26.230366381 -0500

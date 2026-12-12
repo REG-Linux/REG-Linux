@@ -1,4 +1,5 @@
-Use the FF* internal types in the pre-generated FFmpeg list stubs
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Use the FF* internal types in the pre-generated FFmpeg list stubs
 
 xenia-canary hand-writes the files that FFmpeg's build system would normally
 generate (third_party/ffmpeg-xenia/lib*/*_list.c), and they still declare
@@ -27,6 +28,10 @@ no change: url_protocols[] is still URLProtocol upstream.
 
 Signed-off-by: Carlos Martins <cjom@reglinux.org>
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 82ff0bf8ac (2026-08-28), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/third_party/ffmpeg-xenia/libavcodec/codec_list.c b/third_party/ffmpeg-xenia/libavcodec/codec_list.c
 --- a/third_party/ffmpeg-xenia/libavcodec/codec_list.c
 +++ b/third_party/ffmpeg-xenia/libavcodec/codec_list.c

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] no retpoline
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 3007b6e80e (2024-06-07), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/kernel/common/inc/nv-retpoline.h	2024-06-07 01:30:12.195035341 +0200
 +++ b/kernel/common/inc/nv-retpoline.h	2024-06-07 01:30:47.610331995 +0200
 @@ -26,11 +26,11 @@

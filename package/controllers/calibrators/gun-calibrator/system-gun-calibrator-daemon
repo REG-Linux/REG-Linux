@@ -1,0 +1,3 @@
+#!/bin/bash
+
+nohup system-gun-calibrator $* &

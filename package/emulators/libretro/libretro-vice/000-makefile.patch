@@ -1,3 +1,12 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] makefile
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/c566241b7a
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit c566241b7a (2021-10-22), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile b/Makefile
 index d01ac05..c31f9ea 100644
 --- a/Makefile

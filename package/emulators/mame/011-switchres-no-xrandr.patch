@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] switchres no xrandr
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/c57b2e40a3
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit c57b2e40a3 (2023-10-05), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/scripts/src/3rdparty.lua	2022-08-08 11:13:57.770937867 +0200
 +++ b/scripts/src/3rdparty.lua	2022-08-09 10:04:29.103342700 +0200
 @@ -2458,14 +2458,11 @@

@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-FELIX86_VERSION = 26.10
+FELIX86_VERSION = 26.12
 FELIX86_SITE = $(call github,OFFTKP,felix86,$(FELIX86_VERSION))
 FELIX86_LICENSE = GPLv3
 FELIX86_DEPENDENCIES = vulkan-headers vulkan-loader host-nasm  host-xxd

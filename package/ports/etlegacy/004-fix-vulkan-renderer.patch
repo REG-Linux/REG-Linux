@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix vulkan renderer
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit bb339888a2 (2025-01-25), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/renderer_vk/tr_init.c	2024-11-11 22:36:45.000000000 +0100
 +++ b/src/renderer_vk/tr_init.c	2024-11-13 12:05:53.364318883 +0100
 @@ -254,25 +254,25 @@

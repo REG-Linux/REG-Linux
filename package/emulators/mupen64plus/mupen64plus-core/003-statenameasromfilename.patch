@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] statenameasromfilename
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/7f7aa3abb2
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 7f7aa3abb2 (2022-04-07), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/api/frontend.c b/src/api/frontend.c
 index 6f2d267..2ec0538 100644
 --- a/src/api/frontend.c

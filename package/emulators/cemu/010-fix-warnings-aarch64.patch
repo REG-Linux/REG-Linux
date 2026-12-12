@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix warnings aarch64
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 2923cbe3a4 (2025-05-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/CMakeLists.txt	2025-05-22 08:14:49.599438752 +0200
 +++ b/src/CMakeLists.txt	2025-05-22 08:15:41.066692422 +0200
 @@ -33,6 +33,7 @@

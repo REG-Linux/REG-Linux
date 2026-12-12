@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-YMIR_VERSION = v0.3.3
+YMIR_VERSION = v0.4.1
 YMIR_SITE = https://github.com/StrikerX3/Ymir
 YMIR_SITE_METHOD = git
 YMIR_GIT_SUBMODULES = YES
@@ -13,7 +13,7 @@ YMIR_LICENSE = GPLv3
 # Core dependencies
 YMIR_DEPENDENCIES = wayland wayland-protocols libegl libxkbcommon sdl3
 YMIR_DEPENDENCIES += host-clang fmt cereal cxxopts date libcurl nghttp3
-YMIR_DEPENDENCIES += rtmidi semver stb tomlplusplus json-for-modern-cpp
+YMIR_DEPENDENCIES += rtmidi semver tomlplusplus json-for-modern-cpp
 YMIR_DEPENDENCIES += minizip-zlib zstd
 # host-lld: Ymir_ENABLE_IPO below (CMakeLists.txt's own set_property(...
 # INTERPROCEDURAL_OPTIMIZATION TRUE), plus -fuse-ld=lld already forced in
@@ -39,7 +39,6 @@ YMIR_SUPPORTS_IN_SOURCE_BUILD = NO
 YMIR_CMAKE_BACKEND = ninja
 
 YMIR_CONF_OPTS = -DCMAKE_BUILD_TYPE=Release
-YMIR_CONF_OPTS += -DStb_INCLUDE_DIR=$(STAGING_DIR)/usr/include/stb
 YMIR_CONF_OPTS += -DBUILD_SHARED_LIBS=OFF
 
 # Ymir build options
@@ -52,6 +51,15 @@ YMIR_CONF_OPTS += -DYmir_ENABLE_TESTS=OFF
 YMIR_CONF_OPTS += -DYmir_ENABLE_SANDBOX=OFF
 YMIR_CONF_OPTS += -DYmir_ENABLE_YMDASM=OFF
 YMIR_CONF_OPTS += -DYmir_ENABLE_IMGUI_DEMO=OFF
+# v0.4 adds a Vulkan VDP renderer (GPU VDP1/VDP2). Its HLSL shaders are
+# compiled to SPIR-V at build time with DXC (upstream rejects glslc: 64-bit
+# integers in HLSL), hence host-dxc. Without Vulkan, the software renderer.
+ifeq ($(BR2_PACKAGE_REGLINUX_VULKAN),y)
+YMIR_DEPENDENCIES += host-dxc vulkan-headers vulkan-loader spirv-tools
+YMIR_CONF_OPTS += -DDXC_EXECUTABLE=$(HOST_DIR)/bin/dxc
+else
+YMIR_CONF_OPTS += -DCMAKE_DISABLE_FIND_PACKAGE_Vulkan=ON
+endif
 
 # Use clang compiler (required for C++20 features and architecture optimizations)
 YMIR_CONF_OPTS += -DCMAKE_C_COMPILER=$(HOST_DIR)/bin/clang.br_real

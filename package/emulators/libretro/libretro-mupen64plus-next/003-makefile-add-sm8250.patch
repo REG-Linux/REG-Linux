@@ -1,3 +1,10 @@
+From: Demetris Ierokipides <ierokipides.dem@gmail.com>
+Subject: [PATCH] makefile add sm8250
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 9689585cc2 (2024-11-07), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile b/Makefile
 index 0a8c2d4..0fcce7d 100644
 --- a/Makefile

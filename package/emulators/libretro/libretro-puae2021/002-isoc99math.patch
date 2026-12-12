@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] isoc99math
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/e3e8d3770f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit e3e8d3770f (2022-05-28), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/libretro/libretro-core.h b/libretro/libretro-core.h
 index d5dcdbe..62fc052 100644
 --- a/libretro/libretro-core.h

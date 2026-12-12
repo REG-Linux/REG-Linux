@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] sdlpads
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/d560eeff61
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit d560eeff61 (2022-03-08), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/engine/openbor.c b/engine/openbor.c
 index 9d3c995..ad5c1a1 100644
 --- a/engine/openbor.c

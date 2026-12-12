@@ -1,3 +1,10 @@
+From: Demetris Ierokipides <ierokipides.dem@gmail.com>
+Subject: [PATCH] makefile arm64 fix
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit cfbcbc081c (2025-01-27), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile.common b/Makefile.common
 index 72aef3a..f3e5a7e 100644
 --- a/Makefile.common

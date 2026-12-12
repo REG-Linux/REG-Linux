@@ -1,0 +1,49 @@
+# Which board builds each prebuilt flavour, and for which bundles.
+#
+# <flavour>        <builder board>  <bundles published for this flavour>
+#
+# A bundle can only be loaded by boards whose ABI is at least the builder's,
+# so the builder is the LOWEST common denominator of everything that takes
+# the flavour (prebuild.sh --check verifies it against configs/):
+#   - same libc (musl and glibc boards never share a flavour today);
+#   - the OLDEST GCC of the group: libstdc++ is only backward compatible, a
+#     bundle built with GCC 16 does not load on a board shipping GCC 14's;
+#   - the smallest ISA;
+#   - for qt6, no X11 unless the flavour says so: with XORG7 libQt6Gui itself
+#     links libX11.
+#
+# A board whose flavour has no bundle falls back (see prebuilt-cpu.inc):
+# cortex_x3 -> cortex_a76_a55, riscv_rvv -> riscv. With no fallback either,
+# the build stops with an error naming the package.
+#
+# The bundles listed here must exist on the release the package downloads:
+# add one only after publishing it.
+#
+# "none <board> <bundles>" records that a board does not take a bundle at all,
+# so --check, which cannot see Kconfig, does not hold it against a builder.
+# Remove the line if the board starts to select the package.
+xburst           jz4770      scummvm
+arm1176jzf_s     bcm2835     llvm scummvm
+cortex_a7        h3          llvm scummvm
+cortex_a9        s812        llvm scummvm
+cortex_a15_a7    odroidxu4   llvm scummvm
+cortex_a17       rk3288      llvm qt6 scummvm
+cortex_a35       rk3326      llvm qt6 mame scummvm
+cortex_a53       h616        llvm qt6 mame scummvm
+cortex_a55       s905gen3    llvm qt6 mame scummvm
+cortex_a72       bcm2711     llvm qt6 mame scummvm
+cortex_a72_a53   rk3399      llvm qt6 mame scummvm
+cortex_a73_a53   s922x       llvm qt6 mame scummvm
+cortex_a76       bcm2712     llvm qt6 mame scummvm
+cortex_a76_a55   sm8250      llvm qt6 mame scummvm
+cortex_x3        sm8550      mame scummvm
+saphira          asahi       llvm qt6 mame scummvm
+riscv            jh7110      llvm qt6 mame scummvm
+riscv_rvv        k1          mame scummvm
+x86_64           x86_64      llvm qt6 mame scummvm
+x86_64_v3        x86_64_v3   llvm qt6 mame scummvm
+
+# No Qt6 user is enabled on k1: all of them need x86_64 or aarch64, but
+# snes9x, which needs desktop GL, and their IMG stack is GLES only. Were one
+# enabled, the riscv Qt6 bundle (jh7110, X11) would not load there.
+none             k1          qt6

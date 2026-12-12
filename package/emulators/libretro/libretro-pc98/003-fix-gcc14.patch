@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix gcc14
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 817ddbbc58 (2025-01-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/sdl2/Makefile.libretro	2025-01-22 18:57:57.980747447 +0100
 +++ b/sdl2/Makefile.libretro	2025-01-22 18:58:12.484110370 +0100
 @@ -908,6 +908,9 @@

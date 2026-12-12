@@ -1,0 +1,14 @@
+KEY_VOLUMEUP                     1 volume +5
+KEY_VOLUMEUP                     2 volume +5
+KEY_VOLUMEDOWN                   1 volume -5
+KEY_VOLUMEDOWN                   2 volume -5
+KEY_MUTE                         1 mute
+KEY_VOLUMEUP+KEY_VOLUMEDOWN      1 mute
+KEY_LEFTMETA                     1 brightness cycle
+KEY_VOLUMEUP+BTN_MODE            1 brightness +5
+KEY_VOLUMEDOWN+BTN_MODE          1 brightness -5
+KEY_POWER                        * power
+KEY_F10+KEY_LEFTCTRL+KEY_LEFTALT 1 exec /etc/init.d/S31regstation restart
+KEY_F11+KEY_LEFTCTRL+KEY_LEFTALT 1 exec chvt 1
+KEY_SYSRQ                        1 screenshot
+SW_LID                           1 lid

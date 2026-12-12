@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-POCKETHLE_VERSION = v0.3.1
+POCKETHLE_VERSION = 0.3.2
 POCKETHLE_SITE = https://github.com/j92580498-max/PocketHLE.git
 POCKETHLE_SITE_METHOD = git
 POCKETHLE_GIT_SUBMODULES = YES

@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# Dec 15, 2025
-ALLLINUXFIRMWARES_VERSION = 30979b116b5c5857b72c4332db8db0ff1ca2dc08
+# Tag 20261124
+ALLLINUXFIRMWARES_VERSION = c46910a4cbd8332ac45205424c5383dfbcb99ac5
 ALLLINUXFIRMWARES_SITE = https://gitlab.com/kernel-firmware/linux-firmware
 ALLLINUXFIRMWARES_SITE_METHOD = git
 
@@ -22,7 +22,7 @@ else
     ALLLINUXFIRMWARES_REMOVE_FILES += $(@D)/ath11k/IPQ*
     # x86_64 generic: drop server NIC/HBA firmware and capture/pro-audio blobs
     ALLLINUXFIRMWARES_REMOVE_FILES += $(@D)/acenic $(@D)/bnx2 $(@D)/cxgb3 $(@D)/cxgb4 $(@D)/hfi1_* \
-        $(@D)/myricom $(@D)/slicoss $(@D)/sxg $(@D)/tigon $(@D)/tehuti $(@D)/vxge \
+        $(@D)/myri10ge_* $(@D)/slicoss $(@D)/sxg $(@D)/tigon $(@D)/tehuti $(@D)/vxge \
         $(@D)/qlogic $(@D)/ql2100_fw.bin $(@D)/ql2200_fw.bin $(@D)/ql2300_fw.bin \
         $(@D)/ql2322_fw.bin $(@D)/ql2400_fw.bin $(@D)/ql2500_fw.bin \
         $(@D)/adaptec $(@D)/advansys $(@D)/isci \
@@ -30,6 +30,12 @@ else
         $(@D)/as102_* $(@D)/av7110 $(@D)/cpia2 $(@D)/dabusb $(@D)/go7007 $(@D)/s2250* \
         $(@D)/ttusb-budget $(@D)/usbdux* $(@D)/vicam $(@D)/whiteheat* \
         $(@D)/emi26 $(@D)/emi62 $(@D)/korg $(@D)/yam $(@D)/yamaha $(@D)/sb16
+    # x86_64 generic: more server cards: Intel E800 100 GbE (ice, runs in safe
+    # mode without its DDP package), NetXen/QLogic 10 GbE, QLogic BR-series
+    # FC/FCoE HBAs, and crypto accelerators (Intel QAT, Mont-TSSE) whose
+    # drivers are not built
+    ALLLINUXFIRMWARES_REMOVE_FILES += $(@D)/intel/ice $(@D)/intel/qat $(@D)/phanfw.bin \
+        $(@D)/cbfw-* $(@D)/ct2fw-* $(@D)/ctfw-* $(@D)/tsse_firmware.bin
     # x86_64 generic: drop older/embedded Wi-Fi families
     ALLLINUXFIRMWARES_REMOVE_FILES += $(@D)/ath6k $(@D)/ath9k_htc $(@D)/carl9170fw \
         $(@D)/cw1200 $(@D)/libertas $(@D)/mwlwifi $(@D)/mwl8k $(@D)/mrvl $(@D)/rsi \
@@ -44,13 +50,6 @@ else
     #       $(@D)/wd* $(@D)/qla* $(@D)/elx* $(@D)/bfa*
     # - Extra Wi-Fi families (keep ath10k/ath11k/ath12k/iwlwifi/rtw88/rtw89/qca/mediatek):
     #   ALLLINUXFIRMWARES_REMOVE_FILES += $(@D)/brcm $(@D)/rtlwifi
-endif
-
-ifeq ($(BR2_PACKAGE_SYSTEM_TARGET_MINI),y)
-    ALLLINUXFIRMWARES_REMOVE_FILES += $(@D)/ath10k $(@D)/ath11k $(@D)/ath12k $(@D)/mediatek $(@D)/mrvl $(@D)/ti-connectivity $(@D)/rtw89 $(@D)/cypress
-    ALLLINUXFIRMWARES_REMOVE_FILES += $(@D)/brcm $(@D)/cirrus $(@D)/qca $(@D)/ueagle-atm $(@D)/libertas $(@D)/phanfw.bin $(@D)/rsi $(@D)/nxp
-    ALLLINUXFIRMWARES_REMOVE_FILES += $(@D)/ti $(@D)/b43 $(@D)/amlogic $(@D)/carl9170fw $(@D)/cnm
-    ALLLINUXFIRMWARES_REMOVE_FILES += $(@D)/s5p-* $(@D)/myri*
 endif
 
 ifeq ($(BR2_PACKAGE_SYSTEM_TARGET_H700)$(BR2_PACKAGE_SYSTEM_TARGET_RK3326),y)

@@ -1,0 +1,27 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] RtMidi 6.1 declares its classes in namespace rt::midi (with a
+
+"using namespace rt::midi" in RtMidi.h). The global forward declaration
+"class RtMidiOut;" then names a different, never-defined class and
+systemMidiDevice.cpp fails with "invalid use of incomplete type".
+On Linux the system header is used anyway: include it instead of the
+forward declaration.
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit b3503fb087 (2026-12-11), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/TheForceEngine/TFE_Audio/systemMidiDevice.h
++++ b/TheForceEngine/TFE_Audio/systemMidiDevice.h
+@@ -3,7 +3,11 @@
+ #include <SDL_mutex.h>
+ #include "midiDevice.h"
+ 
++#ifdef __linux__
++#include <rtmidi/RtMidi.h>
++#else
+ class RtMidiOut;
++#endif
+ 
+ namespace TFE_Audio
+ {

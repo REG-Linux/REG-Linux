@@ -1,4 +1,5 @@
-Fail the load when the CD image cannot be parsed.
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Fail the load when the CD image cannot be parsed.
 
 CDAccess_Open() (mednafen/cdrom/CDAccess.cpp) dispatches on extension for
 .ccd/.pbp/.chd only and sends everything else to CDAccess_Image, the
@@ -19,6 +20,10 @@ Check the return and throw MDFN_Error, which the callers already handle.
 Cleanup() runs first because a partial parse can have opened track streams
 and the destructor does not run when a constructor throws.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 8be66c37f9 (2026-08-20), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/mednafen/cdrom/CDAccess_Image.cpp
 +++ b/mednafen/cdrom/CDAccess_Image.cpp
 @@ -912,7 +912,25 @@

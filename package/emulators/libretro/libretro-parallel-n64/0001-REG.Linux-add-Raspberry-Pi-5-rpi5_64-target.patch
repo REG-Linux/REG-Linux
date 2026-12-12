@@ -1,5 +1,5 @@
 From 65cbddefcb3fea54f7d76ccc0e12d0b6b52105c3 Mon Sep 17 00:00:00 2001
-From: REG-Linux <cjom@reglinux.org>
+From: cjom <cjom@reglinux.org>
 Date: Tue, 29 Sep 2026 17:04:03 +0100
 Subject: [PATCH 1/2] REG.Linux: add Raspberry Pi 5 (rpi5_64) target
 

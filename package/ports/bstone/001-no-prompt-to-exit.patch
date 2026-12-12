@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] no prompt to exit
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/27270bd3b6
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 27270bd3b6 (2025-03-30), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/bstone/src/3d_menu.cpp b/src/bstone/src/3d_menu.cpp
 index 7f026d36ff..f13b50f48b 100644
 --- a/src/bstone/src/3d_menu.cpp

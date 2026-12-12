@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: REG-Linux <cjom@reglinux.org>
+From: cjom <cjom@reglinux.org>
 Date: Fri, 21 Aug 2026 00:00:00 +0000
 Subject: [PATCH] libretro: don't reassign inputs when no driver is active
 

@@ -66,6 +66,9 @@ define VPINBALL_INSTALL_TARGET_CMDS
     # copy folders
     cp -R $(@D)/buildroot-build/flexdmd $(TARGET_DIR)/usr/bin/vpinball/
     cp -R $(@D)/buildroot-build/assets $(TARGET_DIR)/usr/bin/vpinball/
+    # sample tables (36 MB): REG-Linux always launches a table by path
+    rm -f $(TARGET_DIR)/usr/bin/vpinball/assets/exampleTable.vpx \
+        $(TARGET_DIR)/usr/bin/vpinball/assets/blankTable.vpx
     cp -R $(@D)/buildroot-build/scripts $(TARGET_DIR)/usr/bin/vpinball/
     cp -R $(@D)/buildroot-build/shader10.8.0 $(TARGET_DIR)/usr/bin/vpinball/
 endef

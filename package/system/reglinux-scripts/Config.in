@@ -3,8 +3,6 @@ config BR2_PACKAGE_REGLINUX_SCRIPTS
 
 	select BR2_PACKAGE_BASH
 	select BR2_PACKAGE_PCIUTILS
-	select BR2_PACKAGE_PYTHON3
-	select BR2_PACKAGE_DBUS_PYTHON		# required for bluetooth scripts
 	select BR2_PACKAGE_JQ			# for vulkan parsing
 
 	help

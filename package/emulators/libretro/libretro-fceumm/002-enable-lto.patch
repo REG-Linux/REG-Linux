@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] enable lto
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 6908bc34b3 (2025-09-17), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Makefile.libretro	2025-09-17 12:06:43.128234250 +0200
 +++ b/Makefile.libretro	2025-09-17 12:08:08.777923233 +0200
 @@ -6,6 +6,9 @@

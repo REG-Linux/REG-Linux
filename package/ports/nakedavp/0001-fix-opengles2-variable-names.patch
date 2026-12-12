@@ -1,10 +1,15 @@
-Fix OpenGL ES 2 CMake variable names
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Fix OpenGL ES 2 CMake variable names
 
 FindOpenGLES2.cmake sets OPENGLES2_FOUND / OPENGLES2_INCLUDE_DIR /
 OPENGLES2_gl_LIBRARY but CMakeLists.txt was referencing the same
 variables without the "2" suffix, causing the GLES2 path to always
 fail.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 43263ff08a (2026-03-21), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -39,10 +39,10 @@

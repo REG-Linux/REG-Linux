@@ -1,13 +1,12 @@
 config BR2_PACKAGE_XENIA_EDGE
     bool "xenia-edge"
     depends on BR2_x86_64 || BR2_aarch64
-    depends on BR2_PACKAGE_LLVM
-    depends on BR2_PACKAGE_CLANG
-    select BR2_PACKAGE_PYTHON_TOML
+    depends on BR2_PACKAGE_LLVM_ARCH_SUPPORTS # host-clang
     select BR2_PACKAGE_LIBGTK3
     select BR2_PACKAGE_SDL2
     select BR2_PACKAGE_BINUTILS
     select BR2_PACKAGE_LIBUNWIND
+    select BR2_PACKAGE_XENIA_EDGE_PATCHES
     help
         Xenia Edge is a community fork of Xenia Canary (which itself
         forks the original Xenia Xbox 360 Emulator Research Project),

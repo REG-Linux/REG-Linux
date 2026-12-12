@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] UPSTREAM fix eigen download
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 145eef293a (2026-01-05), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/cmake/deps.txt	2025-12-26 13:55:33.345448470 +0100
 +++ b/cmake/deps.txt	2025-12-26 13:56:47.097090399 +0100
 @@ -22,7 +22,7 @@

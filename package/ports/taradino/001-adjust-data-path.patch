@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] adjust data path
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/2ad9c2273b
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 2ad9c2273b (2024-10-03), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/rott/rt_datadir.c b/rott/rt_datadir.c
 index 36442bc557..6d49150e27 100644
 --- a/rott/rt_datadir.c	2025-10-31 22:54:24.756527190 +0700

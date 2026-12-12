@@ -1,9 +1,15 @@
-Drop the <miniz/miniz.h> include and the About-window miniz entry. The
-bundled miniz from libchdr/deps/miniz-3.1.1 doesn't expose its header
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Drop the <miniz/miniz.h> include and the About-window miniz entry. The
+
+bundled miniz from libchdr/deps/miniz-3.1.2 doesn't expose its header
 under the "miniz/" subdir that vcpkg's port uses, and miniz is private to
 libchdr — the About listing is purely informational, so removing it is
 simpler than wiring up a public include path.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 61b951a7ad (2026-05-09), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/apps/ymir-sdl3/src/app/ui/windows/about_window.cpp
 +++ b/apps/ymir-sdl3/src/app/ui/windows/about_window.cpp
 @@ -32,9 +32,6 @@

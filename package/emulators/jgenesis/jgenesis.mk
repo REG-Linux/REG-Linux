@@ -3,7 +3,7 @@
 # jgenesis
 #
 ################################################################################
-JGENESIS_VERSION = v0.14.1
+JGENESIS_VERSION = v0.15.1
 JGENESIS_SITE = $(call github,jsgroth,jgenesis,$(JGENESIS_VERSION))
 JGENESIS_LICENSE = MIT
 JGENESIS_LICENSE_FILES = LICENSE

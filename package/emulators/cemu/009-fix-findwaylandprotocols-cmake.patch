@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix findwaylandprotocols cmake
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 603de12922 (2025-01-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/cmake/FindWaylandProtocols.cmake b/cmake/FindWaylandProtocols.cmake
 --- a/cmake/FindWaylandProtocols.cmake
 +++ b/cmake/FindWaylandProtocols.cmake

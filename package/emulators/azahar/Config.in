@@ -12,6 +12,9 @@ config BR2_PACKAGE_AZAHAR
     select BR2_PACKAGE_LIBZIP
     select BR2_PACKAGE_LZ4
     select BR2_PACKAGE_ZSTD
+    select BR2_PACKAGE_LIBDRM
+    select BR2_PACKAGE_LIBINPUT
+    select BR2_PACKAGE_LIBXKBCOMMON
 
     help
       Azahar is an open-source 3DS emulator project based on Citra.

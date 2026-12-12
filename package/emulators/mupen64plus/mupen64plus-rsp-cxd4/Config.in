@@ -1,0 +1,11 @@
+config BR2_PACKAGE_MUPEN64PLUS_RSP_CXD4
+	bool "mupen64plus-rsp-cxd4"
+	select BR2_PACKAGE_MUPEN64PLUS_CORE
+	help
+	  Low-level emulation RSP plugin for Mupen64Plus (cxd4).
+
+	  Slower than rsp-hle, but runs the audio microcode itself,
+	  which fixes sound in games the HLE RSP gets wrong. Graphics
+	  tasks still go to the (HLE) video plugin.
+
+	  https://github.com/mupen64plus/mupen64plus-rsp-cxd4

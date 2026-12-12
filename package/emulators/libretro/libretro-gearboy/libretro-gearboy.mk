@@ -3,7 +3,7 @@
 # libretro-gearboy
 #
 ################################################################################
-LIBRETRO_GEARBOY_VERSION = 3.8.18
+LIBRETRO_GEARBOY_VERSION = 3.8.23
 LIBRETRO_GEARBOY_SITE = $(call github,drhelius,Gearboy,$(LIBRETRO_GEARBOY_VERSION))
 LIBRETRO_GEARBOY_LICENSE = GPLv3
 
@@ -14,6 +14,9 @@ LIBRETRO_GEARBOY_PLATFORM += rpi1
 
 else ifeq ($(BR2_cortex_a7),y)
 LIBRETRO_GEARBOY_PLATFORM += classic_armv7_a7
+
+else ifeq ($(BR2_cortex_a53)$(BR2_aarch64),yy)
+LIBRETRO_GEARBOY_PLATFORM += rpi3_64
 
 else ifeq ($(BR2_cortex_a53),y)
 LIBRETRO_GEARBOY_PLATFORM += rpi3

@@ -1,3 +1,10 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] fix 6.12 kernel
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 96be447a52 (2025-05-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/mk_arcade_joystick_rpi.c b/mk_arcade_joystick_rpi.c
 old mode 100755
 new mode 100644

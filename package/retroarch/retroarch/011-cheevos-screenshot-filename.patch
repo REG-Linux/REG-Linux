@@ -1,3 +1,12 @@
+From: Callan Barrett <callan@zoocar.org>
+Subject: [PATCH] cheevos screenshot filename
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1bdab2c9aa
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1bdab2c9aa (2022-01-21), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/cheevos/cheevos.c	2023-07-13 17:02:33.000000000 +0200
 +++ b/cheevos/cheevos.c	2023-07-13 23:15:43.488414454 +0200
 @@ -345,10 +345,11 @@

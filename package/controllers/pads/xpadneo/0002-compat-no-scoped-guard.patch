@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] compat no scoped guard
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 62b52fd10f (2026-03-31), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/hid-xpadneo/src/xpadneo/rumble.c	2026-04-10 07:59:07.833371030 +0200
 +++ b/hid-xpadneo/src/xpadneo/rumble.c	2026-04-10 07:59:42.909978641 +0200
 @@ -66,10 +66,15 @@

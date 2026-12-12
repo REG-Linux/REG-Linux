@@ -1,4 +1,5 @@
-Use the Sega 6-button pad layout for the Saturn Control Pad.
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Use the Sega 6-button pad layout for the Saturn Control Pad.
 
 The Saturn pad is two rows of three: A B C on the bottom, X Y Z above.
 The primary row belongs across the face buttons of a modern pad and the
@@ -20,6 +21,10 @@ splitting the primary row.
 The ST-V JAMMA key configs (stv_key_config / stv6b_key_config) keep the
 arcade layout and are deliberately untouched.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 18d59158bf (2026-08-20), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/yabause/src/libretro/libretro.c
 +++ b/yabause/src/libretro/libretro.c
 @@ -432,32 +432,42 @@

@@ -1,3 +1,12 @@
+From: liberodark <liberodark@gmail.com>
+Subject: [PATCH] add pad configuration options
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/d2bc0b6136
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit d2bc0b6136 (2021-10-24), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Base/Options.h b/Base/Options.h
 index 09ce17b..fe0930b 100644
 --- a/Base/Options.h

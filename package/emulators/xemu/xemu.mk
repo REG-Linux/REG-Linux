@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XEMU_VERSION = v0.8.136
+XEMU_VERSION = v0.8.140
 XEMU_SITE = $(call github,xemu-project,xemu,$(XEMU_VERSION))
 #XEMU_SITE_METHOD = git
 #XEMU_GIT_SUBMODULES = YES
@@ -13,7 +13,7 @@ XEMU_DEPENDENCIES = host-meson host-cmake host-pkgconf host-python3 host-python-
 XEMU_DEPENDENCIES += libcurl libglib2 zlib sdl3 libsamplerate slirp host-python-pyyaml
 XEMU_DEPENDENCIES += libpcap libepoxy libgtk3 json-for-modern-cpp libusb
 
-XEMU_EXTRA_DOWNLOADS = https://github.com/xemu-project/xemu-dashboard/releases/download/v20250806-0635/xbox_hdd.qcow2
+XEMU_EXTRA_DOWNLOADS = https://github.com/xemu-project/xemu-dashboard/releases/download/v20260516-0955/xbox_hdd.qcow2
 
 XEMU_CONF_ENV += PATH="/$(BR2_ARCH)/host/$(BR2_ARCH)-buildroot-linux-gnu/sysroot/usr/bin:$$PATH"
 
@@ -116,101 +116,67 @@ endef
 #    $(BR2_GIT) -C $(XEMU_DL_DIR)/git describe --tags --match 'v*' | cut -c 2- | tr -d '\n' > $(@D)/XEMU_VERSION
 #endef
 
-# details in the .wrap files
-define XEMU_GET_SUBMODULES
-    # imgui
-    mkdir -p $(@D)/subprojects/imgui
-    $(eval REVISION = $(shell grep -Po '(?<=^revision=).+' $(@D)/subprojects/imgui.wrap))
-    curl -L -o imgui.tar.gz https://github.com/xemu-project/imgui/archive/$(REVISION).tar.gz
-    $(TAR) -xzf imgui.tar.gz --strip-components=1 -C $(@D)/subprojects/imgui
-    rm imgui.tar.gz
+# Meson subprojects. configure would fetch them with git; download them
+# here instead so they are hashed and cached in DL_DIR. Revisions are the
+# ones pinned in subprojects/*.wrap of the xemu release.
+XEMU_IMGUI_REV = b911105fca3ca1b025706dd168e5798070f143a1
+XEMU_IMPLOT_REV = 8553562dbb2025fd520f4bed57b094767b96c670
+XEMU_GENCONFIG_REV = 42f85f9a2457e61d7e32542c07723565a284fcd6
+XEMU_TOMLPLUSPLUS_VERSION = 3.5.1
+XEMU_GLSLANG_VERSION = 16.6.0
+XEMU_XXHASH_VERSION = 0.8.3
+XEMU_XXHASH_WRAP = xxhash_$(XEMU_XXHASH_VERSION)-1
+XEMU_KEYCODEMAPDB_REV = f5772a62ec52591ff6870b7e8ef32482371f22c6
+XEMU_NV2A_VSH_CPU_REV = 89315e8eff62605d2a96fe14429ebeac1dacaa8c
+XEMU_SOFTFLOAT_REV = 0a5ad290c6b287f6605bb99a35ad0842c1e61aa5
+XEMU_TESTFLOAT_REV = e7af9751d9f9fd3b47911f51a5cfd08af256a9ab
+XEMU_VOLK_VERSION = 1.4.350
+XEMU_SPIRV_REFLECT_VERSION = vulkan-sdk-1.4.363.0
+XEMU_VMA_VERSION = 3.5.0
 
-    # implot
-    mkdir -p $(@D)/subprojects/implot
-    $(eval REVISION = $(shell grep -Po '(?<=^revision=).+' $(@D)/subprojects/implot.wrap))
-    curl -L -o implot.tar.gz https://github.com/xemu-project/implot/archive/$(REVISION).tar.gz
-    $(TAR) -xzf implot.tar.gz --strip-components=1 -C $(@D)/subprojects/implot
-    rm implot.tar.gz
+XEMU_SUBPROJECTS = \
+	https://github.com/xemu-project/imgui/archive/$(XEMU_IMGUI_REV)/imgui-$(XEMU_IMGUI_REV).tar.gz \
+	https://github.com/xemu-project/implot/archive/$(XEMU_IMPLOT_REV)/implot-$(XEMU_IMPLOT_REV).tar.gz \
+	https://github.com/mborgerson/genconfig/archive/$(XEMU_GENCONFIG_REV)/genconfig-$(XEMU_GENCONFIG_REV).tar.gz \
+	https://github.com/marzer/tomlplusplus/archive/refs/tags/v$(XEMU_TOMLPLUSPLUS_VERSION)/tomlplusplus-$(XEMU_TOMLPLUSPLUS_VERSION).tar.gz \
+	https://github.com/KhronosGroup/glslang/archive/refs/tags/$(XEMU_GLSLANG_VERSION)/glslang-$(XEMU_GLSLANG_VERSION).tar.gz \
+	https://github.com/mesonbuild/wrapdb/releases/download/$(XEMU_XXHASH_WRAP)/xxHash-$(XEMU_XXHASH_VERSION).tar.gz \
+	https://gitlab.com/qemu-project/keycodemapdb/-/archive/$(XEMU_KEYCODEMAPDB_REV)/keycodemapdb-$(XEMU_KEYCODEMAPDB_REV).tar.gz \
+	https://github.com/xemu-project/nv2a_vsh_cpu/archive/$(XEMU_NV2A_VSH_CPU_REV)/nv2a_vsh_cpu-$(XEMU_NV2A_VSH_CPU_REV).tar.gz \
+	https://gitlab.com/qemu-project/berkeley-softfloat-3/-/archive/$(XEMU_SOFTFLOAT_REV)/berkeley-softfloat-3-$(XEMU_SOFTFLOAT_REV).tar.gz \
+	https://gitlab.com/qemu-project/berkeley-testfloat-3/-/archive/$(XEMU_TESTFLOAT_REV)/berkeley-testfloat-3-$(XEMU_TESTFLOAT_REV).tar.gz \
+	https://github.com/zeux/volk/archive/refs/tags/$(XEMU_VOLK_VERSION)/volk-$(XEMU_VOLK_VERSION).tar.gz \
+	https://github.com/KhronosGroup/SPIRV-Reflect/archive/refs/tags/$(XEMU_SPIRV_REFLECT_VERSION)/SPIRV-Reflect-$(XEMU_SPIRV_REFLECT_VERSION).tar.gz \
+	https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/archive/refs/tags/v$(XEMU_VMA_VERSION)/VulkanMemoryAllocator-$(XEMU_VMA_VERSION).tar.gz
 
-    # genconfig
-    mkdir -p $(@D)/subprojects/genconfig
-    $(eval REVISION = $(shell grep -Po '(?<=^revision=).+' $(@D)/subprojects/genconfig.wrap))
-    curl -L -o genconfig.tar.gz https://github.com/mborgerson/genconfig/archive/$(REVISION).tar.gz
-    $(TAR) -xzf genconfig.tar.gz --strip-components=1 -C $(@D)/subprojects/genconfig
-    rm genconfig.tar.gz
+XEMU_EXTRA_DOWNLOADS += $(XEMU_SUBPROJECTS) \
+	https://github.com/mesonbuild/wrapdb/releases/download/$(XEMU_XXHASH_WRAP)/$(XEMU_XXHASH_WRAP)_patch.zip
 
-    # tomlplusplus
-    mkdir -p $(@D)/subprojects/tomlplusplus
-    curl -L -o tomlplusplus.tar.gz https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.4.0.tar.gz
-    $(TAR) -xzf tomlplusplus.tar.gz --strip-components=1 -C $(@D)/subprojects/tomlplusplus
-    rm tomlplusplus.tar.gz
-
-    # glslang
-    mkdir -p $(@D)/subprojects/glslang
-    curl -L -o glslang.tar.gz https://github.com/KhronosGroup/glslang/archive/refs/tags/16.0.0.tar.gz
-    $(TAR) -xzf glslang.tar.gz --strip-components=1 -C $(@D)/subprojects/glslang
-    rm glslang.tar.gz
-
-    # xxhash
-    mkdir -p $(@D)/subprojects/xxHash-0.8.3
-    curl -L -o xxhash.tar.gz https://github.com/mesonbuild/wrapdb/releases/download/xxhash_0.8.3-1/xxHash-0.8.3.tar.gz
-    $(TAR) -xzf xxhash.tar.gz --strip-components=1 -C $(@D)/subprojects/xxHash-0.8.3
-    rm xxhash.tar.gz
-
-    # xxhash patch
-    curl -L -o xxhash_0.8.3-1_patch.zip https://wrapdb.mesonbuild.com/v2/xxhash_0.8.3-1/get_patch
-    $(UNZIP) -o xxhash_0.8.3-1_patch.zip -d $(@D)/subprojects
-    rm xxhash_0.8.3-1_patch.zip
-
-    # keycodemapdb - revision variation
-    mkdir -p $(@D)/subprojects/keycodemapdb
-    $(eval REVISION = $(shell grep -Po '(?<=^revision = ).+' $(@D)/subprojects/keycodemapdb.wrap))
-    curl -L -o keycodemapdb.tar.gz https://gitlab.com/api/v4/projects/qemu-project%2Fkeycodemapdb/repository/archive.tar.gz?sha=$(REVISION)
-    $(TAR) -xzf keycodemapdb.tar.gz --strip-components=1 -C $(@D)/subprojects/keycodemapdb
-    rm keycodemapdb.tar.gz
-
-    # nv2a_vsh_cpu
-    mkdir -p $(@D)/subprojects/nv2a_vsh_cpu
-    $(eval REVISION = $(shell grep -Po '(?<=^revision=).+' $(@D)/subprojects/nv2a_vsh_cpu.wrap))
-    curl -L -o nv2a_vsh_cpu.tar.gz https://github.com/xemu-project/nv2a_vsh_cpu/archive/$(REVISION).tar.gz
-    $(TAR) -xzf nv2a_vsh_cpu.tar.gz --strip-components=1 -C $(@D)/subprojects/nv2a_vsh_cpu
-    rm nv2a_vsh_cpu.tar.gz
-
-    # berkeley-softfloat-3 - revision variation
-    mkdir -p $(@D)/subprojects/berkeley-softfloat-3
-    curl -L -o berkeley-softfloat-3.tar.gz https://gitlab.com/qemu-project/berkeley-softfloat-3/-/archive/master/berkeley-softfloat-3-master.tar.gz
-    $(TAR) -xzf berkeley-softfloat-3.tar.gz --strip-components=1 -C $(@D)/subprojects/berkeley-softfloat-3
-    cp $(@D)/subprojects/packagefiles/berkeley-softfloat-3/* $(@D)/subprojects/berkeley-softfloat-3
-    rm berkeley-softfloat-3.tar.gz
-
-    # berkeley-testfloat-3 - revision variation
-    mkdir -p $(@D)/subprojects/berkeley-testfloat-3
-    $(eval REVISION = $(shell grep -Po '(?<=^revision = ).+' $(@D)/subprojects/berkeley-testfloat-3.wrap))
-    curl -L -o berkeley-testfloat-3.tar.gz https://gitlab.com/api/v4/projects/qemu-project%2Fberkeley-testfloat-3/repository/archive.tar.gz?sha=$(REVISION)
-    $(TAR) -xzf berkeley-testfloat-3.tar.gz --strip-components=1 -C $(@D)/subprojects/berkeley-testfloat-3
-    cp $(@D)/subprojects/packagefiles/berkeley-testfloat-3/* $(@D)/subprojects/berkeley-testfloat-3
-    rm berkeley-testfloat-3.tar.gz
-
-    # volk
-    mkdir -p $(@D)/subprojects/volk
-    curl -L -o volk.tar.gz https://github.com/zeux/volk/archive/refs/tags/1.4.304.tar.gz
-    $(TAR) -xzf volk.tar.gz --strip-components=1 -C $(@D)/subprojects/volk
-    rm volk.tar.gz
-
-    # SPIRV-Reflect
-    mkdir -p $(@D)/subprojects/SPIRV-Reflect
-    curl -L -o SPIRV-Reflect.tar.gz https://github.com/KhronosGroup/SPIRV-Reflect/archive/refs/tags/vulkan-sdk-1.4.328.1.tar.gz
-    $(TAR) -xzf SPIRV-Reflect.tar.gz --strip-components=1 -C $(@D)/subprojects/SPIRV-Reflect
-    rm SPIRV-Reflect.tar.gz
-
-    # VulkanMemoryAllocator
-    mkdir -p $(@D)/subprojects/VulkanMemoryAllocator
-    curl -L -o VulkanMemoryAllocator.tar.gz https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/archive/refs/tags/v3.3.0.tar.gz
-    $(TAR) -xzf VulkanMemoryAllocator.tar.gz --strip-components=1 -C $(@D)/subprojects/VulkanMemoryAllocator
-    rm VulkanMemoryAllocator.tar.gz
-
+# subproject directory name, archive name (as downloaded)
+define XEMU_EXTRACT_SUBPROJECT
+	mkdir -p $(@D)/subprojects/$(1)
+	$(TAR) -xzf $(XEMU_DL_DIR)/$(2) --strip-components=1 -C $(@D)/subprojects/$(1)
 endef
 
-XEMU_PRE_CONFIGURE_HOOKS += XEMU_GET_SUBMODULES
+define XEMU_EXTRACT_SUBPROJECTS
+	$(call XEMU_EXTRACT_SUBPROJECT,imgui,imgui-$(XEMU_IMGUI_REV).tar.gz)
+	$(call XEMU_EXTRACT_SUBPROJECT,implot,implot-$(XEMU_IMPLOT_REV).tar.gz)
+	$(call XEMU_EXTRACT_SUBPROJECT,genconfig,genconfig-$(XEMU_GENCONFIG_REV).tar.gz)
+	$(call XEMU_EXTRACT_SUBPROJECT,tomlplusplus,tomlplusplus-$(XEMU_TOMLPLUSPLUS_VERSION).tar.gz)
+	$(call XEMU_EXTRACT_SUBPROJECT,glslang,glslang-$(XEMU_GLSLANG_VERSION).tar.gz)
+	$(call XEMU_EXTRACT_SUBPROJECT,xxHash-$(XEMU_XXHASH_VERSION),xxHash-$(XEMU_XXHASH_VERSION).tar.gz)
+	$(UNZIP) -o $(XEMU_DL_DIR)/$(XEMU_XXHASH_WRAP)_patch.zip -d $(@D)/subprojects
+	$(call XEMU_EXTRACT_SUBPROJECT,keycodemapdb,keycodemapdb-$(XEMU_KEYCODEMAPDB_REV).tar.gz)
+	$(call XEMU_EXTRACT_SUBPROJECT,nv2a_vsh_cpu,nv2a_vsh_cpu-$(XEMU_NV2A_VSH_CPU_REV).tar.gz)
+	$(call XEMU_EXTRACT_SUBPROJECT,berkeley-softfloat-3,berkeley-softfloat-3-$(XEMU_SOFTFLOAT_REV).tar.gz)
+	cp $(@D)/subprojects/packagefiles/berkeley-softfloat-3/* $(@D)/subprojects/berkeley-softfloat-3
+	$(call XEMU_EXTRACT_SUBPROJECT,berkeley-testfloat-3,berkeley-testfloat-3-$(XEMU_TESTFLOAT_REV).tar.gz)
+	cp $(@D)/subprojects/packagefiles/berkeley-testfloat-3/* $(@D)/subprojects/berkeley-testfloat-3
+	$(call XEMU_EXTRACT_SUBPROJECT,volk,volk-$(XEMU_VOLK_VERSION).tar.gz)
+	$(call XEMU_EXTRACT_SUBPROJECT,SPIRV-Reflect,SPIRV-Reflect-$(XEMU_SPIRV_REFLECT_VERSION).tar.gz)
+	$(call XEMU_EXTRACT_SUBPROJECT,VulkanMemoryAllocator,VulkanMemoryAllocator-$(XEMU_VMA_VERSION).tar.gz)
+endef
+
+XEMU_POST_EXTRACT_HOOKS += XEMU_EXTRACT_SUBPROJECTS
 
 $(eval $(autotools-package))

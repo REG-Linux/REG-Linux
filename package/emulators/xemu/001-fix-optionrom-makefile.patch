@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix optionrom makefile
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/e0efb8a0a9
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit e0efb8a0a9 (2021-03-03), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/pc-bios/optionrom/Makefile b/pc-bios/optionrom/Makefile
 index 30771f8..1055073 100644
 --- a/pc-bios/optionrom/Makefile

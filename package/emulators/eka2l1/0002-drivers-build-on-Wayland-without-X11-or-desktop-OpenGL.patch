@@ -1,0 +1,112 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Date: Mon, 2 Nov 2026 02:11:51 +0100
+Subject: [PATCH] drivers: build on Wayland without X11 or desktop OpenGL
+
+On Linux, X11 and desktop OpenGL were required even for a Wayland-only
+build, and the Wayland EGL context always asked for desktop OpenGL.
+GLES-only drivers (Mali, PowerVR, ...) have neither libGL nor X11.
+
+Build the GLX context only when X11 and OpenGL are found. Without them,
+the Wayland context asks for OpenGL ES, which the OpenGL backend already
+supports (Android and iOS use it).
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+ src/emu/drivers/CMakeLists.txt                | 23 +++++++++++++------
+ .../src/graphics/backend/context_wayland.cpp  |  4 ++++
+ src/emu/drivers/src/graphics/context.cpp      |  9 ++++++--
+ 3 files changed, 27 insertions(+), 9 deletions(-)
+
+diff --git a/src/emu/drivers/CMakeLists.txt b/src/emu/drivers/CMakeLists.txt
+index e6fec52c5..71d558dd4 100644
+--- a/src/emu/drivers/CMakeLists.txt
++++ b/src/emu/drivers/CMakeLists.txt
+@@ -227,22 +227,31 @@ elseif(ANDROID)
+         src/graphics/backend/context_egl_android.h
+     )
+ else()
+-    find_package(X11 REQUIRED)
+-    find_package(OpenGL REQUIRED)
++    find_package(X11)
++    find_package(OpenGL)
+     find_package(Wayland REQUIRED EGL)
+ 
+     target_sources(drivers PRIVATE
+-        src/graphics/backend/context_glx.cpp
+-        src/graphics/backend/context_glx.h
+         src/graphics/backend/context_egl.cpp
+         src/graphics/backend/context_egl.h
+         src/graphics/backend/context_wayland.cpp
+         src/graphics/backend/context_wayland.h
+     )
++    target_link_libraries(drivers PUBLIC ${WAYLAND_LIBRARIES} EGL)
+ 
+-    # GLX has a hard dependency on libGL.
+-    # Make sure to link to it if using GLX.
+-    target_link_libraries(drivers PUBLIC ${OPENGL_LIBRARIES} ${X11_LIBRARIES} ${WAYLAND_LIBRARIES} EGL)
++    if (X11_FOUND AND OPENGL_FOUND)
++        # GLX has a hard dependency on libGL.
++        target_sources(drivers PRIVATE
++            src/graphics/backend/context_glx.cpp
++            src/graphics/backend/context_glx.h
++        )
++        target_compile_definitions(drivers PRIVATE EKA2L1_HAS_GLX=1)
++        target_link_libraries(drivers PUBLIC ${OPENGL_LIBRARIES} ${X11_LIBRARIES})
++    else()
++        # No X11 or no desktop OpenGL (GLES-only drivers): Wayland only,
++        # through an OpenGL ES context.
++        target_compile_definitions(drivers PRIVATE EKA2L1_HAS_GLX=0 EKA2L1_WAYLAND_GLES=1)
++    endif()
+ endif()
+ 
+ # Make miniBAE build alone so that its include directories don't messed up system headers
+diff --git a/src/emu/drivers/src/graphics/backend/context_wayland.cpp b/src/emu/drivers/src/graphics/backend/context_wayland.cpp
+index c8dd8d309..a0058f4e5 100644
+--- a/src/emu/drivers/src/graphics/backend/context_wayland.cpp
++++ b/src/emu/drivers/src/graphics/backend/context_wayland.cpp
+@@ -9,7 +9,11 @@ namespace eka2l1::drivers::graphics {
+     static const char* WAYLAND_EGL_MODNAME = "libwayland-egl.so.1";
+ 
+     gl_context_egl_wayland::gl_context_egl_wayland(const window_system_info& wsi, bool stereo, bool core)
++#if EKA2L1_WAYLAND_GLES
++        : gl_context_egl(wsi, stereo, core, true) {
++#else
+         : gl_context_egl(wsi, stereo, core, false) {
++#endif
+ 
+     }
+ 
+diff --git a/src/emu/drivers/src/graphics/context.cpp b/src/emu/drivers/src/graphics/context.cpp
+index f69f920e5..0ed338d3d 100644
+--- a/src/emu/drivers/src/graphics/context.cpp
++++ b/src/emu/drivers/src/graphics/context.cpp
+@@ -30,8 +30,10 @@
+ #include "backend/context_egl_android.h"
+ #elif EKA2L1_PLATFORM(UNIX)
+ #include "backend/context_wayland.h"
++#if EKA2L1_HAS_GLX
+ #include "backend/context_glx.h"
+ #endif
++#endif
+ 
+ namespace eka2l1::drivers::graphics {
+     const std::array<std::pair<int, int>, 11> gl_context::s_desktop_opengl_versions = {
+@@ -49,9 +51,12 @@ namespace eka2l1::drivers::graphics {
+ #elif EKA2L1_PLATFORM(UNIX)
+         if (system_info.type == window_system_type::wayland) {
+             return std::make_unique<gl_context_egl_wayland>(system_info, stereo, core);
+-        } else {
+-            return std::make_unique<gl_context_glx>(system_info, stereo, core);
+         }
++#if EKA2L1_HAS_GLX
++        return std::make_unique<gl_context_glx>(system_info, stereo, core);
++#else
++        return nullptr;
++#endif
+ #else
+         return nullptr;
+ #endif
+-- 
+2.43.0
+

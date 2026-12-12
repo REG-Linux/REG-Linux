@@ -1,5 +1,10 @@
-Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit c2be614ebe (2026-01-29), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -57,8 +57,26 @@

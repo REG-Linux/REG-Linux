@@ -3,6 +3,9 @@ default:
     hud_support: true
     video_frame_delay_auto: true
 
+nds:
+  emulator: melonds
+  core: melonds
 pcengine:
   emulator: libretro
   core: pce

@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] padnum
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/7086f21e27
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 7086f21e27 (2021-01-08), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/proto.h b/src/proto.h
 index c28dd7d..b60bfd2 100644
 --- a/src/proto.h

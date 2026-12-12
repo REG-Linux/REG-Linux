@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] kernel 6.10
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/e086cfbbfc
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit e086cfbbfc (2024-07-28), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/ayaneo-platform.c b/ayaneo-platform.c
 index bef883a9e0..c3b9625708 100644
 --- a/ayaneo-platform.c

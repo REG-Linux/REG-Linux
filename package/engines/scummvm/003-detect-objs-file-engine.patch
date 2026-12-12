@@ -1,4 +1,5 @@
-Link file_engine.o into the detection objects
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Link file_engine.o into the detection objects
 
 With --enable-plugins --default-dynamic the scumm engine becomes
 plugins/libscumm.so while the detection objects link into the main
@@ -30,6 +31,10 @@ static module already contains these objects.
 
 Signed-off-by: Carlos Martins <cjom@reglinux.org>
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 4a6e987cb8 (2026-08-25), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/engines/scumm/module.mk b/engines/scumm/module.mk
 --- a/engines/scumm/module.mk
 +++ b/engines/scumm/module.mk

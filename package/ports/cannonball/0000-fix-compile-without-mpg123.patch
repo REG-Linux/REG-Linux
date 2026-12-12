@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix compile without mpg123
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 6d155a883f (2025-11-03), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/main/sdl2/audio.cpp	2025-11-03 02:24:14.854991246 +0700
 +++ b/src/main/sdl2/audio.cpp	2025-11-03 02:25:57.214638619 +0700
 @@ -20,7 +20,9 @@

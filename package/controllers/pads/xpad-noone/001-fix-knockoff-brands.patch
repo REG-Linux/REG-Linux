@@ -1,7 +1,15 @@
----
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] ---
+
  xpad.c | 104 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
  1 file changed, 103 insertions(+), 1 deletion(-)
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/fea83a8a56
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit fea83a8a56 (2022-07-10), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/xpad.c b/xpad.c
 index d284050..73492b5 100644
 --- a/xpad.c

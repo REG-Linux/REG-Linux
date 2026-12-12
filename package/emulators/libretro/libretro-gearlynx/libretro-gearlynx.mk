@@ -3,7 +3,7 @@
 # libretro-gearlynx
 #
 ################################################################################
-LIBRETRO_GEARLYNX_VERSION = 1.2.35
+LIBRETRO_GEARLYNX_VERSION = 1.2.41
 LIBRETRO_GEARLYNX_SITE = $(call github,drhelius,Gearlynx,$(LIBRETRO_GEARLYNX_VERSION))
 LIBRETRO_GEARLYNX_LICENSE = GPLv3
 
@@ -14,6 +14,9 @@ LIBRETRO_GEARLYNX_PLATFORM += rpi1
 
 else ifeq ($(BR2_cortex_a7),y)
 LIBRETRO_GEARLYNX_PLATFORM += classic_armv7_a7
+
+else ifeq ($(BR2_cortex_a53)$(BR2_aarch64),yy)
+LIBRETRO_GEARLYNX_PLATFORM += rpi3_64
 
 else ifeq ($(BR2_cortex_a53),y)
 LIBRETRO_GEARLYNX_PLATFORM += rpi3

@@ -1,6 +1,12 @@
-GCC 16 no longer pulls <mutex> in through other headers: PUPLabel.h
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] GCC 16 no longer pulls <mutex> in through other headers: PUPLabel.h
+
 uses std::mutex without including it.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit ca61fcdc95 (2026-10-11), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/standalone/inc/pup/PUPLabel.h b/standalone/inc/pup/PUPLabel.h
 index 2da63dc..71c1c3f 100644
 --- a/standalone/inc/pup/PUPLabel.h

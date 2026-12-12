@@ -1,4 +1,4 @@
-From: Romain Tisserand <romain@playdigious.com>
+From: Romain TISSERAND <romain.tisserand@gmail.com>
 Subject: [PATCH] elf: glibc sidecar: skip system dirs in RPATH/RUNPATH/LD_LIBRARY_PATH
 
 REG builds this glibc only for its glibc sidecar, installed under its own
@@ -9,6 +9,8 @@ the shared tools/splash helper), and port scripts put system directories in
 LD_LIBRARY_PATH: the loader then picked the musl copy of a library and
 failed on libc.musl-*.so.1. Those directories are now ignored in RPATH,
 RUNPATH and LD_LIBRARY_PATH; the default search path is the prefix.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
 --- a/elf/dl-load.c
 +++ b/elf/dl-load.c

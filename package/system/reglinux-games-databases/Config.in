@@ -17,3 +17,11 @@ config BR2_PACKAGE_REGLINUX_GAMES_DATABASES
 	  https://redump.org
 	  https://www.gametdb.com
 	  https://www.mamedev.org
+
+config BR2_PACKAGE_REGLINUX_GAMES_DATABASES_BOARD_SYSTEMS_ONLY
+	bool "Only the databases of the systems the board ships"
+	depends on BR2_PACKAGE_REGLINUX_GAMES_DATABASES
+	help
+	  Drop the Redump.org and GameTDB databases whose systems have no
+	  roms directory in datainit. Saves boot partition space on boards
+	  with a small one.

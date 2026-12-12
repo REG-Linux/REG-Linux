@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] RPi5 tuning
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/9b68d243f1
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 9b68d243f1 (2020-12-07), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile b/Makefile
 index a2731661ea..07594f8ea6 100644
 --- a/Makefile

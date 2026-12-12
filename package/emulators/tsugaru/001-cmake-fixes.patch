@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] cmake fixes
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 4afac7576f (2025-02-19), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/CMakeLists.txt	2025-02-18 15:47:15.636018341 +0100
 +++ b.src/CMakeLists.txt	2025-02-18 15:47:46.667392829 +0100
 @@ -8,8 +8,8 @@

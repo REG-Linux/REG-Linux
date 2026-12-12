@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] tospath
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/421746b77f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 421746b77f (2021-01-09), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/configuration.c b/src/configuration.c
 index d487469..f066bc3 100644
 --- a/src/configuration.c

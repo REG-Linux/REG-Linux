@@ -1,3 +1,12 @@
+From: Fabrice CARUSO <fabrice.caruso@free.fr>
+Subject: [PATCH] openbor h
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/0a9c3e4446
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 0a9c3e4446 (2020-06-11), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/engine/openbor.h.base b/engine/openbor.h.patched
 index 37f9d24..e8b2405 100644
 --- a/engine/openbor.h

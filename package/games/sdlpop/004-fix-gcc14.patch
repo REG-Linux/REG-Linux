@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix gcc14
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 603de12922 (2025-01-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/CMakeLists.txt	2025-01-22 16:31:04.742946609 +0100
 +++ b/src/CMakeLists.txt	2025-01-22 16:31:55.589142154 +0100
 @@ -1,7 +1,7 @@

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] use system bus
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit e3aeddcdab (2026-01-12), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/daemon/gamemode-dbus.c b/daemon/gamemode-dbus.c
 index db1f8c0..6b407c5 100644
 --- a/daemon/gamemode-dbus.c

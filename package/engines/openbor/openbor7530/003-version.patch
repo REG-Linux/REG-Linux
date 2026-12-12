@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] version
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/d91e27e65f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit d91e27e65f (2024-01-02), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/engine/version.sh b/engine/version.sh.new
 old mode 100755
 new mode 100644

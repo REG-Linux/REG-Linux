@@ -1,15 +1,11 @@
-#!/usr/bin/env python3
-"""
-Retroid Pocket Mini Fan Service Daemon
-Written for Batocera - @lbrpdx
-
-In order to configure your own temperature/fan mapping
-edit a file /userdata/system/configs/fan.conf with:
-
-# temperatures are in Celsius
-# fan_speed are from 0-100 percent of max speed
-# syntax is: temp_threashold=fan_speed
-# default is:
+#!/bin/dash
+#
+# Fan control for Qualcomm handhelds (Retroid Pocket, AYN, Mangmi...).
+# Originally a Python daemon written for Batocera by @lbrpdx.
+#
+# The fan follows the hottest CPU or GPU thermal zone. To change the curve,
+# create /userdata/system/configs/fan.conf with lines "temp=fan_speed":
+# temperature in Celsius, fan speed in percent. Default curve:
 # 20=0
 # 30=20
 # 40=30
@@ -17,115 +13,106 @@ edit a file /userdata/system/configs/fan.conf with:
 # 60=60
 # 70=80
 # 80=100
+#
+# Usage: qcom-fan start   run the control loop (S06qcom-fan backgrounds it)
+#        qcom-fan stop    set the fan to 0
+#        qcom-fan         print the temperature
 
-"""
-import os
-import time
-import sys
-import glob
-from threading import Thread
+CONFIG_FILE=/userdata/system/configs/fan.conf
+CHECK_INTERVAL=15 # seconds between two checks
 
-DEBUG = 0
-CHECK_INTERVAL = 15 # seconds between two temperature checks
+# pwm1 of the pwm-fan hwmon device
+find_fan() {
+	for h in /sys/class/hwmon/hwmon*; do
+		[ -r "$h/name" ] || continue
+		read -r name < "$h/name"
+		if [ "$name" = "pwmfan" ] && [ -w "$h/pwm1" ]; then
+			echo "$h/pwm1"
+			return 0
+		fi
+	done
+	return 1
+}
 
-config_file='/userdata/system/configs/fan.conf'
+# temp files of the CPU and GPU thermal zones, thermal_zone0 if none matches
+find_zones() {
+	zones=""
+	for z in /sys/class/thermal/thermal_zone*; do
+		[ -r "$z/type" ] || continue
+		read -r type < "$z/type"
+		case "$type" in
+			cpu*-thermal|gpu*-thermal) zones="$zones $z/temp" ;;
+		esac
+	done
+	[ -n "$zones" ] || zones=/sys/class/thermal/thermal_zone0/temp
+	echo "$zones"
+}
 
-# Read fan % speed from the config file
-def get_fanspeed(tempval, configlist):
-    for curconfig in configlist:
-        curpair = curconfig.split("=")
-        tempcfg = float(curpair[0])
-        fancfg = int(float(curpair[1]))
-        if tempval >= tempcfg:
-            return fancfg
-    return 0
+# hottest zone, in millidegrees Celsius
+read_temp() {
+	max=-273000
+	for t in $ZONES; do
+		read -r v < "$t" 2>/dev/null || continue
+		[ "$v" -gt "$max" ] && max=$v
+	done
+	echo "$max"
+}
 
-# Load the config file to memory
-def load_config(fname):
-    newconfig = []
-    try:
-        with open(fname, "r") as fp:
-            for curline in fp:
-                if not curline:
-                    continue
-                tmpline = curline.strip()
-                if not tmpline:
-                    continue
-                if tmpline[0] == "#":
-                    continue
-                tmppair = tmpline.split("=")
-                if len(tmppair) != 2:
-                    continue
-                tempval = 0
-                fanval = 0
-                try:
-                    tempval = float(tmppair[0])
-                    if tempval < 0 or tempval > 100:
-                        continue
-                except:
-                    continue
-                try:
-                    fanval = int(float(tmppair[1]))
-                    if fanval < 0 or fanval > 100:
-                        continue
-                except:
-                    continue
-                newconfig.append("{:5.1f}={}".format(tempval, fanval))
-        if len(newconfig) > 0:
-            newconfig.sort(reverse=True)
-    except:
-        return []
-    return newconfig
+# "millidegrees:percent" pairs, hottest first
+load_curve() {
+	curve=""
+	if [ -r "$CONFIG_FILE" ]; then
+		curve=$(awk -F= '
+			/^[[:space:]]*#/ || NF != 2 { next }
+			{
+				gsub(/[[:space:]]/, "", $1); gsub(/[[:space:]]/, "", $2)
+				if ($1 !~ /^[0-9]+(\.[0-9]+)?$/ || $2 !~ /^[0-9]+(\.[0-9]+)?$/) next
+				t = $1 + 0; f = int($2 + 0)
+				if (t > 100 || f > 100) next
+				printf "%d:%d\n", t * 1000, f
+			}' "$CONFIG_FILE" | sort -t: -k1,1nr | tr '\n' ' ')
+	fi
+	[ -n "$curve" ] || curve="80000:100 70000:80 60000:60 50000:40 40000:30 30000:20 20000:0"
+	echo "$curve"
+}
 
-# Check the current temperature and adjust fan speed
-def temp_check():
-    fanconfig = ["80=100", "70=80", "60=60", "50=40", "40=30", "30=20", "20=0"] # Default values when no config file
-    tmpconfig = load_config(config_file)
-    if len(tmpconfig) > 0:
-        fanconfig = tmpconfig
-    prevblock = 0
-    fan_find = glob.glob("/sys/class/hwmon/hwmon*/pwm1")[0] 
-    if not fan_find:
-        print ("Error: no fan control found.")
-        exit
-    while True:
-        with open("/sys/class/thermal/thermal_zone0/temp","r") as temp:
-            tpp = temp.readline()
-            val = float(int(tpp)/1000)
-            block = get_fanspeed(val, fanconfig)
-            if block < prevblock:
-                time.sleep(CHECK_INTERVAL)
-            prevblock = block
-            try:
-                num = int(block*2.55)
-                if DEBUG:
-                    print(f"Set fan speed {block}% ({num}) for temp {val}C ")
-                with open(fan_find, "w") as fan_file:
-                    fan_file.write("%i"%num)
-            except IOError:
-                temp = ""
-            time.sleep(CHECK_INTERVAL)
+# fan percent for a temperature in millidegrees
+fan_speed() {
+	for pair in $CURVE; do
+		if [ "$1" -ge "${pair%%:*}" ]; then
+			echo "${pair#*:}"
+			return
+		fi
+	done
+	echo 0
+}
 
-# argument: start, stop, or no argument = show temp
-if len(sys.argv)>1:
-    if str(sys.argv[1]) == "start":
-        try:
-            t = Thread(target=temp_check)
-            t.start()
-        except Exception as e:
-            print (f"Could not launch daemon: {e}")
-            t.stop()
-    elif str(sys.argv[1]) == "stop":
-        try:
-            # force fan stop
-            fan_find = glob.glob("/sys/class/hwmon/hwmon*/pwm1")[0] 
-            with open(fan_find, "w") as fan_file:
-                fan_file.write("0")
-        except Exception as e:
-            print (f"Could not stop fan: {e}")
-else:
-    with open("/sys/class/thermal/thermal_zone0/temp","r") as tp:
-        temp = tp.readline().strip()
-        val = float(int(temp)/1000)
-        print ("Temp: {:5.1f}C".format(val))
-
+case "$1" in
+	start)
+		FAN=$(find_fan) || { echo "qcom-fan: no pwm-fan found" >&2; exit 1; }
+		ZONES=$(find_zones)
+		CURVE=$(load_curve)
+		prev=0
+		while :; do
+			speed=$(fan_speed "$(read_temp)")
+			# slow down one interval late, so the fan does not flap
+			[ "$speed" -lt "$prev" ] && sleep "$CHECK_INTERVAL"
+			prev=$speed
+			echo $((speed * 255 / 100)) > "$FAN" 2>/dev/null
+			sleep "$CHECK_INTERVAL"
+		done
+		;;
+	stop)
+		FAN=$(find_fan) || { echo "qcom-fan: no pwm-fan found" >&2; exit 1; }
+		echo 0 > "$FAN"
+		;;
+	"")
+		ZONES=$(find_zones)
+		t=$(read_temp)
+		echo "Temp: $((t / 1000)).$(( (t % 1000) / 100 ))C"
+		;;
+	*)
+		echo "Usage: $0 [start|stop]" >&2
+		exit 1
+		;;
+esac

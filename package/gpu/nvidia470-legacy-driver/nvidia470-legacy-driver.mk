@@ -28,14 +28,14 @@ NVIDIA470_LEGACY_DRIVER_EXTRACT_DEPENDENCIES = host-xz
 # are build dependencies of packages that depend on nvidia-driver, so
 # they should be built prior to those packages, and the only simple
 # way to do so is to make nvidia-driver depend on them.
-#batocera enable nvidia-driver and mesa3d to coexist in the same fs
+# REG: enable nvidia-driver and mesa3d to coexist in the same fs
 NVIDIA470_LEGACY_DRIVER_DEPENDENCIES = mesa3d xlib_libX11 xlib_libXext libglvnd kmod
 # NVIDIA470_LEGACY_DRIVER_PROVIDES = libgl libegl libgles
 
-# batocera modified to suport the vendor-neutral "dispatching" API/ABI
+# REG: modified to suport the vendor-neutral "dispatching" API/ABI
 #   https://github.com/aritger/linux-opengl-abi-proposal/blob/master/linux-opengl-abi-proposal.txt
-#batocera generic GL libraries are provided by libglvnd
-#batocera only vendor version are installed
+# REG: generic GL libraries are provided by libglvnd
+# REG: only vendor version are installed
 NVIDIA470_LEGACY_DRIVER_LIBS_GL = \
 	libGLX_nvidia.so.$(NVIDIA470_LEGACY_DRIVER_VERSION)
 
@@ -46,7 +46,7 @@ NVIDIA470_LEGACY_DRIVER_LIBS_GLES = \
 	libGLESv1_CM_nvidia.so.$(NVIDIA470_LEGACY_DRIVER_VERSION) \
 	libGLESv2_nvidia.so.$(NVIDIA470_LEGACY_DRIVER_VERSION)
 
-#batocera libnvidia-egl-wayland soname bump
+# REG: libnvidia-egl-wayland soname bump
 NVIDIA470_LEGACY_DRIVER_LIBS_MISC = \
 	libnvidia-eglcore.so.$(NVIDIA470_LEGACY_DRIVER_VERSION) \
 	libnvidia-glcore.so.$(NVIDIA470_LEGACY_DRIVER_VERSION) \
@@ -61,7 +61,7 @@ NVIDIA470_LEGACY_DRIVER_LIBS += \
 	$(NVIDIA470_LEGACY_DRIVER_LIBS_GLES) \
 	$(NVIDIA470_LEGACY_DRIVER_LIBS_MISC)
 
-# batocera 32bit libraries (only usable with a 32-bit runtime; see
+# REG: 32bit libraries (only usable with a 32-bit runtime; see
 # BR2_PACKAGE_REGLINUX_NVIDIA_32BIT)
 ifeq ($(BR2_PACKAGE_REGLINUX_NVIDIA_32BIT),y)
 NVIDIA470_LEGACY_DRIVER_32 = \
@@ -77,8 +77,8 @@ define NVIDIA470_LEGACY_DRIVER_INSTALL_GL_DEV
 	$(SED) 's:__GENERATED_BY__:Buildroot:' $(STAGING_DIR)/usr/lib/libGL.la
 	$(SED) 's:__LIBGL_PATH__:/usr/lib:' $(STAGING_DIR)/usr/lib/libGL.la
 	$(SED) 's:-L[^[:space:]]\+::' $(STAGING_DIR)/usr/lib/libGL.la
-	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_REGLINUX_PATH)/package/nvidia-driver/gl.pc $(STAGING_DIR)/usr/lib/pkgconfig/gl.pc
-	$(INSTALL) -D -m 0644 $(BR2_EXTERNAL_REGLINUX_PATH)/package/nvidia-driver/egl.pc $(STAGING_DIR)/usr/lib/pkgconfig/egl.pc
+	$(INSTALL) -D -m 0644 $(NVIDIA470_LEGACY_DRIVER_PKGDIR)/gl.pc $(STAGING_DIR)/usr/lib/pkgconfig/gl.pc
+	$(INSTALL) -D -m 0644 $(NVIDIA470_LEGACY_DRIVER_PKGDIR)/egl.pc $(STAGING_DIR)/usr/lib/pkgconfig/egl.pc
 endef
 
 # Those libraries are 'private' libraries requiring an agreement with
@@ -92,7 +92,7 @@ NVIDIA470_LEGACY_DRIVER_LIBS += \
 endif
 
 # We refer to the destination path; the origin file has no directory component
-# batocera libnvidia-wfb removed in 418.43
+# REG: libnvidia-wfb removed in 418.43
 NVIDIA470_LEGACY_DRIVER_X_MODS = \
 	/nvidia_drv.so
 #	libnvidia-wfb.so.$(NVIDIA470_LEGACY_DRIVER_VERSION)
@@ -172,7 +172,7 @@ define NVIDIA470_LEGACY_DRIVER_INSTALL_LIBS
 	)
 endef
 
-# batocera install 32bit libraries
+# REG: install 32bit libraries
 define NVIDIA470_LEGACY_DRIVER_INSTALL_32
 	$(foreach lib,$(NVIDIA470_LEGACY_DRIVER_32),\
 		$(INSTALL) -D -m 0644 $(@D)/32/$(lib) $(1)/lib32/nvidia-470-legacy/$(notdir $(lib))
@@ -189,7 +189,7 @@ define NVIDIA470_LEGACY_DRIVER_INSTALL_32
 	)
 endef
 
-# batocera nvidia libs are runtime linked via libglvnd
+# REG: nvidia libs are runtime linked via libglvnd
 # For staging, install libraries and development files
 # define NVIDIA470_LEGACY_DRIVER_INSTALL_STAGING_CMDS
 # 	$(call NVIDIA470_LEGACY_DRIVER_INSTALL_LIBS,$(STAGING_DIR))
@@ -208,11 +208,11 @@ define NVIDIA470_LEGACY_DRIVER_INSTALL_TARGET_CMDS
 	)
 	$(NVIDIA470_LEGACY_DRIVER_INSTALL_KERNEL_MODULE)
 
-# batocera install files needed by Vulkan
+# REG: install files needed by Vulkan
 	$(INSTALL) -D -m 0644 $(@D)/nvidia_layers.json \
 		$(TARGET_DIR)/usr/share/vulkan/implicit_layer.d/nvidia470_legacy_layers.json
 
-# batocera install files needed by libglvnd
+# REG: install files needed by libglvnd
 	$(INSTALL) -D -m 0644 $(@D)/10_nvidia.json \
 		$(TARGET_DIR)/usr/share/glvnd/egl_vendor.d/10_nvidia470_legacy.json
 

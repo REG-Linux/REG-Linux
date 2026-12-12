@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-CLASSICUBE_VERSION = 1.3.8
+CLASSICUBE_VERSION = 1.4.0
 CLASSICUBE_SITE = https://github.com/ClassiCube/ClassiCube
 CLASSICUBE_SITE_METHOD = git
 CLASSICUBE_LICENSE = BSD-3-Clause

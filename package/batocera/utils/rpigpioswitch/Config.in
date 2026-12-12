@@ -1,4 +1,5 @@
 config BR2_PACKAGE_RPIGPIOSWITCH
      bool "rpigpioswitch"
+     select BR2_PACKAGE_PYTHON3	# rpi-*.py power/case scripts
 
 comment "RPi powerdevices and GPIO inputs"

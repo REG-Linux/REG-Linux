@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBGME_VERSION = 0.6.5
+LIBGME_VERSION = 0.6.6
 LIBGME_SITE = https://github.com/libgme/game-music-emu/releases/download/$(LIBGME_VERSION)
 LIBGME_SOURCE = libgme-$(LIBGME_VERSION)-src.tar.gz
 LIBGME_INSTALL_STAGING = YES

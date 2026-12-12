@@ -4,7 +4,7 @@
 #
 ################################################################################
 # Version: Release on Jul 10, 2026
-XPADNEO_VERSION = v0.10.4
+XPADNEO_VERSION = v0.10.5
 XPADNEO_SITE = $(call github,atar-axis,xpadneo,$(XPADNEO_VERSION))
 XPADNEO_DEPENDENCIES = bluez5_utils linux
 XPADNEO_MODULE_SUBDIRS = hid-xpadneo/src

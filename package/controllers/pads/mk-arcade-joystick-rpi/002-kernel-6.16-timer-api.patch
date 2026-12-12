@@ -1,0 +1,45 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: Build on Linux 6.16 and later: use the new timer API names
+
+Linux 6.16 removed from_timer() and del_timer_sync(). Use their
+replacements, timer_container_of() and timer_delete_sync().
+timer_delete_sync() exists since 6.2; map timer_container_of() back to
+from_timer() on kernels older than 6.16, so this still builds on 6.12.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+
+diff --git a/mk_arcade_joystick_rpi.c b/mk_arcade_joystick_rpi.c
+index 58ddf73..8d5f2e0 100644
+--- a/mk_arcade_joystick_rpi.c
++++ b/mk_arcade_joystick_rpi.c
+@@ -40,6 +40,12 @@
+ #include <linux/version.h>
+ #include <asm/io.h>
+ 
++/* Linux 6.16 renamed from_timer() to timer_container_of() */
++#ifndef timer_container_of
++#define timer_container_of(var, callback_timer, timer_fieldname) \
++	from_timer(var, callback_timer, timer_fieldname)
++#endif
++
+ 
+ MODULE_AUTHOR("Matthieu Proucelle");
+ MODULE_DESCRIPTION("GPIO and MCP23017 Arcade Joystick Driver");
+@@ -421,7 +427,7 @@ static void mk_process_packet(struct mk *mk) {
+ 
+ #ifdef HAVE_TIMER_SETUP
+ static void mk_timer(struct timer_list *t) {
+-    struct mk *mk = from_timer(mk, t, timer);
++    struct mk *mk = timer_container_of(mk, t, timer);
+ #else
+ static void mk_timer(unsigned long private) {
+     struct mk *mk = (void *) private;
+@@ -450,7 +456,7 @@ static void mk_close(struct input_dev *dev) {
+ 
+     mutex_lock(&mk->mutex);
+     if (!--mk->used) {
+-        del_timer_sync(&mk->timer);
++        timer_delete_sync(&mk->timer);
+     }
+     mutex_unlock(&mk->mutex);
+ }

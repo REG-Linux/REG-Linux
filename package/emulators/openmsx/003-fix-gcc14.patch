@@ -1,3 +1,10 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] fix gcc14
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 23df10fefe (2025-08-13), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/utils/view.hh b/src/utils/view.hh
 index ca425cf..a28fc3a 100644
 --- a/src/utils/view.hh

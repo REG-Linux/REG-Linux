@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] fix backtrace array size
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 08fc042d7b (2026-08-31), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/GsKit/base/interface/Debug.cpp
 +++ b/GsKit/base/interface/Debug.cpp
 @@ -418,7 +418,9 @@

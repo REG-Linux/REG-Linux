@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] folder directory
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/93dac9146d
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 93dac9146d (2021-01-10), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Src/OSD/Unix/FileSystemPath.cpp	2025-01-26 14:01:56.205877165 +0100
 +++ b/Src/OSD/Unix/FileSystemPath.cpp	2025-01-26 14:08:27.194516623 +0100
 @@ -53,6 +53,8 @@
@@ -27,8 +36,10 @@
          }
          else
          {
-@@ -92,65 +98,34 @@
-             homePath = envHome == NULL ? std::string() : envHome;
+@@ -92,65 +98,35 @@
+-            homePath = envHome == NULL ? std::string() : envHome;
++            // REG: keep homePath = "/userdata" for every path type
++            (void)envHome;
          }
  
 -        // If Config path exists in current directory or the user doesn't have a HOME directory use current directory

@@ -1,3 +1,12 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] biospath
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/dc52ce430f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit dc52ce430f (2019-01-24), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/yabause/src/libretro/libretro.c b/yabause/src/libretro/libretro.c
 index 7de2812..a0de2d0 100644
 --- a/yabause/src/libretro/libretro.c

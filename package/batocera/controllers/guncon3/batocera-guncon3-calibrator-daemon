@@ -1,3 +1,0 @@
-#!/bin/bash
-
-nohup batocera-guncon3-calibrator $* &

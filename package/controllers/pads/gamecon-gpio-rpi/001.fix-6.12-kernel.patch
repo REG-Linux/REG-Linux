@@ -1,3 +1,10 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] fix 6.12 kernel
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 96be447a52 (2025-05-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/gamecon_gpio_rpi.c b/gamecon_gpio_rpi.c
 index 95f63b94ee..687d6392ed 100644
 --- a/gamecon_gpio_rpi.c

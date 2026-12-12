@@ -1,7 +1,10 @@
-From: Romain Tisserand <romain.tisserand@gmail.com>
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
 Subject: [PATCH] savestate-with-romname
 
-Signed-off-by: Romain Tisserand <romain.tisserand@gmail.com>
+[romain.tisserand@gmail.com: from batocera.linux commit 35ee94d8ce
+ (2023-07-08, "dolphin savestate as rom name"); rebased for later
+ Dolphin versions]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
 diff --git a/Source/Core/Core/BootManager.cpp b/Source/Core/Core/BootManager.cpp
 index 85444ef..cb7b6a3 100644

@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] mousebuttons
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/9e663bb515
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 9e663bb515 (2022-06-09), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/configuration.c b/configuration.c
 index 02cef49..9877dfa 100644
 --- a/configuration.c

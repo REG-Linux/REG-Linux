@@ -1,4 +1,4 @@
-From: REG-Linux <cjom@reglinux.org>
+From: Romain TISSERAND <romain.tisserand@gmail.com>
 Subject: [PATCH] cave/cv1k: restore Akai Katana and DoDonPachi SaiDaiOuJou
 
 Both drivers were removed upstream at the rightholder's request; re-enable
@@ -8,6 +8,10 @@ Refreshed for GroovyMAME 0.289. Note the ROM_START blocks are no longer
 commented out line by line as in 0.287 -- they are live text wrapped in an
 "#if 0", so the guard has to go too or the GAME() lines fail to compile with
 "'rom_akatana' was not declared in this scope".
+
+Rebased by cjom for later MAME versions.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 
 --- a/src/mame/cave/cv1k.cpp	2026-08-14 00:20:16.311139594 +0100
 +++ b/src/mame/cave/cv1k.cpp	2026-08-14 00:20:37.700106502 +0100

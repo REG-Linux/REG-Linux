@@ -1,203 +1,291 @@
-#!/bin/bash
+#!/bin/dash
 
 do_help() {
-    PROG=$1
-    echo "${PROG} listDisks" >&2
-    echo "${PROG} listFstypes" >&2
-    echo "${PROG} format <disk> <fstype>" >&2
-    echo "${PROG} format INTERNAL <fstype>" >&2
+    echo "$0 listDisks" >&2
+    echo "$0 listFstypes" >&2
+    echo "$0 format <disk> <fstype>" >&2
+    echo "$0 format INTERNAL <fstype>" >&2
+    echo "$0 format USERDATA <fstype>" >&2
+    echo "$0 describe <disk|INTERNAL|USERDATA>" >&2
 }
 
+# the disk a block device sits on (a partition's parent, else itself)
+disk_of() {
+    D="${1#/dev/}"
+    [ -e "/sys/class/block/${D}" ] || return
+    if [ -e "/sys/class/block/${D}/partition" ]; then
+        D=$(readlink -f "/sys/class/block/${D}/..")
+        D="${D##*/}"
+    fi
+    echo "${D}"
+}
+
+# the disks holding /boot and /userdata
 disks_to_keep() {
-    sed -n -e "s|\(^[^ ].*\) /boot .*$|\1|p" -e "s|\(^[^ ].*\) /userdata .*$|\1|p" /proc/mounts |
-    while read -r X
-    do
-        X="${X#/dev/}"
-        [ -n "${X#"${X%p[0-9]}"}" ] && echo "${X%p[0-9]}" || echo "${X%[0-9]}"
-    done |
-    sort -u
+    while read -r DEV MNT _; do
+        case "${DEV}:${MNT}" in
+            /dev/*:/boot | /dev/*:/userdata) disk_of "${DEV}" ;;
+        esac
+    done < /proc/mounts
+}
+
+# a disk with Android's partitions (a handheld's eMMC with its stock OS)
+is_android_disk() {
+    cat /sys/block/"$1"/"$1"*/uevent 2> /dev/null |
+        grep -qxE 'PARTNAME=(recovery|super|vbmeta|misc|frp|dtbo|system|vendor)(_[ab])?'
+}
+
+# SD card, eMMC, NVMe disk, USB disk or disk
+disk_kind() {
+    case "$1" in
+        mmcblk*) [ "$(cat "/sys/block/$1/device/type" 2> /dev/null)" = "SD" ] && echo "SD card" || echo "eMMC" ;;
+        nvme*) echo "NVMe disk" ;;
+        *) [ "$(lsblk -d -n -o TRAN "/dev/$1" 2> /dev/null)" = "usb" ] && echo "USB disk" || echo "disk" ;;
+    esac
+}
+
+# a disk's partitions by label (NO_NAME without one), comma separated; a
+# filesystem right on the disk counts as one
+disk_labels() {
+    lsblk -n -P -o TYPE,FSTYPE,LABEL "/dev/$1" 2> /dev/null |
+        sed -n -e 's|^TYPE="part" FSTYPE="[^"]*" LABEL="\(.*\)"$|\1|p' \
+            -e 's|^TYPE="disk" FSTYPE="[^"][^"]*" LABEL="\(.*\)"$|\1|p' |
+        awk '{ printf "%s%s", (NR > 1 ? ", " : ""), ($0 == "" ? "NO_NAME" : $0) }'
+}
+
+# the disks that may be formatted: "name label"
+formattable_disks() {
+    KEEP=" $(disks_to_keep | tr '\n' ' ') "
+    lsblk -A -d -n -P -o NAME,SIZE,MODEL,TYPE |
+        sed -n -e 's|^NAME="\([^"]*\)" SIZE="\([^"]*\)" MODEL="\([^"]*\)" TYPE="disk"$|\1 (\2) \3|p' |
+        while read -r DRIVE SIZE MODEL; do
+            case "${DRIVE}" in mmcblk*boot*) continue ;; esac   # eMMC boot areas
+            case "${KEEP}" in *" ${DRIVE} "*) continue ;; esac
+            is_android_disk "${DRIVE}" && continue
+            LABELS=$(disk_labels "${DRIVE}")
+            echo "${DRIVE} Whole $(disk_kind "${DRIVE}") ${MODEL:-${DRIVE}} ${SIZE}: ${LABELS:-no partitions}"
+        done
+}
+
+# the partition mounted at /userdata, when it isn't the boot disk's SHARE
+userdata_part() {
+    UP=$(awk '$2 == "/userdata" && $1 ~ /^\/dev\// { print $1; exit }' /proc/mounts)
+    [ -n "${UP}" ] || return 1
+    [ "${UP}" = "$(/usr/bin/system-part share_internal 2> /dev/null)" ] && return 1
+    echo "${UP}"
+}
+
+# the /userdata partition's name: its label, else NO_NAME (in /dev/...)
+userdata_name() {
+    UL=$(blkid -c /dev/null -o value -s LABEL "$1")
+    echo "${UL:-NO_NAME (in $1)}"
 }
 
 do_listDisks() {
-    echo "INTERNAL INTERNAL"
-    lsblk -A -n -P -o TYPE,NAME,SIZE,MODEL | grep -E '^TYPE="disk" ' | grep -ve 'mmcblk.boot' |    # Ignore /dev/mmkblk?boot? special devices
-        sed -e s+'.*NAME=\"\([^"]*\)\" SIZE=\"\([^"]*\)\" MODEL=\"\([^"]*\)\".*'+'\1 (\2) \3'+ |
-        while read -r XDRIVE XSIZE XMODEL
-        do
-            for XKEEP in $(disks_to_keep)
-            do
-                if test "$XKEEP" != "$XDRIVE"; then
-                    if test -n "$XMODEL"; then
-                        echo "$XDRIVE $XMODEL $XSIZE"
-                    else
-                        echo "$XDRIVE $XDRIVE $XSIZE"
-                    fi
-                fi
-            done
-        done
+    echo "INTERNAL SHARE partition (in boot disk)"
+    if UP=$(userdata_part); then
+        echo "USERDATA $(userdata_name "${UP}") partition (mounted in /userdata)"
+    fi
+    formattable_disks
+}
+
+# what formatting an entry erases, for the confirmation (tab separated):
+#   SHARE                         the boot disk's SHARE, at next boot
+#   USERDATA <name>               the /userdata partition, at next boot
+#   DISK <disk> <partitions>      the whole disk, now
+do_describe() {
+    TAB=$(printf '\t')
+    case "$1" in
+        INTERNAL) echo "SHARE" ;;
+        USERDATA)
+            UP=$(userdata_part) || return 1
+            echo "USERDATA${TAB}$(userdata_name "${UP}")"
+            ;;
+        *)
+            LINE=$(formattable_disks | awk -v d="$1" '$1 == d')
+            [ -n "${LINE}" ] || return 1
+            LABEL=${LINE#* }
+            echo "DISK${TAB}${LABEL%%: *}${TAB}$(disk_labels "$1")"
+            ;;
+    esac
 }
 
 do_listFstypes() {
     echo "ext4"
     echo "exfat"
     echo "btrfs"
-#    echo "ntfs"    # ntfs partition gets corrupted easily and won't mount
+    # ntfs: gets corrupted easily and won't mount
 }
 
+# unmount the disk and every partition on it
 do_unmount_disk() {
-    UDSK=$1
-    n=0
-    until ! grep -m 1 -E "^/dev/${UDSK} " /proc/mounts; do
-        [ "$n" -gt 6 ] && return 1
-        ((n++))
-        umount -A "/dev/${UDSK}"
+    N=0
+    while :; do
+        MOUNTED=
+        while read -r DEV _; do
+            P="${DEV#/dev/}"
+            if [ "${P}" = "$1" ] || [ -e "/sys/block/$1/${P}" ]; then
+                MOUNTED="${MOUNTED} ${DEV}"
+            fi
+        done < /proc/mounts
+        [ -z "${MOUNTED}" ] && return 0
+        [ "${N}" -gt 6 ] && return 1
+        N=$((N + 1))
+        for DEV in ${MOUNTED}; do umount -A "${DEV}"; done
         sleep 1
     done
 }
 
 do_format() {
-    FORMATDISK=$1
-    FORMATTYPE=$2
+    DISK=$1
+    FSTYPE=$2
 
-    if ! test -e "/dev/${FORMATDISK}"
-    then
-        echo "invalid disk ${FORMATDISK}" >&2
-        return 1
-    fi
-
-    # unmount mounts associated with the disk
-    if ! do_unmount_disk "${FORMATDISK}"
-    then
-        echo "unable to free the disk ${FORMATDISK}" >&2
-        return 1
-    fi
-
-    # erasing the current position headers of the coming partition
-    # because if there was already a partition at the same place (ie reformating)
-    # 1. automount will mount it
-    # 2. mkfs will complain that there is already some data and start to ask questions
-    echo "erasing disk headers for ${FORMATDISK}..."
-    dd if=/dev/zero of="/dev/${FORMATDISK}" count=1 bs=3M || return 1
-
-    # formatting
-    echo "creating GPT partiton table on ${FORMATDISK}..."
-    parted -s "/dev/${FORMATDISK}" mklabel GPT || return 1
-    
-    echo "creating 1 partition on ${FORMATDISK}..."
-    parted -s "/dev/${FORMATDISK}" -m unit b mkpart primary 2M 100% || return 1
-
-    # sometimes, it's pX, sometimes just an X
-    # sometimes, the partition takes time to appear
-    FORMATPARTNAME=
-    DO_CONTINUE=10
-    while test "${DO_CONTINUE}" -ge 1
-    do
-        TESTEDPARTNAME="/dev/${FORMATDISK}p1"
-        if test -e "${TESTEDPARTNAME}"
-        then
-            FORMATPARTNAME=${TESTEDPARTNAME}
-            DO_CONTINUE=0
-        else
-            TESTEDPARTNAME="/dev/${FORMATDISK}1"
-            if test -e "${TESTEDPARTNAME}"
-            then
-            FORMATPARTNAME=${TESTEDPARTNAME}
-            DO_CONTINUE=0
-            else
-            # wait a bit
-            (( DO_CONTINUE-- ))
-            sleep 1
-            fi
-        fi
-    done
-
-    if test -z "${FORMATPARTNAME}"
-    then
-        echo "created partition not found for ${FORMATDISK}" >&2
-        return 1
-    fi
-
-    echo "formatting partition ${FORMATPARTNAME} in ${FORMATTYPE}"
-    case "${FORMATTYPE}" in
-        "btrfs")
-            mkfs.btrfs -L SHARE "${FORMATPARTNAME}" || return 1
-        ;;
-        "ext4")
-            mkfs.ext4 -L SHARE "${FORMATPARTNAME}" || return 1
-        ;;
-        "exfat")
-            mkfs.exfat -n SHARE "${FORMATPARTNAME}" || return 1
-        ;;
-        "ntfs")
-            mkfs.ntfs -f -L SHARE "${FORMATPARTNAME}" || return 1
-        ;;
+    case "${FSTYPE}" in
+        btrfs) MKFS="mkfs.btrfs -L SHARE" ;;
+        ext4) MKFS="mkfs.ext4 -L SHARE" ;;
+        exfat) MKFS="mkfs.exfat -c 32K -n SHARE" ;;   # 32K: the default 128K wastes ~3x on small files
+        ntfs) MKFS="mkfs.ntfs -f -L SHARE" ;;
         *)
-            echo "unknown partition type ${FORMATTYPE}" >&2
+            echo "unknown partition type ${FSTYPE}" >&2
             return 1
+            ;;
     esac
+
+    if [ ! -e "/dev/${DISK}" ]; then
+        echo "invalid disk ${DISK}" >&2
+        return 1
+    fi
+
+    # only a listed disk: never the system's own, nor one with Android on it
+    if ! formattable_disks | cut -d' ' -f1 | grep -qx "${DISK}"; then
+        echo "disk ${DISK} may not be formatted" >&2
+        return 1
+    fi
+
+    if ! do_unmount_disk "${DISK}"; then
+        echo "unable to free the disk ${DISK}" >&2
+        return 1
+    fi
+
+    # old headers gone: a partition at the same place would be automounted,
+    # and mkfs would ask about the data it finds
+    echo "erasing disk headers for ${DISK}..."
+    dd if=/dev/zero of="/dev/${DISK}" count=1 bs=3M || return 1
+
+    echo "creating GPT partition table on ${DISK}..."
+    parted -s "/dev/${DISK}" mklabel GPT || return 1
+
+    echo "creating 1 partition on ${DISK}..."
+    parted -s "/dev/${DISK}" -m unit b mkpart SHARE 2M 100% || return 1
+
+    # <disk>p1 or <disk>1, and it may take a while to appear
+    PART=
+    N=0
+    while [ -z "${PART}" ] && [ "${N}" -lt 10 ]; do
+        for P in "/dev/${DISK}p1" "/dev/${DISK}1"; do
+            [ -e "${P}" ] && PART=${P} && break
+        done
+        [ -n "${PART}" ] && break
+        N=$((N + 1))
+        sleep 1
+    done
+    if [ -z "${PART}" ]; then
+        echo "created partition not found for ${DISK}" >&2
+        return 1
+    fi
+
+    echo "formatting partition ${PART} in ${FSTYPE}"
+    ${MKFS} "${PART}" || return 1
 
     echo "synchronizing..."
     sync
-    return 0
+}
+
+# set key=value in /boot/system-boot.conf (/boot mounted rw)
+set_boot_key() {
+    if grep -qE "^[ #]*$1[ ]*=" "${CONFIGBOOT}"; then
+        sed -i "s|^[ #]*$1[ ]*=.*$|$1=$2|" "${CONFIGBOOT}"
+    else
+        # (a leading new line, in case the file doesn't end with one)
+        printf '\n%s=%s\n' "$1" "$2" >> "${CONFIGBOOT}"
+    fi
+}
+
+check_fstype() {
+    case "$1" in
+        btrfs | ext4 | exfat | ntfs) ;;
+        *)
+            echo "btrfs, ext4, exfat or ntfs expected" >&2
+            return 1
+            ;;
+    esac
 }
 
 do_format_internal() {
-    PARTTYPE=$1
-    CONFIGBOOT="/boot/system-boot.conf"
+    FSTYPE=$1
+    check_fstype "${FSTYPE}" || return 1
 
-    if test "${PARTTYPE}" != "btrfs" -a "${PARTTYPE}" != "ext4" -a "${PARTTYPE}" != "exfat" -a "${PARTTYPE}" != "ntfs"
-    then
-        echo "brtfs, ext4, exfat or ntfs expected" >&2
+    mount -o remount,rw /boot || return 1
+    set_boot_key format-internal "${FSTYPE}"
+    # REG_UPDATE: the formatting is done at next boot
+    touch /boot/REG_UPDATE
+    mount -o remount,ro /boot
+    echo "the formatting will be done at next boot"
+    regstation-standalone --stop-rebooting   # RS must not restart before the reboot
+    return 69                                # the reboot code
+}
+
+# the partition in use as /userdata: S11share formats it at next boot,
+# before mounting it
+do_format_userdata() {
+    FSTYPE=$1
+    check_fstype "${FSTYPE}" || return 1
+
+    if ! UP=$(userdata_part); then
+        echo "/userdata is not on a partition of its own" >&2
+        return 1
+    fi
+    UUID=$(blkid -c /dev/null -o value -s UUID "${UP}")
+    SHAREDEVICE=$(sed -n 's/^[ ]*sharedevice[ ]*=[ ]*//p' "${CONFIGBOOT}" | head -n 1)
+    if [ -z "${UUID}" ] || [ "${SHAREDEVICE}" != "DEV ${UUID}" ]; then
+        echo "/userdata (${UP}) is not the selected storage device" >&2
         return 1
     fi
 
-    if mount -o remount,rw /boot
-    then
-        if grep -qE "^[ #]*format-internal[ ]*=.*$" "${CONFIGBOOT}"
-        then
-            sed -i "s|^[ #]*format-internal[ ]*=.*$|format-internal=${PARTTYPE}|g" "${CONFIGBOOT}"
-        else
-            echo >> "${CONFIGBOOT}"     # Just in case CONFIGBOOT does nor end with new line 
-            echo "format-internal=${PARTTYPE}" >> "${CONFIGBOOT}"
-        fi
-
-        # Trigger REG_UPDATE to do format on next boot
-        touch /boot/REG_UPDATE
-
-        mount -o remount,ro /boot
-        echo "the formatting will be done at next boot"
-        regstation-standalone --stop-rebooting        # avoid RS restarting before reboot
-        return 69                                     # 69 is the reboot code
-    fi
-    return 1
+    mount -o remount,rw /boot || return 1
+    set_boot_key format-userdata "${FSTYPE} ${UUID}"
+    mount -o remount,ro /boot
+    echo "the formatting will be done at next boot"
+    regstation-standalone --stop-rebooting   # RS must not restart before the reboot
+    return 69                                # the reboot code
 }
 
+CONFIGBOOT="/boot/system-boot.conf"
 ACTION=$1
-shift
+[ $# -gt 0 ] && shift
 
 case "${ACTION}" in
-    listDisks)
-        do_listDisks
-    ;;
-    listFstypes)
-        do_listFstypes
-    ;;
+    listDisks) do_listDisks ;;
+    listFstypes) do_listFstypes ;;
+    describe)
+        [ $# -eq 1 ] || { do_help; exit 1; }
+        do_describe "$1"
+        exit $?
+        ;;
     format)
-        if test $# -ne 2
-        then
+        if [ $# -ne 2 ]; then
             do_help
             exit 1
         fi
-        if test "${1}" = "INTERNAL"
-        then
-            do_format_internal "${2}"
-            exit $?
+        if [ "$1" = "INTERNAL" ]; then
+            do_format_internal "$2"
+        elif [ "$1" = "USERDATA" ]; then
+            do_format_userdata "$2"
         else
-            do_format "${1}" "${2}"
-            exit $?
+            do_format "$1" "$2"
         fi
-    ;;
-    *)
-        do_help "${0}"
+        exit $?
+        ;;
+    *) do_help ;;
 esac
 exit 0

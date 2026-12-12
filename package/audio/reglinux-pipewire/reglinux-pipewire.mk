@@ -12,6 +12,12 @@ REGLINUX_PIPEWIRE_SOURCE=
 # so it must be built after it
 REGLINUX_PIPEWIRE_DEPENDENCIES = pipewire wireplumber alsa-ucm-conf
 
+# Bluetooth audio codecs: only SBC is built (plus AAC/Opus if fdk-aac/opus are
+# enabled). aptX (libfreeaptx), LDAC (libldac) and LC3 (liblc3) have no package
+# in REG or Buildroot, so selecting them in Config.in does nothing, and the
+# pipewire.mk overlay disables LC3. Adding them needs new packages and the
+# matching -Dbluez5-codec-* options.
+
 define REGLINUX_PIPEWIRE_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/usr/lib/python$(PYTHON3_VERSION_MAJOR) \
 		$(TARGET_DIR)/usr/bin \
@@ -50,10 +56,13 @@ define REGLINUX_PIPEWIRE_INSTALL_TARGET_CMDS
 		$(TARGET_DIR)/usr/share/wireplumber/wireplumber.conf.d/80-disable-device-reservation.conf
 	cp $(BR2_EXTERNAL_REGLINUX_PATH)/package/audio/reglinux-pipewire/51-hdmi-audio-format.conf \
 		$(TARGET_DIR)/usr/share/wireplumber/wireplumber.conf.d/51-hdmi-audio-format.conf
+	cp $(BR2_EXTERNAL_REGLINUX_PATH)/package/audio/reglinux-pipewire/53-display-sink-priority.conf \
+		$(TARGET_DIR)/usr/share/wireplumber/wireplumber.conf.d/53-display-sink-priority.conf
 
 	cp $(BR2_EXTERNAL_REGLINUX_PATH)/package/audio/reglinux-pipewire/pipewire.conf \
 		$(TARGET_DIR)/usr/share/pipewire/pipewire.conf
 endef
+REGLINUX_PIPEWIRE_TARGET_FINALIZE_HOOKS += REGLINUX_PIPEWIRE_CONF
 
 define REGLINUX_PIPEWIRE_X86_INTEL_DSP
 	mkdir -p $(TARGET_DIR)/etc/modprobe.d

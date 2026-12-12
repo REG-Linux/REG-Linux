@@ -1,3 +1,15 @@
+nds:
+  emulator: melonds
+  core:     melonds
 fmtowns:
   emulator: libretro
   core:     mame
+
+# Base default not built on this board (found by the systems report,
+# scripts/linux/systemsReport.sh): use one it builds.
+pcengine:
+  emulator: libretro
+  core:     pce
+pcenginecd:
+  emulator: libretro
+  core:     pce

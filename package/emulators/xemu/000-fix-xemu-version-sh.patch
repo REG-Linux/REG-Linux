@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix xemu version sh
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit d3623bff54 (2025-01-01), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/scripts/xemu-version.sh	2025-01-01 22:10:34.335416794 +0100
 +++ b/scripts/xemu-version.sh	2025-01-01 22:11:26.190531092 +0100
 @@ -34,10 +34,10 @@

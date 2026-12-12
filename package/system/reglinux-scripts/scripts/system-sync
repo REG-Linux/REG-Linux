@@ -1,4 +1,8 @@
-#!/bin/bash
+#!/bin/dash
+
+# BACKUP: /userdata copied (rsync) to another partition, into its reglinux
+# folder, the one a share on that device is mounted from (S11share); or back
+# to the internal share when the system runs from another one.
 
 print_usage() {
     echo "${1} list"
@@ -6,190 +10,142 @@ print_usage() {
 }
 
 rs_current() {
-    grep -E "^[^ ]* /userdata " /proc/mounts | sed -e s+'^\([^ ]*\) .*$'+'\1'+
+    grep -E "^[^ ]* /userdata " /proc/mounts | cut -d' ' -f1
 }
 
-# hum, i'm very carefull
-# and i'm looking only in /media/usb
-# while it could be mounting over the batocera subdirectory or something else
-# we try to use an existing mount point because ntfs-3g doesn't support multiple mount points
+# an existing mount of the device under /media/usbN (ntfs-3g doesn't support
+# multiple mount points)
 rs_mounted_point() {
     grep -E "^${1} /media/usb" /proc/mounts | cut -d' ' -f 2 | grep -m 1 -E '^/media/usb[0-9]$'
 }
 
+# the targets: "INTERNAL" when the share is elsewhere, then "DEV uuid label - size"
+# for each partition with a file system we mount, on a disk FORMAT DISK may
+# offer (not the system's, nor one with Android on it)
 rs_list() {
-    RS_CURRENT=$1
-    if test "${RS_CURRENT}" != "${INTERNAL_DEVICE}"
-    then
-	echo "INTERNAL"
+    if [ "$1" != "${INTERNAL_DEVICE}" ]; then
+        echo "INTERNAL"
     fi
-    # avoid sd card partitions
-    PARTPREFIX=$(system-part prefix "${INTERNAL_DEVICE}")
-    lsblk -n -P -o NAME,FSTYPE,LABEL,UUID,SIZE,TYPE |
-	grep 'TYPE="part"' |
-	grep -v "FSTYPE=\"swap\"" |
-	sed -e s+'^NAME="'+'NAME="/dev/'+ -e s+'LABEL=""'+'LABEL="NO_NAME"'+ |
-	grep -vE "^NAME=\"${PARTPREFIX}|^NAME=\"${RS_CURRENT}\"" |
-	sed -e s+'^NAME="[^"]*" FSTYPE="[^"]*" LABEL="\([^"]*\)" UUID="\([^"]*\)" SIZE="\([^"]*\)" TYPE="[^"]*"$'+'DEV \2 \1 - \3'+
+    system-format listDisks | cut -d' ' -f1 | grep -vx INTERNAL |
+        while read -r DISK; do
+            # the disk's partitions, or the disk itself when it has none
+            lsblk -n -P -o NAME,FSTYPE,LABEL,UUID,SIZE,TYPE "/dev/${DISK}"
+        done |
+        sed -n -e 's|^NAME="\([^"]*\)" FSTYPE="\([^"]*\)" LABEL="\([^"]*\)" UUID="\([^"]*\)" SIZE="\([^"]*\)" TYPE="\([^"]*\)"$|\1/\2/\4/\5/\6/\3|p' |
+        while IFS=/ read -r NAME FSTYPE UUID SIZE TYPE LABEL; do
+            case "${FSTYPE}" in ext2 | ext3 | ext4 | btrfs | vfat | exfat | ntfs) ;; *) continue ;; esac
+            [ -n "${UUID}" ] || continue
+            [ "${TYPE}" = "disk" ] && [ -n "$(lsblk -n -o NAME "/dev/${NAME}" | sed -n 2p)" ] && continue
+            echo "DEV ${UUID} ${LABEL:-NO_NAME} - ${SIZE}"
+        done
 }
 
 rs_internal_uid() {
-    blkid | grep -E "^${INTERNAL_DEVICE}:" | sed -e s+"^.* UUID=\"\([^\"]*\)\".*$"+"\1"+
+    blkid -s UUID -o value "${INTERNAL_DEVICE}"
 }
 
+# files dated before 1980 can't get their date on vfat, so rsync would copy
+# them again each time: touched to now (a board without a clock starts in 1970)
 rs_fix_min_dates() {
-  # the problem :
-  # files having date 1970 on ext4 cannot correctly synchronized on fat ;-(
-  # rsync based on date on a rpi having no network is a problem, mainly on fat but not only for fat;-()
-  # i suggest to disable the sync feature is no correct date is available (thus no network), but i'm not sure people would undertand
-
-  # one idea is to force the rpi to 1980 instead of 1970 at startup : done
-  # a file created a startup each time at t+60s for example even if different will however not be saved
-
-  # ext4 min date : 1901
-  # ntfs min date : 1601
-  # fat  min date : 1980
-
-  # => force date being after 1980 otherwise rsync will not be able to set it (on vfat) (rpi has not clock and most of files date is 1970)
-  if ! touch -t 198101010000 /tmp/min_timestamp
-  then
-    return 1
-  fi
-
-  # i won't force a fixed date while having the same date (at 2 seconds, means being the same content)
-  # so, the touch to the current time is a way to randomize dates
-  # keep this while some people could have some old files while the batocera got date from 1970 before
-  find /userdata ! -newer /tmp/min_timestamp | while read X; do touch "${X}"; done
+    touch -t 198101010000 /tmp/min_timestamp || return 1
+    find /userdata ! -newer /tmp/min_timestamp | while read -r X; do touch "${X}"; done
 }
 
 rs_sync() {
-    FSID=$1
-    FSDEV=$(blkid | grep "UUID=\"${FSID}\"" | sed -e s+'^\([^:]*\):.*$'+'\1'+)
-    FSTYPE=$(blkid | grep "UUID=\"${FSID}\"" | sed -e s+'^.* TYPE=\"\([^\"]*\)\"$'+'\1'+)
-    MOUNTPOINT="/var/run/system-sync"
-    
-    if test -z "${FSDEV}"
-    then
-	echo "Unable to determine the device" >&2
-	return 1
+    FSDEV=$(blkid -U "$1")
+    if [ -z "${FSDEV}" ]; then
+        echo "Unable to determine the device" >&2
+        return 1
     fi
+    FSTYPE=$(blkid -s TYPE -o value "${FSDEV}")
 
-    # existing mountpoint
+    # an existing mount point, else ours
     EXISTINGMP=$(rs_mounted_point "${FSDEV}")
-
-    if test -z "$EXISTINGMP"
-    then
-	# mount
-	# don't mount if the device is already mounted (ntfs-3g doesn't support it...)
-	if ! mkdir -p "${MOUNTPOINT}"
-	then
-	    return 1
-	fi
-	
-	if ! system-mount "${FSTYPE}" 1 "${FSDEV}" "${MOUNTPOINT}"
-	then
-	    return 1
-	fi
-    fi
-       
-    # rsync
-    if test -n "${EXISTINGMP}"
-    then
-	MOUNTDIR="${EXISTINGMP}"
+    if [ -n "${EXISTINGMP}" ]; then
+        MOUNTDIR="${EXISTINGMP}"
     else
-	MOUNTDIR="${MOUNTPOINT}"
+        mkdir -p "${MOUNTPOINT}" || return 1
+        system-mount "${FSTYPE}" 1 "${FSDEV}" "${MOUNTPOINT}" || return 1
+        MOUNTED=1
+        MOUNTDIR="${MOUNTPOINT}"
     fi
-    if ! test "${FSDEV}" = "${INTERNAL_DEVICE}"
-    then
-	MOUNTDIR="${MOUNTDIR}/batocera"
+    if [ "${FSDEV}" != "${INTERNAL_DEVICE}" ]; then
+        MOUNTDIR="${MOUNTDIR}/reglinux"
     fi
 
-    EXITCODE=1
-    # don't use -a to avoid links, special directories on vfat... (i got no problem to backup on ntfs (except a slower time))
+    # no -a: no links nor special files on vfat
     RSYNCOPT="-rlptD"
-    if test "${FSTYPE}" = "vfat"
-    then
-	RSYNCOPT="-rpt --exclude system/bluetooth" # exclude bluetooth while it contains : chars not supported on fat32
-        rs_fix_min_dates "/userdata" # if fails, will take a longer time
+    if [ "${FSTYPE}" = "vfat" ]; then
+        RSYNCOPT="-rpt --exclude system/bluetooth" # its names have ':', not allowed on fat32
+        rs_fix_min_dates
     fi
-    if rsync $RSYNCOPT -v --modify-window=2 --delete-during "/userdata/" "${MOUNTDIR}" 2>&1 # modify-window because all file system such as fat32 doesn't have the same time precision
-    then
-	EXITCODE=0
+    EXITCODE=1
+    # --modify-window: not every file system keeps times as precisely
+    # shellcheck disable=SC2086
+    if rsync ${RSYNCOPT} -v --modify-window=2 --delete-during "/userdata/" "${MOUNTDIR}" 2>&1; then
+        EXITCODE=0
     fi
     echo "synchronizing disk"
-    sync # ok, do a sync before ending
-    
-    if test -z "$EXISTINGMP"
-    then
-	if ! umount "${MOUNTPOINT}"
-	then
-	    return ${EXITCODE}
-	fi
+    sync
+
+    if [ -n "${MOUNTED}" ]; then
+        umount "${MOUNTPOINT}" && MOUNTED=
     fi
-    
     return ${EXITCODE}
 }
 
 cleanExit() {
-    sleep 1 # wait otherwise, you can get a busy error...
-    test -n "${MOUNTPOINT}" && umount "${MOUNTPOINT}"
+    if [ -n "${MOUNTED}" ]; then
+        sleep 1 # else it may still be busy
+        umount "${MOUNTPOINT}"
+    fi
+    exit 1
 }
 
 INTERNAL_DEVICE=$(system-part share_internal)
+MOUNTPOINT="/var/run/system-sync"
+MOUNTED=
 
-if test $# -eq 0
-then
+if [ $# -eq 0 ]; then
     print_usage "${0}"
     exit 1
 fi
 ACTION=$1
 shift
 RS_CURRENT=$(rs_current)
-if test -z "${RS_CURRENT}"
-then
+if [ -z "${RS_CURRENT}" ]; then
     echo "Unable to determine current share mount point" >&2
     exit 1
 fi
 
 case "${ACTION}" in
-    "list")
-	if test $# -ne 0
-	then
-	    print_usage "${0}"
-	    exit 1
-	fi
-	if ! rs_list "${RS_CURRENT}"
-	then
-	    exit 1
-	fi
-	;;
-    "sync")
-	if test $# -ne 1
-	then
-	    print_usage "${0}"
-	    exit 1
-	fi
-	FSID=$1
-	if test "${FSID}" = "INTERNAL"
-	then
-	    FSID=$(rs_internal_uid)
-	    if test -z "$FSID"
-	    then
-		echo "Unable to get internal uid" >&2
-		exit 1
-	    fi
-	fi
-
-	trap cleanExit SIGINT
-	if ! rs_sync "${FSID}"
-	then
-	    exit 1
-	fi
-	;;
+    list)
+        if [ $# -ne 0 ]; then
+            print_usage "${0}"
+            exit 1
+        fi
+        rs_list "${RS_CURRENT}" || exit 1
+        ;;
+    sync)
+        if [ $# -ne 1 ]; then
+            print_usage "${0}"
+            exit 1
+        fi
+        FSID=$1
+        if [ "${FSID}" = "INTERNAL" ]; then
+            FSID=$(rs_internal_uid)
+            if [ -z "${FSID}" ]; then
+                echo "Unable to get internal uid" >&2
+                exit 1
+            fi
+        fi
+        trap cleanExit INT TERM
+        rs_sync "${FSID}" || exit 1
+        ;;
     *)
-	print_usage "${0}"
-	exit 1
+        print_usage "${0}"
+        exit 1
+        ;;
 esac
 
 exit 0
-#

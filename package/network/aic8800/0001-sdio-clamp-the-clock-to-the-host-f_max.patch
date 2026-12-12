@@ -1,0 +1,56 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] sdio: clamp the clock to the host f_max
+
+The bsp and fdrv raise the SDIO clock by writing host->ios.clock and
+calling host->ops->set_ios() directly (150 MHz on the D80), which skips
+the f_max clamp of mmc_set_clock(). On hosts limited by the DT
+max-frequency (A523 sunxi-mmc, uncalibrated sample delays: 25 MHz) the
+firmware upload then fails with data errors and "aicbsp: bus down".
+Never go above host->f_max.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_bsp/aicsdio.c	2026-11-04 08:54:16.247926660 +0100
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_bsp/aicsdio.c	2026-11-04 08:54:16.268585479 +0100
+@@ -1748,7 +1748,8 @@
+     udelay(100);
+ #if 1//SDIO CLOCK SETTING
+ 	if (feature.sdio_clock > 0) {
+-		host->ios.clock = feature.sdio_clock;
++		/* never above the host limit (DT max-frequency) */
++		host->ios.clock = min_t(u32, feature.sdio_clock, host->f_max);
+ 		host->ops->set_ios(host, &host->ios);
+ 		sdio_dbg("Set SDIO Clock %d MHz\n", host->ios.clock/1000000);
+ 	}
+@@ -1868,7 +1869,8 @@
+     msleep(1);
+ #if 1//SDIO CLOCK SETTING
+ 	if ((feature.sdio_clock > 0) && (host->ios.timing != MMC_TIMING_UHS_DDR50)) {
+-		host->ios.clock = feature.sdio_clock;
++		/* never above the host limit (DT max-frequency) */
++		host->ios.clock = min_t(u32, feature.sdio_clock, host->f_max);
+ 		host->ops->set_ios(host, &host->ios);
+ 		sdio_dbg("Set SDIO Clock %d MHz\n", host->ios.clock/1000000);
+ 	}
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/aicwf_sdio.c	2026-11-04 08:54:16.253072554 +0100
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/aicwf_sdio.c	2026-11-04 08:54:16.268832825 +0100
+@@ -3070,7 +3070,8 @@
+ 
+ #if 1//SDIO CLOCK SETTING
+ 	if (feature.sdio_clock > 0) {
+-		host->ios.clock = feature.sdio_clock;
++		/* never above the host limit (DT max-frequency) */
++		host->ios.clock = min_t(u32, feature.sdio_clock, host->f_max);
+ 		host->ops->set_ios(host, &host->ios);
+ 		AICWFDBG(LOGINFO, "Set SDIO Clock %d MHz\n", host->ios.clock/1000000);
+ 	}
+@@ -3215,7 +3216,8 @@
+     msleep(1);
+ #if 1//SDIO CLOCK SETTING
+ 	if ((feature.sdio_clock > 0) && (host->ios.timing != MMC_TIMING_UHS_DDR50)) {
+-		host->ios.clock = feature.sdio_clock;
++		/* never above the host limit (DT max-frequency) */
++		host->ios.clock = min_t(u32, feature.sdio_clock, host->f_max);
+ 		host->ops->set_ios(host, &host->ios);
+ 		AICWFDBG(LOGINFO, "Set SDIO Clock %d MHz\n", host->ios.clock/1000000);
+ 	}

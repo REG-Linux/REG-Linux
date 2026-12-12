@@ -1,4 +1,5 @@
-genie: bound LTO parallelism and keep ld's memory low
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] genie: bound LTO parallelism and keep ld's memory low
 
 MAME links ~300 static archives with 14680 drivers in one --start-group, and
 genie.lua's own comment notes LTO "doesn't work with anything <9 on linux with
@@ -15,6 +16,10 @@ fan-out. Drop to -flto=1 if a builder still runs out of memory.
 
 Signed-off-by: Carlos Manuel Oliveira Martins <cjom@reglinux.org>
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 77a264c94e (2026-08-19), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/scripts/genie.lua	2025-01-05 18:14:01.318406387 +0100
 +++ b/scripts/genie.lua	2025-01-05 18:14:51.924618711 +0100
 @@ -836,9 +836,9 @@

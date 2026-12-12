@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix opus include path
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 9be5dc5d3a (2025-04-12), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/code/client/client.h	2025-04-03 11:38:23.000000000 +0200
 +++ b/code/client/client.h	2025-04-12 12:27:21.979917300 +0200
 @@ -35,7 +35,7 @@

@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] achievementcall
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/7dda8e4db2
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 7dda8e4db2 (2023-07-19), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/cheevos/cheevos.c b/cheevos/cheevos.c
 index d8fc40c..aed6de4 100644
 --- a/cheevos/cheevos.c

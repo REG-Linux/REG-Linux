@@ -47,10 +47,18 @@ fi
 ###
 
 V_BOARD=$(cat /boot/boot/system.board)
-V_CPUNB=$(LANG=C lscpu | sed -n -e '/.*Core(s) per socket:[ ]*\(.*\)/{s//\1/p;:a' -e '$!N;$!ba' -e '}')
-[ -z "${V_CPUNB}" ] && V_CPUNB=$(LANG=C lscpu | sed -n -e '/.*Core(s) per cluster:[ ]*\(.*\)/{s//\1/p;:a' -e '$!N;$!ba' -e '}')
-
-V_CPUMAXNB=$(LANG=C lscpu | sed -n -e 's|^CPU(s):[ ]*\(.*\)|\1|p')
+# Physical cores = distinct SMT sibling sets. lscpu prints one "Core(s) per
+# socket/cluster" per CPU type, so on big.LITTLE SoCs its first value only
+# counts one cluster (6 of the 8 cores of a 6+2 Unisoc T618).
+V_CPUNB=$(cat /sys/devices/system/cpu/cpu[0-9]*/topology/core_cpus_list 2>/dev/null | sort -u | wc -l)
+if [ "${V_CPUNB}" -gt 0 ] 2>/dev/null; then
+    V_CPUMAXNB=$(ls -d /sys/devices/system/cpu/cpu[0-9]* | wc -l)
+else
+    LSCPU=$(LANG=C lscpu)
+    V_CPUNB=$(echo "${LSCPU}" | sed -n -e '/.*Core(s) per socket:[ ]*\(.*\)/{s//\1/p;:a' -e '$!N;$!ba' -e '}')
+    [ -z "${V_CPUNB}" ] && V_CPUNB=$(echo "${LSCPU}" | sed -n -e '/.*Core(s) per cluster:[ ]*\(.*\)/{s//\1/p;:a' -e '$!N;$!ba' -e '}')
+    V_CPUMAXNB=$(echo "${LSCPU}" | sed -n -e 's|^CPU(s):[ ]*\(.*\)|\1|p')
+fi
 V_CPUMODEL1=$(sed -n -e '/^model name\t\: \(.*\)/{s//\1/p;:a' -e '$!N;$!ba' -e '}' /proc/cpuinfo 2>/dev/null)
 V_SYSTEM=$(uname -rs)
 # min freq : minimum freq among the max cpus ; consider only online cpus
@@ -107,8 +115,8 @@ done
 
 [ "${#cpu_features[@]}" -gt 0 ] && echo "CPU Features: " "${cpu_features[@]}"
 
-# TDP
-[ -n "$(/usr/bin/regmsg systemconf getconfigkey system.cpu.tdp)" ] && echo "Ryzen Mobile TDP: $(ryzenadj -i | grep 'PPT LIMIT FAST' | awk '{printf "%.0f\n", $6}')W"
+# TDP (Ryzen only)
+case "${V_BOARD}" in x86*) [ -n "$(/usr/bin/regmsg systemconf getconfigkey system.cpu.tdp)" ] && echo "Ryzen Mobile TDP: $(ryzenadj -i | grep 'PPT LIMIT FAST' | awk '{printf "%.0f\n", $6}')W" ;; esac
 
 # temperature in millidegree Celsius
 TEMPE=0
@@ -131,23 +139,36 @@ echo "Display Refresh Rate: ${DISPLAYRATE}"
 echo "Display Backend: ${DISPLAYBACKEND}"
 
 if [ "${FULL_DISPLAY}" != 0 ]; then
-    # OPENGL
-    if [ "${V_BOARD}" = "x86" ] || [ "${V_BOARD}" = "x86_64" ] || [ "${V_BOARD}" = "x86_64_v3" ]; then
-        V_OPENGLVERSION=$(DISPLAY=:0.0 glxinfo 2>/dev/null | sed -n -e 's|^OpenGL core profile version string:[ ]*\(.*\)|\1|p')
-        [ -z "${V_OPENGLVERSION}" ] && V_OPENGLVERSION=$(DISPLAY=:0.0 glxinfo 2>/dev/null | sed -n -e 's|^OpenGL version string:[ ]*\(.*\)|\1|p')
-        echo "OpenGL Driver Version: ${V_OPENGLVERSION}"
+    # The GPU probes load the whole driver stack (seconds on some GPUs) and
+    # cannot change before the next boot: keep their answer for this boot.
+    # Only a complete answer is kept: vulkaninfo fails while the display
+    # server is down, and boards without Vulkan probe every time as before.
+    GPUCACHE=/var/run/system-info.gpu
+    GPUINFO=$(cat "${GPUCACHE}" 2>/dev/null)
+    if [ -z "${GPUINFO}" ]; then
+        GPUINFO=$(
+            # OPENGL
+            if [ "${V_BOARD}" = "x86" ] || [ "${V_BOARD}" = "x86_64" ] || [ "${V_BOARD}" = "x86_64_v3" ]; then
+                GLXINFO=$(DISPLAY=:0.0 glxinfo 2>/dev/null)
+                V_OPENGLVERSION=$(echo "${GLXINFO}" | sed -n -e 's|^OpenGL core profile version string:[ ]*\(.*\)|\1|p')
+                [ -z "${V_OPENGLVERSION}" ] && V_OPENGLVERSION=$(echo "${GLXINFO}" | sed -n -e 's|^OpenGL version string:[ ]*\(.*\)|\1|p')
+                [ -n "${V_OPENGLVERSION}" ] && echo "OpenGL Driver Version: ${V_OPENGLVERSION}"
+            fi
+            # VULKAN (parse `vulkaninfo --summary` directly)
+            VKINFO=$(vulkaninfo --summary 2>/dev/null)
+            if echo "${VKINFO}" | grep -q deviceName; then
+                DTYPES=$(echo "${VKINFO}" | grep deviceType)
+                DIDX=$(echo "${DTYPES}" | grep -n PHYSICAL_DEVICE_TYPE_DISCRETE_GPU | head -1 | cut -d: -f1)
+                [ -z "${DIDX}" ] && DIDX=1
+                NAME=$(echo "${VKINFO}" | grep deviceName | sed -n "${DIDX}p" | awk -F'= ' '{print $2}')
+                APIVERSION=$(echo "${VKINFO}" | grep apiVersion | sed -n "${DIDX}p" | awk -F'= ' '{print $2}')
+                echo "Vulkan Driver Name: $(echo "${NAME}" | tr -d '\n')"
+                echo "Vulkan Driver Version: ${APIVERSION}"
+            fi
+        )
+        case "${GPUINFO}" in *"Vulkan Driver Name: "?*) echo "${GPUINFO}" >"${GPUCACHE}.$$" 2>/dev/null && mv -f "${GPUCACHE}.$$" "${GPUCACHE}" ;; esac
     fi
-    # VULKAN (parse `vulkaninfo --summary` directly)
-    VKINFO=$(vulkaninfo --summary 2>/dev/null)
-    if echo "${VKINFO}" | grep -q deviceName; then
-        DTYPES=$(echo "${VKINFO}" | grep deviceType)
-        DIDX=$(echo "${DTYPES}" | grep -n PHYSICAL_DEVICE_TYPE_DISCRETE_GPU | head -1 | cut -d: -f1)
-        [ -z "${DIDX}" ] && DIDX=1
-        NAME=$(echo "${VKINFO}" | grep deviceName | sed -n "${DIDX}p" | awk -F'= ' '{print $2}')
-        APIVERSION=$(echo "${VKINFO}" | grep apiVersion | sed -n "${DIDX}p" | awk -F'= ' '{print $2}')
-        echo "Vulkan Driver Name: $(echo "${NAME}" | tr -d '\n')"
-        echo "Vulkan Driver Version: ${APIVERSION}"
-    fi
+    [ -n "${GPUINFO}" ] && echo "${GPUINFO}"
 fi
 
 # userdata type

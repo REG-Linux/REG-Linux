@@ -5,7 +5,7 @@
 ################################################################################
 # Version: Release on Feb 16, 2025
 # GLES issues in 0.9.0 are fixed by patches
-LIGHTSPARK_VERSION = 0.9.0
+LIGHTSPARK_VERSION = 0.10.0
 LIGHTSPARK_SITE = $(call github,lightspark,lightspark,$(LIGHTSPARK_VERSION))
 LIGHTSPARK_LICENSE = LGPLv3
 LIGHTSPARK_DEPENDENCIES = sdl2 freetype pcre jpeg libpng cairo pango ffmpeg libcurl rtmpdump

@@ -1,4 +1,5 @@
-Use the Sega 6-button pad layout for the Saturn Control Pad.
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Use the Sega 6-button pad layout for the Saturn Control Pad.
 
 The Saturn pad is two rows of three: A B C on the bottom, X Y Z above.
 The primary row belongs across the face buttons of a modern pad and the
@@ -20,6 +21,10 @@ All four device tables are permuted the same way (Control Pad, 3D Control
 Pad, Arcade Racer, Mission Stick); the Twin-Stick map and the 3D-Pad mode
 switch bind no ABCXYZ buttons and are untouched.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 18d59158bf (2026-08-20), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/input.cpp
 +++ b/input.cpp
 @@ -167,23 +167,33 @@

@@ -6,14 +6,14 @@ case "$1" in
 	start)
 		if [ "$enabled" = "1" ]; then
 			echo "Starting Roshambo Case"
-			# run application you want to start
-			python /usr/bin/roshambo-case.py &
+			start-stop-daemon -S -q -b -m -p /var/run/roshambo-case.pid --exec /usr/bin/roshambo-case
 		fi
 		;;
 	stop)
 		echo "Stopping Roshambo case"
 		if [ "$enabled" = "1" ]; then
-			kill $(ps aux | grep roshambo-case.py | awk '{ print $1 }')
+			start-stop-daemon -K -q -p /var/run/roshambo-case.pid
+			rm -f /var/run/roshambo-case.pid
 		fi
 		;;
 	*)

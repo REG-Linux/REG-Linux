@@ -14,7 +14,7 @@ else ifeq ($(BR2_PACKAGE_SYSTEM_TARGET_K3),y)
 # 23.2.6460340). From the bianbu k3-br-v1.0.y repo manifest:
 # project mesa @ spacemit-buildroot, branch k3-br-v1.0.y - fetched from
 # SpacemiT's GitHub org, which mirrors the same branch.
-IMG_MESA3D_VERSION = k3-br-v1.0.y
+IMG_MESA3D_VERSION = k3-br-v1.0.10
 IMG_MESA3D_SITE = https://github.com/spacemit-com/mesa.git
 IMG_MESA3D_SITE_METHOD = git
 else

@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] no git
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/95812ee484
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 95812ee484 (2023-08-29), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/meson.build	2023-09-05 07:18:17.000000000 +0200
 +++ b/meson.build	2023-09-15 16:02:13.261224027 +0200
 @@ -22,18 +22,6 @@

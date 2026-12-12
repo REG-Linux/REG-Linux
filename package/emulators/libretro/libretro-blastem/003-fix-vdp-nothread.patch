@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix vdp nothread
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 3810600f69 (2025-06-29), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/vdp.c	2025-06-28 08:39:37.000000000 +0200
 +++ b/vdp.c	2025-06-29 13:11:18.135741519 +0200
 @@ -525,7 +525,9 @@

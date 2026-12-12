@@ -1,3 +1,12 @@
+From: liberodark <liberodark@gmail.com>
+Subject: [PATCH] egl no x11
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/4a7746d681
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 4a7746d681 (2021-08-25), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/deps/Framework/include/opengl/OpenGlDef.h	2021-08-10 23:38:10.000000000 +0200
 +++ b/deps/Framework/include/opengl/OpenGlDef.h	2021-08-24 14:39:10.974114732 +0200
 @@ -40,6 +40,7 @@

@@ -2,9 +2,7 @@ config BR2_PACKAGE_LIBRETRO_HOLANI
 	bool "libretro-holani"
 	depends on BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS
 	select BR2_PACKAGE_HOST_RUSTC
-	# Temp workaround for bindgen issue
-	depends on BR2_PACKAGE_LLVM
-	depends on BR2_PACKAGE_CLANG
+	depends on BR2_PACKAGE_LLVM_ARCH_SUPPORTS # host-clang
 	help
 	A cycle-stepped libretro Lynx emulator core.
 

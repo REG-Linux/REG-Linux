@@ -28,54 +28,36 @@ else ifeq ($(BR2_aarch64),y)
 LIBRETRO_VICE_PLATFORM = unix
 endif
 
-define LIBRETRO_VICE_BUILD_CMDS
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile clean
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
-	    -C $(@D) -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=x64
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
-	    -C $(@D) -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=x128
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
-	    -C $(@D) -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=xpet
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
-	    -C $(@D) -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=xplus4
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
-	    -C $(@D) -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=xvic
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean
-endef
+# strcasestr() is a GNU extension: musl only declares it with _GNU_SOURCE,
+# and GCC 14 makes the implicit declaration an error (libretro-core.c). The
+# Makefile appends to CFLAGS, so pass it through the environment.
+LIBRETRO_VICE_MAKE_ENV = $(TARGET_CONFIGURE_OPTS) CFLAGS="$(TARGET_CFLAGS) -D_GNU_SOURCE"
 
-LIBRETRO_VICE_BUILD_CMDS += $(if $(BR2_PACKAGE_LIBRETRO_VICE_X64SC), \
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean ; \
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
-	-C $(@D) -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=x64sc ; \
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean )
-LIBRETRO_VICE_BUILD_CMDS += $(if $(BR2_PACKAGE_LIBRETRO_VICE_XSCPU64), \
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean ; \
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
-	    -C $(@D) -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=xscpu64 ; \
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean )
-LIBRETRO_VICE_BUILD_CMDS += $(if $(BR2_PACKAGE_LIBRETRO_VICE_X64DTV), \
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean ; \
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
-	    -C $(@D) -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=x64dtv ; \
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile objectclean )
+# One build per enabled machine (objectclean between them): the
+# LIBRETRO_VICE_X* options choose which cores are built and installed.
+LIBRETRO_VICE_EMUTYPES = \
+	$(if $(BR2_PACKAGE_LIBRETRO_VICE_X64),x64) \
+	$(if $(BR2_PACKAGE_LIBRETRO_VICE_X128),x128) \
+	$(if $(BR2_PACKAGE_LIBRETRO_VICE_XPET),xpet) \
+	$(if $(BR2_PACKAGE_LIBRETRO_VICE_XPLUS4),xplus4) \
+	$(if $(BR2_PACKAGE_LIBRETRO_VICE_XVIC),xvic) \
+	$(if $(BR2_PACKAGE_LIBRETRO_VICE_X64SC),x64sc) \
+	$(if $(BR2_PACKAGE_LIBRETRO_VICE_XSCPU64),xscpu64) \
+	$(if $(BR2_PACKAGE_LIBRETRO_VICE_X64DTV),x64dtv)
+
+define LIBRETRO_VICE_BUILD_CMDS
+	$(LIBRETRO_VICE_MAKE_ENV) $(MAKE) -C $(@D) -f Makefile clean
+	$(foreach t,$(LIBRETRO_VICE_EMUTYPES),
+	$(LIBRETRO_VICE_MAKE_ENV) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
+	    -C $(@D) -f Makefile platform="$(LIBRETRO_VICE_PLATFORM)" EMUTYPE=$(t)
+	$(LIBRETRO_VICE_MAKE_ENV) $(MAKE) -C $(@D) -f Makefile objectclean
+	)
+endef
 
 define LIBRETRO_VICE_INSTALL_TARGET_CMDS
-	$(INSTALL) -D $(@D)/vice_x64_libretro.so $(TARGET_DIR)/usr/lib/libretro/vice_x64_libretro.so ;
-	$(INSTALL) -D $(@D)/vice_x128_libretro.so $(TARGET_DIR)/usr/lib/libretro/vice_x128_libretro.so ;
-	$(INSTALL) -D $(@D)/vice_xpet_libretro.so $(TARGET_DIR)/usr/lib/libretro/vice_xpet_libretro.so ;
-	$(INSTALL) -D $(@D)/vice_xplus4_libretro.so $(TARGET_DIR)/usr/lib/libretro/vice_xplus4_libretro.so ;
-	$(INSTALL) -D $(@D)/vice_xvic_libretro.so $(TARGET_DIR)/usr/lib/libretro/vice_xvic_libretro.so ;
+	$(foreach t,$(LIBRETRO_VICE_EMUTYPES),
+	$(INSTALL) -D $(@D)/vice_$(t)_libretro.so $(TARGET_DIR)/usr/lib/libretro/vice_$(t)_libretro.so
+	)
 endef
-
-LIBRETRO_VICE_INSTALL_TARGET_CMDS += $(if $(BR2_PACKAGE_LIBRETRO_VICE_X64SC), \
-	$(INSTALL) -D $(@D)/vice_x64sc_libretro.so $(TARGET_DIR)/usr/lib/libretro/vice_x64sc_libretro.so ; )
-LIBRETRO_VICE_INSTALL_TARGET_CMDS += $(if $(BR2_PACKAGE_LIBRETRO_VICE_X64DTV), \
-	$(INSTALL) -D $(@D)/vice_x64dtv_libretro.so $(TARGET_DIR)/usr/lib/libretro/vice_x64dtv_libretro.so ; )
-LIBRETRO_VICE_INSTALL_TARGET_CMDS += $(if $(BR2_PACKAGE_LIBRETRO_VICE_XSCPU64), \
-	$(INSTALL) -D $(@D)/vice_xscpu64_libretro.so $(TARGET_DIR)/usr/lib/libretro/vice_xscpu64_libretro.so ; )
 
 $(eval $(generic-package))

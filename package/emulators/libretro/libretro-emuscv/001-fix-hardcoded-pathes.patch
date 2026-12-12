@@ -1,3 +1,12 @@
+From: liberodark <liberodark@gmail.com>
+Subject: [PATCH] fix hardcoded pathes
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/8c2006cdc4
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 8c2006cdc4 (2021-04-28), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile.libretro b/Makefile.libretro
 index a15d2c9..e96783d 100755
 --- a/Makefile.libretro

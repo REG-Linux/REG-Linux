@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] adjust paths
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 918e3801ec (2025-04-16), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/config/path.rs	2025-04-16 17:46:12.797537200 +0200
 +++ b/src/config/path.rs	2025-04-16 17:48:18.606412705 +0200
 @@ -29,7 +29,7 @@

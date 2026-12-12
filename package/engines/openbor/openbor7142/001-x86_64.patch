@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] x86 64
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1584d781dc
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1584d781dc (2020-05-01), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/engine/Makefile b/engine/Makefile
 index 6f66b32..7167952 100644
 --- a/engine/Makefile

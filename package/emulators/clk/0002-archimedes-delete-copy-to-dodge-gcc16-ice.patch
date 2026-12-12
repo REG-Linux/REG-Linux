@@ -1,4 +1,4 @@
-From: REG-Linux <cjom@reglinux.org>
+From: cjom <cjom@reglinux.org>
 Subject: [PATCH] Acorn/Archimedes: delete ConcreteMachine's copy operations
 
 GCC 16.1 recurses forever in its C++ front end when std::make_unique

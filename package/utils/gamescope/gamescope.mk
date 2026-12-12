@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-GAMESCOPE_VERSION = 3.16.29
+GAMESCOPE_VERSION = 3.17.1
 GAMESCOPE_SOURCE = gamescope-$(GAMESCOPE_VERSION).tar.gz
 GAMESCOPE_SITE = https://github.com/ValveSoftware/gamescope.git
 GAMESCOPE_SITE_METHOD = git

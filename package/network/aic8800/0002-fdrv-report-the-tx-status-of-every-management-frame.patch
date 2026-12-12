@@ -1,0 +1,53 @@
+From: Carlos Martins <cjom@reglinux.org>
+Subject: [PATCH] fdrv: report the tx status of every management frame
+
+Only action frames, (re)association responses and EAPOL asked the
+firmware for a tx confirmation, and only a confirmed frame gets its
+cfg80211_mgmt_tx_status(). An access point in userspace (iwd, hostapd's
+nl80211 driver) also sends authentication, probe responses and deauth
+frames through mgmt_tx and waits for their status: iwd's AP never got
+the one of its first authentication reply, queued every later frame
+behind it and no station could join. Ask a confirmation for every
+management frame mgmt_tx sends (raw monitor frames keep the old rule).
+
+---
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_tx.c	2026-11-20 22:30:54.611815312 +0000
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_tx.c	2026-11-20 22:30:54.643995489 +0000
+@@ -644,7 +644,7 @@
+ #else
+ #ifdef AICWF_SDIO_SUPPORT
+ 	if (((sw_txhdr->desc.host.flags & TXU_CNTRL_MGMT) && \
+-		((*(skb->data+sw_txhdr->headroom) == 0xd0) || (*(skb->data+sw_txhdr->headroom) == 0x10) || (*(skb->data+sw_txhdr->headroom) == 0x30))) || \
++		(!sw_txhdr->raw_frame || ((*(skb->data+sw_txhdr->headroom) == 0xd0) || (*(skb->data+sw_txhdr->headroom) == 0x10) || (*(skb->data+sw_txhdr->headroom) == 0x30)))) || \
+ 		(sw_txhdr->desc.host.ethertype == 0x8e88) || (sw_txhdr->desc.host.ethertype == 0xb488)) {
+ 		sw_txhdr->need_cfm = 1;
+ 		sw_txhdr->desc.host.hostid = ((1<<31) | rwnx_hw->sdio_env.txdesc_free_idx[0]);
+@@ -677,7 +677,7 @@
+ #endif
+ #ifdef AICWF_USB_SUPPORT
+ 	if (((sw_txhdr->desc.host.flags & TXU_CNTRL_MGMT) && \
+-		((*(skb->data+sw_txhdr->headroom) == 0xd0) || (*(skb->data+sw_txhdr->headroom) == 0x10) || (*(skb->data+sw_txhdr->headroom) == 0x30))) || \
++		(!sw_txhdr->raw_frame || ((*(skb->data+sw_txhdr->headroom) == 0xd0) || (*(skb->data+sw_txhdr->headroom) == 0x10) || (*(skb->data+sw_txhdr->headroom) == 0x30)))) || \
+ 		(sw_txhdr->desc.host.ethertype == 0x8e88)) {
+ 		printk("push need cfm flags 0x%x\n", sw_txhdr->desc.host.flags);
+ 		sw_txhdr->need_cfm = 1;
+--- a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_tx.c	2026-11-20 22:30:54.624220460 +0000
++++ b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_tx.c	2026-11-20 22:30:54.644188208 +0000
+@@ -642,7 +642,7 @@
+ #else
+ #ifdef  AICWF_SDIO_SUPPORT
+     if( ((sw_txhdr->desc.host.flags & TXU_CNTRL_MGMT) && \
+-	((*(skb->data+sw_txhdr->headroom)==0xd0) || (*(skb->data+sw_txhdr->headroom)==0x10) || (*(skb->data+sw_txhdr->headroom)==0x30))) || \
++	(!sw_txhdr->raw_frame || ((*(skb->data+sw_txhdr->headroom)==0xd0) || (*(skb->data+sw_txhdr->headroom)==0x10) || (*(skb->data+sw_txhdr->headroom)==0x30)))) || \
+         (sw_txhdr->desc.host.ethertype == 0x8e88) ) { // 0xd0:Action, 0x10:AssocRsp, 0x8e88:EAPOL
+         sw_txhdr->need_cfm = 1;
+         sw_txhdr->desc.host.status_desc_addr = ((1<<31) | rwnx_hw->sdio_env.txdesc_free_idx[0]);
+@@ -671,7 +671,7 @@
+ #endif
+ #ifdef AICWF_USB_SUPPORT
+     if( ((sw_txhdr->desc.host.flags & TXU_CNTRL_MGMT) && \
+-	((*(skb->data+sw_txhdr->headroom)==0xd0) || (*(skb->data+sw_txhdr->headroom)==0x10) || (*(skb->data+sw_txhdr->headroom)==0x30))) || \
++	(!sw_txhdr->raw_frame || ((*(skb->data+sw_txhdr->headroom)==0xd0) || (*(skb->data+sw_txhdr->headroom)==0x10) || (*(skb->data+sw_txhdr->headroom)==0x30)))) || \
+         (sw_txhdr->desc.host.ethertype == 0x8e88) || (sw_txhdr->desc.host.ethertype == 0xb488)) {
+ 	// 0xd0:Action, 0x10:AssocRsp, 0x8e88:EAPOL, 0xb488: WAPI
+         sw_txhdr->need_cfm = 1;

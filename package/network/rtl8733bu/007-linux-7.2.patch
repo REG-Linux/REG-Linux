@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] linux 7.2
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 924202fa2b (2026-10-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/include/osdep_service_linux.h b/include/osdep_service_linux.h
 index e964912..c686e17 100755
 --- a/include/osdep_service_linux.h

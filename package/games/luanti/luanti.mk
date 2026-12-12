@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LUANTI_VERSION = 5.17.0
+LUANTI_VERSION = 5.18.1
 LUANTI_SITE = https://github.com/minetest/minetest
 LUANTI_SITE_METHOD = git
 LUANTI_GIT_SUBMODULES = YES

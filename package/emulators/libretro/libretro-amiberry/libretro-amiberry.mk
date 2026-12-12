@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBRETRO_AMIBERRY_VERSION = v8.3.0
+LIBRETRO_AMIBERRY_VERSION = v8.5.0
 LIBRETRO_AMIBERRY_SITE = https://github.com/BlitterStudio/amiberry
 LIBRETRO_AMIBERRY_SITE_METHOD = git
 LIBRETRO_AMIBERRY_GIT_SUBMODULES = YES
@@ -19,6 +19,8 @@ endef
 define LIBRETRO_AMIBERRY_INSTALL_TARGET_CMDS
 	$(INSTALL) -D $(@D)/libretro/amiberry_libretro.so \
 		$(TARGET_DIR)/usr/lib/libretro/amiberry_libretro.so
+	$(INSTALL) -D -m 0644 $(@D)/libretro/amiberry_libretro.info \
+		$(TARGET_DIR)/usr/share/libretro/info/amiberry_libretro.info
 endef
 
 $(eval $(generic-package))

@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix sliver
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/52b7cf496e
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 52b7cf496e (2023-06-30), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/mame/misc/sliver.cpp b/src/mame/misc/sliver.cpp
 index e3b1b2afab..db63e517b8 100644
 --- a/src/mame/misc/sliver.cpp

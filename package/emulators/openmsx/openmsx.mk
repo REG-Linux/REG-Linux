@@ -60,11 +60,14 @@ endef
 #change the appropriate directories & then compile & install.
 define OPENMSX_BUILD_CMDS
     sed -i 's@SYMLINK_FOR_BINARY:=true@SYMLINK_FOR_BINARY:=false@' $(@D)/build/custom.mk
-    sed -i 's@INSTALL_BASE:=/opt/openMSX@INSTALL_BASE:=$(TARGET_DIR)/usr/share/openmsx@' $(@D)/build/custom.mk
-    echo 'INSTALL_DOC_DIR:=$(TARGET_DIR)/usr/share/doc/openmsx' >> $(@D)/build/custom.mk
-    echo 'INSTALL_SHARE_DIR:=$(TARGET_DIR)/usr/share/openmsx' >> $(@D)/build/custom.mk
-    echo 'INSTALL_BINARY_DIR:=$(TARGET_DIR)/usr/bin' >> $(@D)/build/custom.mk
-    $(OPENMSX_CONF_ENV) $(MAKE) -C $(@D) install
+    # The share dir is compiled in as the system data dir (DATADIR), so give
+    # the runtime paths and install through DESTDIR: with $(TARGET_DIR) in
+    # them, openMSX looked for its machines in the build tree.
+    sed -i 's@INSTALL_BASE:=/opt/openMSX@INSTALL_BASE:=/usr/share/openmsx@' $(@D)/build/custom.mk
+    echo 'INSTALL_DOC_DIR:=/usr/share/doc/openmsx' >> $(@D)/build/custom.mk
+    echo 'INSTALL_SHARE_DIR:=/usr/share/openmsx' >> $(@D)/build/custom.mk
+    echo 'INSTALL_BINARY_DIR:=/usr/bin' >> $(@D)/build/custom.mk
+    $(OPENMSX_CONF_ENV) $(MAKE) -C $(@D) install DESTDIR=$(TARGET_DIR)
 endef
 
 define OPENMSX_INSTALL_TARGET_CMDS

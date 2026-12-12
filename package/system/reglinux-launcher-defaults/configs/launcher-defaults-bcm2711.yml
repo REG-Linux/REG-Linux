@@ -9,8 +9,8 @@ pcenginecd:
   emulator: libretro
   core:     pce
 nds:
-  emulator: drastic
-  core:     drastic
+  emulator: melonds
+  core:     melonds
 fmtowns:
   emulator: libretro
   core:     mame

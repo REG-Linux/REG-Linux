@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] no x11
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 4d039f769a (2025-12-27), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/app/src/view/mpv_core.cpp	2025-12-19 08:12:06.000000000 +0100
 +++ b/app/src/view/mpv_core.cpp	2025-12-27 13:31:59.638084826 +0100
 @@ -28,7 +28,6 @@

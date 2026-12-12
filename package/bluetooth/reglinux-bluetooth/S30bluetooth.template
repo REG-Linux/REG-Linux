@@ -22,6 +22,21 @@ case "$1" in
                     sleep 3 # Give hciattach a few seconds to finish attaching firmware
                     /usr/bin/hciconfig hci0 up
                 ;;
+                aic8800)
+                    # TrimUI Smart Pro S: AIC8800 BT on UART1 (H4, 1.5 Mbaud, RTS/CTS).
+                    # The reset line (PM2) is the DT rfkill-gpio "bt", released by
+                    # the rfkill unblock above; the firmware is loaded over SDIO by
+                    # aic8800_bsp. Stock does the same with its own hciattach "aic".
+                    if [ "${BOARD}" = "trimui-smart-pro-s" ]; then
+                        # LE extended scan/advertising commands fail with EBUSY on
+                        # this controller and wedge BlueZ discovery: classic only.
+                        sed -i 's/^ControllerMode = dual/ControllerMode = bredr/' /etc/bluetooth/main.conf
+                        modprobe hci_uart
+                        modprobe hidp
+                        /usr/bin/hciattach -s 1500000 /dev/ttyS1 any 1500000 flow nosleep &
+                        sleep 2 # let hciattach bring hci0 up
+                    fi
+                ;;
                 rfkreset)
                     echo 0 > /sys/class/rfkill/rfkill0/state
                     sleep 1

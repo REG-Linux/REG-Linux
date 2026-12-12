@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] rpi sdl2
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/f90f763283
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit f90f763283 (2020-10-10), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/configure b/configure
 index 5c28f7e350..973fdde565
 --- a/configure

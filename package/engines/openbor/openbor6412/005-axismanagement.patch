@@ -1,9 +1,17 @@
----
+From: Fabrice CARUSO <fabrice.caruso@free.fr>
+Subject: [PATCH] ---
+
  engine/openbor.c         | 12 +++++++++++-
  engine/openbor.h         |  6 +++++-
  engine/source/savedata.h |  2 +-
  3 files changed, 17 insertions(+), 3 deletions(-)
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/0a9c3e4446
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 0a9c3e4446 (2020-06-11), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/engine/openbor.c b/engine/openbor.c
 index a13228e..e44c7ba 100644
 --- a/engine/openbor.c

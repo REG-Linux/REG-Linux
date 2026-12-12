@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] padsevdev
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/eca1182ed2
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit eca1182ed2 (2020-11-11), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/rpcs3/Input/evdev_joystick_handler.cpp b/rpcs3/Input/evdev_joystick_handler.cpp
 index b6dab60..bbc9d3b 100644
 --- a/rpcs3/Input/evdev_joystick_handler.cpp

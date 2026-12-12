@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] makefile no cd
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/0ff5ba36a1
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 0ff5ba36a1 (2020-11-01), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Makefile	2020-11-01 18:40:38.042210200 +0100
 +++ b/Makefile	2020-11-01 18:40:47.806403947 +0100
 @@ -77,10 +77,6 @@

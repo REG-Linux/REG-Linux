@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] emusync include emu h
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1f781bd8bf
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1f781bd8bf (2023-10-04), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/emu/emusync.cpp
 +++ b/src/emu/emusync.cpp
 @@ -7,6 +7,8 @@

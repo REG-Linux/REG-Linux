@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix boost cmake
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 2cd38c753e (2025-01-03), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -3,8 +3,11 @@

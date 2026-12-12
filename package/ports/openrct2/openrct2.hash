@@ -1,7 +1,7 @@
 # Locally computed
-sha256  f4732724c1a709cfaff02ddff7fe3b6d027ad7827b343bf6f2a254114d32128b  openrct2-v0.5.6.tar.gz
+sha256  5a62a2e18f04603ced27b8f12453e7af23a190f6e4a4e715042808d2eb3eafd6  openrct2-v0.5.8.tar.gz
 # From the upstream assets.json
-sha256  949bee5cac9e941be63bb923b792738a507c155a6fea73edab0b23bede21d302  objects.zip
+sha256  3252a55634db940ebca1df6c8e1f34eb53784d77d8ed99d668f4613196540c4f  objects.zip
 sha256  37ac28985baf183bae27af72710613595f683dc24892c05989fb6bfd016bdb5d  title-sequences.zip
 sha256  06b90f3e19c216752df441d551b26a9e3e1ba7755bdd2102504b73bf993608be  opensound.zip
 sha256  994b350d3b180ee1cb9619fe27f7ebae3a1a5232840c4bd47a89f33fa89de1a1  openmusic.zip

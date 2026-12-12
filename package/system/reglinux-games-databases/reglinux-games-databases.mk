@@ -6,8 +6,8 @@
 
 # No fixed upstream tarball: these are live, unversioned data feeds fetched
 # straight from Redump.org/GameTDB/MAME's own GitHub releases at build time,
-# so there's nothing to pin a hash against - see the wget-based download
-# commands below instead of the usual _SITE/_SOURCE/.hash trio.
+# so there's nothing to pin a hash against - see the fetch-cached.sh
+# downloads below instead of the usual _SITE/_SOURCE/.hash trio.
 REGLINUX_GAMES_DATABASES_SOURCE =
 
 REGLINUX_GAMES_DATABASES_DEPENDENCIES = host-python3
@@ -28,6 +28,14 @@ REGLINUX_GAMES_DATABASES_REDUMP_SYSTEMS = \
 # "gm0287sr222b" - pull just the upstream MAME release number ("0287")
 # back out of it, so the -listxml release download always tracks whatever
 # MAME version mame.mk currently builds, without hand-syncing two files.
+# Each feed goes through fetch-cached.sh: the download is checked (a zip must
+# test OK, an XML must start with <?xml) and the last good copy is kept in
+# $(REGLINUX_GAMES_DATABASES_DL_DIR). When a site is down or serves an error
+# page, the build warns and uses that copy instead of failing (Jenkins #319,
+# #323: gametdb.com).
+REGLINUX_GAMES_DATABASES_FETCH = $(REGLINUX_GAMES_DATABASES_PKGDIR)/fetch-cached.sh
+REGLINUX_GAMES_DATABASES_CACHE = $(REGLINUX_GAMES_DATABASES_DL_DIR)
+
 REGLINUX_GAMES_DATABASES_MAME_VERSION = $(shell echo $(MAME_VERSION) | sed -n 's/^gm\([0-9]\+\)sr.*/\1/p')
 
 define REGLINUX_GAMES_DATABASES_INSTALL_TARGET_CMDS
@@ -42,8 +50,10 @@ define REGLINUX_GAMES_DATABASES_INSTALL_TARGET_CMDS
 		code=$${entry%%:*}; \
 		name=$${entry#*:}; \
 		echo "reglinux-games-databases: downloading Redump.org datfile for $$code"; \
-		wget -q --tries=3 --waitretry=5 -O $(@D)/redump-$$name.zip \
-			"https://redump.info/datfile/$$code/serial,version"; \
+		$(REGLINUX_GAMES_DATABASES_FETCH) zip \
+			"https://redump.info/datfile/$$code/serial,version" \
+			$(REGLINUX_GAMES_DATABASES_CACHE)/redump-$$name.zip \
+			$(@D)/redump-$$name.zip || exit 1; \
 		rm -rf $(@D)/redump-$$name && mkdir -p $(@D)/redump-$$name; \
 		$(UNZIP) -o $(@D)/redump-$$name.zip -d $(@D)/redump-$$name; \
 		gzip -9nc "$$(ls $(@D)/redump-$$name/*.dat | head -n1)" \
@@ -51,16 +61,19 @@ define REGLINUX_GAMES_DATABASES_INSTALL_TARGET_CMDS
 	done
 
 	echo "reglinux-games-databases: downloading GameTDB wiitdb.zip (Wii + GameCube)"
-	wget -q --tries=3 --waitretry=5 -O $(@D)/wiitdb.zip \
-		"https://www.gametdb.com/wiitdb.zip"
+	$(REGLINUX_GAMES_DATABASES_FETCH) zip \
+		"https://www.gametdb.com/wiitdb.zip" \
+		$(REGLINUX_GAMES_DATABASES_CACHE)/wiitdb.zip \
+		$(@D)/wiitdb.zip
 	rm -rf $(@D)/wiitdb && mkdir -p $(@D)/wiitdb
 	$(UNZIP) -o $(@D)/wiitdb.zip -d $(@D)/wiitdb
 	gzip -9nc $(@D)/wiitdb/wiitdb.xml > $(REGLINUX_GAMES_DATABASES_DBDIR)/gametdb-wiitdb.xml.gz
 
 	echo "reglinux-games-databases: downloading MAME $(REGLINUX_GAMES_DATABASES_MAME_VERSION) -listxml release"
-	wget -q --tries=3 --waitretry=5 \
-		-O $(@D)/mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION)lx.zip \
-		"https://github.com/mamedev/mame/releases/download/mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION)/mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION)lx.zip"
+	$(REGLINUX_GAMES_DATABASES_FETCH) zip \
+		"https://github.com/mamedev/mame/releases/download/mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION)/mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION)lx.zip" \
+		$(REGLINUX_GAMES_DATABASES_CACHE)/mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION)lx.zip \
+		$(@D)/mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION)lx.zip
 	rm -rf $(@D)/mamelx && mkdir -p $(@D)/mamelx
 	$(UNZIP) -o $(@D)/mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION)lx.zip -d $(@D)/mamelx
 	$(HOST_DIR)/bin/python3 $(REGLINUX_GAMES_DATABASES_PKGDIR)/strip-mame-xml.py \
@@ -75,8 +88,10 @@ define REGLINUX_GAMES_DATABASES_INSTALL_TARGET_CMDS
 	# tables installed below -- generated and curated tables, same directory,
 	# same package.
 	echo "reglinux-games-databases: downloading MAME $(REGLINUX_GAMES_DATABASES_MAME_VERSION) hash/lynx.xml"
-	wget -q --tries=3 --waitretry=5 -O $(@D)/lynx.xml \
-		"https://raw.githubusercontent.com/mamedev/mame/mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION)/hash/lynx.xml"
+	$(REGLINUX_GAMES_DATABASES_FETCH) xml \
+		"https://raw.githubusercontent.com/mamedev/mame/mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION)/hash/lynx.xml" \
+		$(REGLINUX_GAMES_DATABASES_CACHE)/lynx-mame$(REGLINUX_GAMES_DATABASES_MAME_VERSION).xml \
+		$(@D)/lynx.xml
 	$(HOST_DIR)/bin/python3 $(REGLINUX_GAMES_DATABASES_PKGDIR)/lynx-rotation-csv.py \
 		$(@D)/lynx.xml $(@D)/lynx.csv
 	$(INSTALL) -D -m 0644 $(@D)/lynx.csv \
@@ -103,5 +118,14 @@ define REGLINUX_GAMES_DATABASES_INSTALL_TARGET_CMDS
 		$(REGLINUX_GAMES_DATABASES_PKGDIR)/CREDITS.txt \
 		$(REGLINUX_GAMES_DATABASES_DBDIR)/CREDITS.txt
 endef
+
+# Runs once every package has created its roms/<system> directory.
+ifeq ($(BR2_PACKAGE_REGLINUX_GAMES_DATABASES_BOARD_SYSTEMS_ONLY),y)
+define REGLINUX_GAMES_DATABASES_PRUNE_TO_BOARD_SYSTEMS
+	$(REGLINUX_GAMES_DATABASES_PKGDIR)/prune-databases-to-board-systems.sh \
+		$(TARGET_DIR)/usr/share/reglinux/datainit
+endef
+REGLINUX_GAMES_DATABASES_TARGET_FINALIZE_HOOKS += REGLINUX_GAMES_DATABASES_PRUNE_TO_BOARD_SYSTEMS
+endif
 
 $(eval $(generic-package))

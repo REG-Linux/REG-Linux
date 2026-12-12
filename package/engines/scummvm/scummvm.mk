@@ -4,7 +4,7 @@
 #
 ################################################################################
 # Version: 2026.3.0
-SCUMMVM_VERSION = v2026.3.0
+SCUMMVM_VERSION = v2026.4.0
 SCUMMVM_SITE = $(call github,scummvm,scummvm,$(SCUMMVM_VERSION))
 SCUMMVM_LICENSE = GPLv2
 SCUMMVM_DEPENDENCIES += sdl2 zlib libpng freetype libjpeg-bato

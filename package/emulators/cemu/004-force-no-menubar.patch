@@ -1,9 +1,17 @@
----
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] ---
+
  src/config/LaunchSettings.cpp | 5 +++++
  src/config/LaunchSettings.h   | 4 ++++
  src/gui/MainWindow.cpp        | 6 ++++--
  3 files changed, 13 insertions(+), 2 deletions(-)
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/c1969d8606
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit c1969d8606 (2022-10-21), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/config/LaunchSettings.cpp b/src/config/LaunchSettings.cpp
 index 32a069c..5ecd279 100644
 --- a/src/config/LaunchSettings.cpp

@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] adjust paths
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1941bd7983
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1941bd7983 (2024-05-08), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/vita3k/app/src/app_init.cpp b/vita3k/app/src/app_init.cpp
 index 667f7f75..acec3244 100644
 --- a/vita3k/app/src/app_init.cpp

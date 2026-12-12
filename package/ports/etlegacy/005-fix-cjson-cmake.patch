@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix cjson cmake
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit bb339888a2 (2025-01-25), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/cmake/FindcJSON.cmake	2025-01-19 15:04:04.000000000 +0100
 +++ b/cmake/FindcJSON.cmake	2025-01-25 11:59:50.167375395 +0100
 @@ -1,6 +1,6 @@

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] better makefile
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 04c63924a9 (2025-01-25), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Makefile	2025-01-21 16:55:35.012779157 +0100
 +++ b/Makefile	2025-01-21 16:57:11.580008905 +0100
 @@ -1,19 +1,25 @@

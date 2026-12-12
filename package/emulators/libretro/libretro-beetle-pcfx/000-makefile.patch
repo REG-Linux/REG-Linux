@@ -1,7 +1,15 @@
----
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] ---
+
  Makefile | 66 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
  1 file changed, 66 insertions(+)
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/862fe48f7f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 862fe48f7f (2020-05-14), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile b/Makefile
 index 88f1f0f..47b6932 100644
 --- a/Makefile
