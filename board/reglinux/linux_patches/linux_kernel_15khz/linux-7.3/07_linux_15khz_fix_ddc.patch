@@ -1,0 +1,26 @@
+From: Doozer <D0023R@users.noreply.github.com>
+Subject: [PATCH] linux-6.18: linux 15khz fix ddc
+
+From the linux 15 kHz patch set,
+https://github.com/D0023R/linux_kernel_15khz (maintained by D0023R;
+contributors Substring and Calamity; based on the work of MaKoTo and
+Ansa89). This file first appears there in commit eaaa9c0 (2024-01-20).
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+Index: linux-6.18/drivers/gpu/drm/drm_edid.c
+===================================================================
+--- linux-6.18.orig/drivers/gpu/drm/drm_edid.c
++++ linux-6.18/drivers/gpu/drm/drm_edid.c
+@@ -2176,7 +2176,10 @@ drm_do_probe_ddc_edid(void *data, u8 *bu
+ 		 * Avoid sending the segment addr to not upset non-compliant
+ 		 * DDC monitors.
+ 		 */
+-		ret = i2c_transfer(adapter, &msgs[3 - xfers], xfers);
++		if (!adapter)
++			ret = -ENXIO;
++		else
++			ret = i2c_transfer(adapter, &msgs[3 - xfers], xfers);
+ 
+ 		if (ret == -ENXIO) {
+ 			DRM_DEBUG_KMS("drm: skipping non-existent adapter %s\n",

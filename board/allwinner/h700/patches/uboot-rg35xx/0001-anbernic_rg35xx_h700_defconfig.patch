@@ -1,5 +1,15 @@
-# https://github.com/ROCKNIX/distribution/blob/dev/projects/Allwinner/packages/u-boot/patches/anbernic_rg35xx_h700_defconfig.patch
-574987574987--- u-boot.orig/configs/anbernic_rg35xx_h700_defconfig	2024-10-29 17:03:21.768276666 +0100
+From: Philippe Simons <simons.philippe@gmail.com>
+Subject: [PATCH] anbernic_rg35xx_h700_defconfig: no EFI, no boot delay, red LED
+
+Link: https://github.com/ROCKNIX/distribution/commit/830ee6c129
+[romain.tisserand@gmail.com: From: is the author of ROCKNIX commits
+ 06eb7e47aa (2025-01-09) and 830ee6c129 (2025-01-19), which wrote this
+ file in projects/Allwinner/packages/u-boot/patches/. The ROCKNIX file
+ carries a stray "574987574987" before its "--- " line; it is dropped
+ here]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- u-boot.orig/configs/anbernic_rg35xx_h700_defconfig	2024-10-29 17:03:21.768276666 +0100
 +++ u-boot/configs/anbernic_rg35xx_h700_defconfig	2024-10-29 17:17:21.719469834 +0100
 @@ -25,3 +25,10 @@ CONFIG_REGULATOR_AXP=y
  CONFIG_AXP717_POWER=y

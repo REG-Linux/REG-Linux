@@ -1,0 +1,63 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] uvc bandwidth cap param for sinden
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/d123e2321ad0
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit d123e2321a (2024-03-20), which added it;
+ the current version first appears in REG history commit 0653297bad
+ (2026-09-27, Romain TISSERAND)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+ drivers/media/usb/uvc/uvc_driver.c | 3 +++
+ drivers/media/usb/uvc/uvc_video.c  | 5 +++++
+ drivers/media/usb/uvc/uvcvideo.h   | 1 +
+ 3 files changed, 9 insertions(+)
+diff --git a/drivers/media/usb/uvc/uvc_driver.c b/drivers/media/usb/uvc/uvc_driver.c
+index e289cc71b..e3d8520b4 100644
+--- a/drivers/media/usb/uvc/uvc_driver.c
++++ b/drivers/media/usb/uvc/uvc_driver.c
+@@ -36,6 +36,7 @@ unsigned int uvc_no_drop_param = 1;
+ static unsigned int uvc_quirks_param = -1;
+ unsigned int uvc_dbg_param;
+ unsigned int uvc_timeout_param = UVC_CTRL_STREAMING_TIMEOUT;
++unsigned int uvc_bandwidth_cap_param;
+ bool uvc_allow_privacy_override_param;
+ 
+ static struct usb_driver uvc_driver;
+@@ -2505,6 +2506,8 @@ module_param_named(trace, uvc_dbg_param, uint, 0644);
+ MODULE_PARM_DESC(trace, "Trace level bitmask");
+ module_param_named(timeout, uvc_timeout_param, uint, 0644);
+ MODULE_PARM_DESC(timeout, "Streaming control requests timeout");
++module_param_named(bandwidth_cap, uvc_bandwidth_cap_param, uint, 0644);
++MODULE_PARM_DESC(bandwidth_cap, "Maximum bandwidth per device");
+ module_param_named(allow_privacy_override, uvc_allow_privacy_override_param, bool, 0644);
+ MODULE_PARM_DESC(allow_privacy_override,
+ 		 "Allow access to privacy related controls");
+diff --git a/drivers/media/usb/uvc/uvc_video.c b/drivers/media/usb/uvc/uvc_video.c
+index fc3536a43..af1d8218e 100644
+--- a/drivers/media/usb/uvc/uvc_video.c
++++ b/drivers/media/usb/uvc/uvc_video.c
+@@ -271,6 +271,11 @@ static void uvc_fixup_video_ctrl(struct uvc_streaming *stream,
+ 				     stream->maxpsize);
+ 		ctrl->dwMaxPayloadTransferSize = stream->maxpsize;
+ 	}
++
++	if (uvc_bandwidth_cap_param && ctrl->dwMaxPayloadTransferSize > uvc_bandwidth_cap_param) {
++	  dev_printk(KERN_WARNING, &(stream->dev)->udev->dev, "Bandwidth capped from %u to %u B/frame.\n", ctrl->dwMaxPayloadTransferSize, uvc_bandwidth_cap_param);
++	  ctrl->dwMaxPayloadTransferSize = uvc_bandwidth_cap_param;
++	}
+ }
+ 
+ static size_t uvc_video_ctrl_size(struct uvc_streaming *stream)
+diff --git a/drivers/media/usb/uvc/uvcvideo.h b/drivers/media/usb/uvc/uvcvideo.h
+index b6bcee4a2..28f5e2103 100644
+--- a/drivers/media/usb/uvc/uvcvideo.h
++++ b/drivers/media/usb/uvc/uvcvideo.h
+@@ -667,6 +667,7 @@ extern unsigned int uvc_no_drop_param;
+ extern unsigned int uvc_dbg_param;
+ extern unsigned int uvc_timeout_param;
+ extern unsigned int uvc_hw_timestamps_param;
++extern unsigned int uvc_bandwidth_cap_param;
+ extern bool uvc_allow_privacy_override_param;
+ 
+ #define uvc_dbg(_dev, flag, fmt, ...)					\

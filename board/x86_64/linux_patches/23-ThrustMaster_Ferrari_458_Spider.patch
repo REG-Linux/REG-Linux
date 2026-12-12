@@ -1,3 +1,13 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] ThrustMaster Ferrari 458 Spider
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/27e8026e3cd4
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 27e8026e3c (2024-01-31), which added it;
+ the current version first appears in batocera.linux commit 6d54536c00
+ (2025-06-14, Daniel Martin)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/drivers/input/joystick/xpad.c b/drivers/input/joystick/xpad.c
 index e2c1848..70eaa7e 100644
 --- a/drivers/input/joystick/xpad.c

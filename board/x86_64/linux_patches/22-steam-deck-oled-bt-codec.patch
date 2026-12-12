@@ -1,3 +1,11 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] steam deck oled bt codec
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/abe73f25443f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit abe73f2544 (2024-04-02), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/sound/soc/amd/acp/acp-mach-common.c b/sound/soc/amd/acp/acp-mach-common.c
 index 504d1b8c4c..4fa450dbdc 100644
 --- a/sound/soc/amd/acp/acp-mach-common.c

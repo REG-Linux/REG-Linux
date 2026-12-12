@@ -1,8 +1,16 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] ayn loki zero headset fix
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/289d51776886
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 289d517768 (2023-09-29), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/sound/hda/codecs/realtek/alc269.c b/sound/hda/codecs/realtek/alc269.c
-index f267437c96..91571c2f31 100644
+index 350003d40..5a95b7c90 100644
 --- a/sound/hda/codecs/realtek/alc269.c
 +++ b/sound/hda/codecs/realtek/alc269.c
-@@ -2545,6 +2545,20 @@ static void alc294_gx502_toggle_output(struct hda_codec *codec,
+@@ -2953,6 +2953,20 @@ static void alc294_gx502_toggle_output(struct hda_codec *codec,
  		alc_write_coef_idx(codec, 0x10, 0x0a20);
  }
  
@@ -23,7 +31,7 @@ index f267437c96..91571c2f31 100644
  static void alc294_fixup_gx502_hp(struct hda_codec *codec,
  					const struct hda_fixup *fix, int action)
  {
-@@ -3466,6 +3480,7 @@ enum {
+@@ -4118,6 +4132,7 @@ enum {
  	ALC269_FIXUP_DELL4_MIC_NO_PRESENCE,
  	ALC269_FIXUP_DELL4_MIC_NO_PRESENCE_QUIET,
  	ALC269_FIXUP_HEADSET_MODE,
@@ -31,7 +39,7 @@ index f267437c96..91571c2f31 100644
  	ALC269_FIXUP_HEADSET_MODE_NO_HP_MIC,
  	ALC269_FIXUP_ASPIRE_HEADSET_MIC,
  	ALC269_FIXUP_ASUS_X101_FUNC,
-@@ -5011,6 +5026,10 @@ static const struct hda_fixup alc269_fixups[] = {
+@@ -5891,6 +5906,10 @@ static const struct hda_fixup alc269_fixups[] = {
  			{ 0x1b, 0x90170152 } /* use as internal speaker (back) */
  		}
  	},
@@ -42,11 +50,11 @@ index f267437c96..91571c2f31 100644
  	[ALC299_FIXUP_PREDATOR_SPK] = {
  		.type = HDA_FIXUP_PINS,
  		.v.pins = (const struct hda_pintbl[]) {
-@@ -7166,6 +7185,7 @@ static const struct hda_quirk alc269_fixup_tbl[] = {
- 	SND_PCI_QUIRK(0x1d72, 0x1945, "Redmi G", ALC256_FIXUP_ASUS_HEADSET_MIC),
- 	SND_PCI_QUIRK(0x1d72, 0x1947, "RedmiBook Air", ALC255_FIXUP_XIAOMI_HEADSET_MIC),
- 	SND_PCI_QUIRK(0x1ee7, 0x2078, "HONOR BRB-X M1010", ALC2XX_FIXUP_HEADSET_MIC),
-+    SND_PCI_QUIRK(0x1f66, 0x0101, "Loki Zero", ALC269_FIXUP_HEADSET_AYN_LOKI_ZERO),
+@@ -8543,6 +8562,7 @@ static const struct hda_quirk alc269_fixup_tbl[] = {
+ 		      ALC245_FIXUP_MINISFORUM_JACK_DETECT),
+ 	SND_PCI_QUIRK(0x1f4c, 0xe001, "Minisforum V3 (SE)",
+ 		      ALC245_FIXUP_MINISFORUM_V3_MIC_NO_PRESENCE),
++	SND_PCI_QUIRK(0x1f66, 0x0101, "Loki Zero", ALC269_FIXUP_HEADSET_AYN_LOKI_ZERO),
  	SND_PCI_QUIRK(0x1f66, 0x0105, "Ayaneo Portable Game Player", ALC287_FIXUP_CS35L41_I2C_2),
  	SND_PCI_QUIRK(0x2014, 0x800a, "Positivo ARN50", ALC269_FIXUP_LIMIT_INT_MIC_BOOST),
- 	SND_PCI_QUIRK(0x2782, 0x0214, "VAIO VJFE-CL", ALC269_FIXUP_LIMIT_INT_MIC_BOOST),
+ 	SND_PCI_QUIRK(0x2039, 0x0001, "Inspur S14-G1", ALC295_FIXUP_CHROME_BOOK),

@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] limit resolution to max 1080p uboot
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 8c49c7ed13 (2024-06-26), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/common/edid.c	2023-01-09 16:07:33.000000000 +0000
 +++ b/common/edid.c	2024-06-25 22:38:26.403079356 +0100
 @@ -180,7 +180,7 @@

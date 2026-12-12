@@ -1,3 +1,11 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] playstation ds4 clone quirk
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/6a4e33c9c037
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 6a4e33c9c0 (2025-07-13), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/drivers/hid/hid-playstation.c b/drivers/hid/hid-playstation.c
 index 1468fb11e3..41e4885aa3 100644
 --- a/drivers/hid/hid-playstation.c

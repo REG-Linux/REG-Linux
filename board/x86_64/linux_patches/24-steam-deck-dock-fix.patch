@@ -1,3 +1,11 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] steam deck dock fix
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/d8f34e8eaf59
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit d8f34e8eaf (2024-01-26), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/drivers/gpu/drm/amd/display/dc/link/link_validation.c b/drivers/gpu/drm/amd/display/dc/link/link_validation.c
 index b45fda96eaf6..308c2e7c833a 100644
 --- a/drivers/gpu/drm/amd/display/dc/link/link_validation.c

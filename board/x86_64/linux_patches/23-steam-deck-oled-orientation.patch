@@ -1,3 +1,11 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] steam deck oled orientation
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/43a8fbe7d8fc
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 43a8fbe7d8 (2023-09-28), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/drivers/gpu/drm/drm_panel_orientation_quirks.c b/drivers/gpu/drm/drm_panel_orientation_quirks.c
 index 8da0d90df6..013b91f2d1 100644
 --- a/drivers/gpu/drm/drm_panel_orientation_quirks.c

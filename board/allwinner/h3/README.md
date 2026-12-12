@@ -58,7 +58,7 @@ Orange Pi Plus 2E | Ships its own DTB (`sun8i-h3-orangepi-plus2e.dtb`) and image
 
 Overlay | Contents / Purpose
 ------- | -------------------
-`fsoverlay/etc/asound.conf` | Routes the internal codec so ALSA defaults to the H3 analog output.
+`fsoverlay/usr/share/wireplumber/wireplumber.conf.d/50-hdmi-priority.conf` | Ranks the HDMI card above the H3 analog codec so `AUTO` picks the jack the TV is actually wired to.
 `fsoverlay/usr/bin/cputemp` & `gputemp` | Tiny helpers used by the frontend to read SoC temperatures.
 `cha/fsoverlay/.../es_settings.cfg` | Capcom Home Arcade EmulationStation defaults (themes, input mappings, etc.).
 

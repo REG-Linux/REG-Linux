@@ -60,8 +60,6 @@ the staging script, and update `genimage.cfg` to reference the matching
 
 ## Shared Rootfs Overlay (`fsoverlay/`)
 
-- `etc/asound.conf` switches the default ALSA device to a `dmix` stack on `hw:0,0`,
-  giving software mixing across HDMI and analog codecs.
 - `etc/modules.conf` preloads the audio and Wi-Fi kernel modules expected by
   H5/H6 boards.
 - `usr/bin/install2emmc` flashes the generated image from SD to onboard eMMC.

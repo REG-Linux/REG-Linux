@@ -1,3 +1,11 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] disable hid lg lgff4
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/18014f02d919
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 18014f02d9 (2025-03-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/drivers/hid/hid-lg.c b/drivers/hid/hid-lg.c
 index 9a2cfa0..b700720 100644
 --- a/drivers/hid/hid-lg.c

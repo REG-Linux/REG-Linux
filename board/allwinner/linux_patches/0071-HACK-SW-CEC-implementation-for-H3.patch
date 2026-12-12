@@ -1,25 +1,30 @@
-From 24edf1dbd1ea0935d425333ab1e1041de2b4874c Mon Sep 17 00:00:00 2001
+From 6593fb2b0161c59aa2dbd37c3e5005927c3c396f Mon Sep 17 00:00:00 2001
 From: Jernej Skrabec <jernej.skrabec@gmail.com>
 Date: Mon, 11 Oct 2021 20:13:41 +0200
-Subject: [PATCH 23/23] HACK: SW CEC implementation for H3
+Subject: [PATCH 53/84] HACK: SW CEC implementation for H3
 
 Many H3 boards lack 32768 Hz external oscillator, so internal RC is used
 instead. However, it's too unstable for CEC. Use SW implementation
 instead. That makes it usable, albeit sensitive to cpufreq changes.
 
+Taken from LibreELEC.tv (github.com/LibreELEC/LibreELEC.tv, commit 3f7350227783,
+projects/Allwinner/patches/linux/0052-HACK-SW-CEC-implementation-for-H3.patch),
+as last changed there by Jernej Skrabec (d0ad27d64a, DRM patches fix).
+
+Link: https://github.com/LibreELEC/LibreELEC.tv/blob/3f7350227783/projects/Allwinner/patches/linux/0052-HACK-SW-CEC-implementation-for-H3.patch
 Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
 ---
  drivers/gpu/drm/sun4i/Kconfig          |  2 +
  drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c  |  4 ++
  drivers/gpu/drm/sun4i/sun8i_dw_hdmi.h  | 14 ++++
- drivers/gpu/drm/sun4i/sun8i_hdmi_phy.c | 98 +++++++++++++++++++++++++-
- 4 files changed, 116 insertions(+), 2 deletions(-)
+ drivers/gpu/drm/sun4i/sun8i_hdmi_phy.c | 97 +++++++++++++++++++++++++-
+ 4 files changed, 115 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/gpu/drm/sun4i/Kconfig b/drivers/gpu/drm/sun4i/Kconfig
-index 4741d9f6544c..4dac2dddf707 100644
+index e96c240f0933..588976c2afcd 100644
 --- a/drivers/gpu/drm/sun4i/Kconfig
 +++ b/drivers/gpu/drm/sun4i/Kconfig
-@@ -59,6 +59,8 @@ config DRM_SUN8I_DW_HDMI
+@@ -64,6 +64,8 @@ config DRM_SUN8I_DW_HDMI
  	depends on DRM_SUN4I
  	default DRM_SUN4I
  	select DRM_DW_HDMI
@@ -29,10 +34,10 @@ index 4741d9f6544c..4dac2dddf707 100644
  	  Choose this option if you have an Allwinner SoC with the
  	  DesignWare HDMI controller. SoCs that support HDMI and
 diff --git a/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c b/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c
-index 7309590feb56..bde6b81def55 100644
+index 1fe667e13057..e23b77b46557 100644
 --- a/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c
 +++ b/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c
-@@ -273,6 +273,10 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
+@@ -200,6 +200,10 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
  		return dev_err_probe(dev, PTR_ERR(phy),
  				     "Couldn't get the HDMI PHY\n");
  
@@ -40,9 +45,9 @@ index 7309590feb56..bde6b81def55 100644
 +	if (ret)
 +		return ret;
 +
- 	hdmi = drmm_kzalloc(drm, sizeof(*hdmi), GFP_KERNEL);
- 	if (!hdmi)
- 		return -ENOMEM;
+ 	hdmi = devm_drm_bridge_alloc(&pdev->dev, struct sun8i_dw_hdmi,
+ 				     bridge, &sun8i_hdmi_enc_bridge_funcs);
+ 	if (IS_ERR(hdmi))
 diff --git a/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.h b/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.h
 index 5383d9267a4d..9d1158f24ddb 100644
 --- a/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.h
@@ -96,7 +101,7 @@ index 5383d9267a4d..9d1158f24ddb 100644
  
  #endif /* _SUN8I_DW_HDMI_H_ */
 diff --git a/drivers/gpu/drm/sun4i/sun8i_hdmi_phy.c b/drivers/gpu/drm/sun4i/sun8i_hdmi_phy.c
-index 581233d6eaf2..a5771b5d9b67 100644
+index 581233d6eaf2..b3938b28c89c 100644
 --- a/drivers/gpu/drm/sun4i/sun8i_hdmi_phy.c
 +++ b/drivers/gpu/drm/sun4i/sun8i_hdmi_phy.c
 @@ -507,8 +507,9 @@ static void sun8i_hdmi_phy_init_h3(struct sun8i_hdmi_phy *phy)
@@ -201,7 +206,7 @@ index 581233d6eaf2..a5771b5d9b67 100644
  static int sun8i_hdmi_phy_probe(struct platform_device *pdev)
  {
  	struct device *dev = &pdev->dev;
-@@ -681,6 +756,14 @@ static int sun8i_hdmi_phy_probe(struct platform_device *pdev)
+@@ -681,6 +756,15 @@ static int sun8i_hdmi_phy_probe(struct platform_device *pdev)
  
  	phy->variant = of_device_get_match_data(dev);
  	phy->dev = dev;
@@ -209,6 +214,7 @@ index 581233d6eaf2..a5771b5d9b67 100644
 +			   of_machine_is_compatible("friendlyarm,nanopi-m1") ||
 +			   of_machine_is_compatible("xunlong,orangepi-lite") ||
 +			   of_machine_is_compatible("xunlong,orangepi-one") ||
++			   of_machine_is_compatible("xunlong,orangepi-pc") ||
 +			   of_machine_is_compatible("xunlong,orangepi-pc-plus") ||
 +			   of_machine_is_compatible("xunlong,orangepi-plus2e");
 +	phy->bit_bang_cec = phy->disable_cec &&
@@ -216,7 +222,7 @@ index 581233d6eaf2..a5771b5d9b67 100644
  
  	regs = devm_platform_ioremap_resource(pdev, 0);
  	if (IS_ERR(regs))
-@@ -727,8 +810,17 @@ static int sun8i_hdmi_phy_probe(struct platform_device *pdev)
+@@ -727,8 +811,17 @@ static int sun8i_hdmi_phy_probe(struct platform_device *pdev)
  	return 0;
  }
  
@@ -235,5 +241,5 @@ index 581233d6eaf2..a5771b5d9b67 100644
  		.name = "sun8i-hdmi-phy",
  		.of_match_table = sun8i_hdmi_phy_of_table,
 -- 
-2.42.0
+2.43.0
 

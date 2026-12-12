@@ -19,7 +19,6 @@ Apply them in the order expected by your kernel tree (they are numbered) before 
 ## Filesystem overlay
 `odroidxu4/fsoverlay/etc` hosts runtime tweaks applied on top of the rootfs:
 
-- `asound.conf` keeps ALSA pointed at the first Exynos audio card so desktop apps play sound by default.
 - `init.d/S02fan` is a start‑time script that sets PWM fan speed targets and thermal trip points for the ODROID fan controller, keeping the thermostat tuned for the XU4 chassis.
 
 ## Software patches
