@@ -10,20 +10,20 @@ BR2_PACKAGE_SYSTEM_TARGET_CHA=y
 BR2_TARGET_OPTIMIZATION="-pipe -fsigned-char"
 #BR2_TARGET_GENERIC_GETTY_PORT="tty1"
 BR2_TARGET_GENERIC_GETTY_BAUDRATE_115200=y
-BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_REGLINUX_PATH)/board/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/musl $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/gles $(BR2_EXTERNAL_REGLINUX_PATH)/board/allwinner/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/allwinner/h3/patches"
+BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_REGLINUX_PATH)/board/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/musl $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/cgenius-unaligned $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/gles $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/switchres-kmsdrm $(BR2_EXTERNAL_REGLINUX_PATH)/board/allwinner/h3/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/ppsspp-lima"
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_REGLINUX_PATH)/board/fsoverlay $(BR2_EXTERNAL_REGLINUX_PATH)/board/allwinner/h3/fsoverlay $(BR2_EXTERNAL_REGLINUX_PATH)/board/allwinner/h3/cha/fsoverlay"
 
 # Use ZSTD for this target. Do not change !
 BR2_TARGET_ROOTFS_SQUASHFS4_ZSTD=y
 
 # Kernel headers
-BR2_KERNEL_HEADERS_6_18=y
+BR2_KERNEL_HEADERS_7_3=y
 
 # Kernel
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_VERSION=y
-BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="6.18.54"
-BR2_LINUX_KERNEL_PATCH="$(BR2_EXTERNAL_REGLINUX_PATH)/board/allwinner/linux_patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/arm"
+BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="7.3.6"
+BR2_LINUX_KERNEL_PATCH="$(BR2_EXTERNAL_REGLINUX_PATH)/board/allwinner/linux_patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/dw-hdmi-mtmdsclock $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/dw-hdmi-cec $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/sinden-v2 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/arm $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/limit-1080p"
 BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
 BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(BR2_EXTERNAL_REGLINUX_PATH)/board/allwinner/linux-sunxi32-current.config"
 BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux-defconfig-reglinux.config $(BR2_EXTERNAL_REGLINUX_PATH)/board/allwinner/h3/cha/linux-cha.config"
@@ -46,6 +46,17 @@ BR2_TARGET_ROOTFS_CPIO_LZ4=y
 BR2_PACKAGE_AMIBERRY_LITE=y
 BR2_PACKAGE_LIBRETRO_PUAE2021=y
 
+# Light computer cores on CHA: fuse (ZX Spectrum), fmsx (MSX1/2) and
+# libretro-vice x64 only (C64)
+BR2_PACKAGE_LIBRETRO_FUSE=y
+BR2_PACKAGE_LIBRETRO_FMSX=y
+BR2_PACKAGE_LIBRETRO_VICE=y
+# BR2_PACKAGE_LIBRETRO_VICE_X128 is not set
+# BR2_PACKAGE_LIBRETRO_VICE_XVIC is not set
+# BR2_PACKAGE_LIBRETRO_VICE_XPLUS4 is not set
+# BR2_PACKAGE_LIBRETRO_VICE_XPET is not set
+# BR2_PACKAGE_LIBRETRO_VICE_XCBM2 is not set
+
 # USB gadget (MTP/ADB) is unsupported on CHA: the Allwinner H3 MUSB-sunxi
 # driver's suspend/resume path is broken upstream, so MTP sessions drop
 # every time the host autosuspends the bus. The CHA's only USB-A port is
@@ -54,3 +65,10 @@ BR2_PACKAGE_LIBRETRO_PUAE2021=y
 # BR2_PACKAGE_UMTP_RESPONDER is not set
 # BR2_PACKAGE_ANDROID_TOOLS is not set
 # BR2_PACKAGE_ANDROID_TOOLS_ADBD is not set
+
+# Ship only the bezels and disc databases of the systems the CHA has.
+BR2_PACKAGE_REGLINUX_BEZELS_BOARD_SYSTEMS_ONLY=y
+BR2_PACKAGE_REGLINUX_GAMES_DATABASES_BOARD_SYSTEMS_ONLY=y
+
+# reg_z80tms is experimental: built, but not listed for MSX here.
+# BR2_PACKAGE_LIBRETRO_REG_CORES_LIST_Z80TMS_MSX is not set

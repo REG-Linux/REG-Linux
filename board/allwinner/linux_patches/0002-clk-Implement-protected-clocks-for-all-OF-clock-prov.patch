@@ -62,16 +62,13 @@ again for each clock, which is part of why I didn't do it that way.
 
 Signed-off-by: Samuel Holland <samuel@sholland.org>
 ---
- drivers/clk/clk-conf.c | 56 ++++++++++++++++++++++++++++++++++++++++++
- drivers/clk/clk.c      | 31 ++++++++++++++++++++++++
- drivers/clk/clk.h      |  2 ++
- 3 files changed, 87 insertions(+)
-
+diff --git a/drivers/clk/clk-conf.c b/drivers/clk/clk-conf.c
+index 550b8ae37..ea0596e49 100644
 --- a/drivers/clk/clk-conf.c
 +++ b/drivers/clk/clk-conf.c
-@@ -11,6 +11,56 @@
- #include <linux/of.h>
+@@ -12,6 +12,56 @@
  #include <linux/printk.h>
+ #include <linux/slab.h>
  
 +#include "clk.h"
 +
@@ -126,9 +123,9 @@ Signed-off-by: Samuel Holland <samuel@sholland.org>
  static int __set_clk_parents(struct device_node *node, bool clk_supplier)
  {
  	struct of_phandle_args clkspec;
-@@ -135,6 +183,12 @@ int of_clk_set_defaults(struct device_no
- 	if (!node)
- 		return 0;
+@@ -250,6 +300,12 @@ int of_clk_set_defaults(struct device_node *node, bool clk_supplier)
+ 	if (rc < 0)
+ 		return rc;
  
 +	if (clk_supplier) {
 +		rc = __set_clk_flags(node);
@@ -139,12 +136,15 @@ Signed-off-by: Samuel Holland <samuel@sholland.org>
  	rc = __set_clk_parents(node, clk_supplier);
  	if (rc < 0)
  		return rc;
+diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
+index d045e8d32..6f1f92302 100644
 --- a/drivers/clk/clk.c
 +++ b/drivers/clk/clk.c
-@@ -4271,6 +4271,37 @@ struct clk *devm_clk_hw_get_clk(struct d
+@@ -4839,6 +4839,37 @@ struct clk *devm_clk_hw_get_clk(struct device *dev, struct clk_hw *hw,
+ }
  EXPORT_SYMBOL_GPL(devm_clk_hw_get_clk);
  
- /*
++/*
 + * clk-conf helpers
 + */
 +
@@ -175,21 +175,22 @@ Signed-off-by: Samuel Holland <samuel@sholland.org>
 +	return ret;
 +}
 +
-+/*
+ /*
   * clkdev helpers
   */
- 
+diff --git a/drivers/clk/clk.h b/drivers/clk/clk.h
+index 500938086..9e971d59c 100644
 --- a/drivers/clk/clk.h
 +++ b/drivers/clk/clk.h
-@@ -24,6 +24,7 @@ struct clk_hw *clk_find_hw(const char *d
- #ifdef CONFIG_COMMON_CLK
+@@ -25,6 +25,7 @@ struct clk_hw *clk_find_hw(const char *dev_id, const char *con_id);
  struct clk *clk_hw_create_clk(struct device *dev, struct clk_hw *hw,
- 			      const char *dev_id, const char *con_id);
+ 			      const char *dev_id, const char *con_id,
+ 			      struct module *owner);
 +int __clk_protect(struct clk *clk);
  void __clk_put(struct clk *clk);
  #else
  /* All these casts to avoid ifdefs in clkdev... */
-@@ -33,6 +34,7 @@ clk_hw_create_clk(struct device *dev, st
+@@ -34,6 +35,7 @@ clk_hw_create_clk(struct device *dev, struct clk_hw *hw, const char *dev_id,
  {
  	return (struct clk *)hw;
  }

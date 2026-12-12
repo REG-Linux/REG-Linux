@@ -1,13 +1,18 @@
-From 519b9e72303cabcb87f4d5b8792069ca20b7f13b Mon Sep 17 00:00:00 2001
+From ad9b586d6691b9158227cba8996f2b5302a73885 Mon Sep 17 00:00:00 2001
 From: Jernej Skrabec <jernej.skrabec@gmail.com>
 Date: Sat, 23 Sep 2023 10:23:45 +0200
-Subject: [PATCH 01/23] drm/sun4i: dw-hdmi: Deinit PHY in fail path
+Subject: [PATCH 40/44] drm/sun4i: dw-hdmi: Deinit PHY in fail path
 
 Commit 9bf3797796f5 ("drm/sun4i: dw-hdmi: Make HDMI PHY into a platform
 device") removed code for PHY deinitialization in fail path.
 
 Add it back.
 
+Taken from LibreELEC.tv (github.com/LibreELEC/LibreELEC.tv, commit 3f7350227783,
+projects/Allwinner/patches/linux/0040-drm-sun4i-dw-hdmi-Deinit-PHY-in-fail-path.patch),
+as last changed there by Jernej Skrabec (d0ad27d64a, DRM patches fix).
+
+Link: https://github.com/LibreELEC/LibreELEC.tv/blob/3f7350227783/projects/Allwinner/patches/linux/0040-drm-sun4i-dw-hdmi-Deinit-PHY-in-fail-path.patch
 Fixes: 9bf3797796f5 ("drm/sun4i: dw-hdmi: Make HDMI PHY into a platform device")
 Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
 ---
@@ -15,7 +20,7 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
  1 file changed, 1 insertion(+)
 
 diff --git a/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c b/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c
-index 4727dfaa8fb9..0b647b030b15 100644
+index 96532709c2a7..718736950b98 100644
 --- a/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c
 +++ b/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c
 @@ -203,6 +203,7 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
@@ -27,5 +32,5 @@ index 4727dfaa8fb9..0b647b030b15 100644
  	clk_disable_unprepare(hdmi->clk_tmds);
  err_assert_ctrl_reset:
 -- 
-2.42.0
+2.52.0
 

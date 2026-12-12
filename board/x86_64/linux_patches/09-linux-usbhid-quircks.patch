@@ -1,10 +1,20 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] linux usbhid quircks
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/d63579e51579
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit d63579e515 (2017-09-22), which added it;
+ the current version first appears in REG history commit cf67cfefd1
+ (2026-07-14, Romain TISSERAND)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/drivers/hid/hid-quirks.c b/drivers/hid/hid-quirks.c
-index e0bbf0c634..b44700b7a1 100644
+index ebf865c..a0ff57c 100644
 --- a/drivers/hid/hid-quirks.c
 +++ b/drivers/hid/hid-quirks.c
-@@ -25,6 +25,60 @@
+@@ -25,6 +25,63 @@
   */
- 
+
  static const struct hid_device_id hid_quirks[] = {
 +
 +// Juyao
@@ -58,8 +68,11 @@ index e0bbf0c634..b44700b7a1 100644
 +	{ HID_USB_DEVICE(0x0314,0x0324),0x040 },
 +
 +// Shanwan Twin USB Joystick (new revision)
++// 0x111 is BIT(0)|BIT(4)|BIT(8). Only BIT(4), HID_QUIRK_HIDDEV_FORCE, is live:
++// BIT(0) and BIT(8) are reserved for backward compatibility. Kept on purpose,
++// this is not HID_QUIRK_MULTI_INPUT (0x040) like the entries above.
 +   { HID_USB_DEVICE(0x2563,0x0555),0x111 },
 +
+ 	{ HID_USB_DEVICE(USB_VENDOR_ID_8BITDO, USB_DEVICE_ID_8BITDO_PRO_3), HID_QUIRK_ALWAYS_POLL },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_AASHIMA, USB_DEVICE_ID_AASHIMA_GAMEPAD), HID_QUIRK_BADPAD },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_AASHIMA, USB_DEVICE_ID_AASHIMA_PREDATOR), HID_QUIRK_BADPAD },
- 	{ HID_USB_DEVICE(USB_VENDOR_ID_AFATECH, USB_DEVICE_ID_AFATECH_AF9016), HID_QUIRK_FULLSPEED_INTERVAL },

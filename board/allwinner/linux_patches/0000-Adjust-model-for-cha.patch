@@ -1,4 +1,4 @@
-From: REG-Linux <dev@reglinux.org>
+From: Demetris Ierokipides <ierokipides.dem@gmail.com>
 Date: Mon, 30 Mar 2026 00:00:00 +0000
 Subject: [PATCH] ARM: dts: cha: adjust model, disable ethernet, cap OPPs
 
@@ -19,6 +19,8 @@ The CHA vdd-cpux is a fixed 1.2V regulator. OPPs above 1008 MHz require
 1.32-1.40V and are silently rejected by the OPP framework at boot, generating
 spurious error messages. Mark them disabled so the framework skips them.
 
+[romain.tisserand@gmail.com: from batocera.linux commit 2a9c0c9334 (2021-06-23)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
  arch/arm/boot/dts/allwinner/sun8i-h3-libretech-all-h3-cc.dts | 23 +++++++++++++++++++++++
  1 file changed, 23 insertions(+), 1 deletion(-)

@@ -1,7 +1,17 @@
-diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix amd
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/3bd51067aa35
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 3bd51067aa (2023-06-26), which added it;
+ the current version first appears in REG history commit 75d88fc72d
+ (2024-12-05, Juliano Dorigão)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
 index d5cec03eaa8d..0819ed156276 100644
---- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-+++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_connector.c
 @@ -8175,7 +8175,7 @@ void amdgpu_dm_connector_init_helper(struct amdgpu_display_manager *dm,
  	if (!aconnector->mst_root)
  		drm_connector_attach_max_bpc_property(&aconnector->base, 8, 16);

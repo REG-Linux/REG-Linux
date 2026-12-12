@@ -1,0 +1,26 @@
+From: Doozer <D0023R@users.noreply.github.com>
+Subject: [PATCH] linux-6.18: linux 15khz amdgpu pll fix
+
+From the linux 15 kHz patch set,
+https://github.com/D0023R/linux_kernel_15khz (maintained by D0023R;
+contributors Substring and Calamity; based on the work of MaKoTo and
+Ansa89). This file first appears there in commit d672fc5 (2023-11-10).
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+Index: linux-6.18/drivers/gpu/drm/amd/amdgpu/amdgpu_pll.c
+===================================================================
+--- linux-6.18.orig/drivers/gpu/drm/amd/amdgpu/amdgpu_pll.c
++++ linux-6.18/drivers/gpu/drm/amd/amdgpu/amdgpu_pll.c
+@@ -89,9 +89,9 @@ static void amdgpu_pll_get_fb_ref_div(st
+ 
+ 	/* limit reference * post divider to a maximum */
+ 	if (adev->family == AMDGPU_FAMILY_SI)
+-		ref_div_max = min(100 / post_div, ref_div_max);
++		ref_div_max = max(min(100 / post_div, ref_div_max), 1u);
+ 	else
+-		ref_div_max = min(128 / post_div, ref_div_max);
++		ref_div_max = max(min(128 / post_div, ref_div_max), 1u);
+ 
+ 	/* get matching reference and feedback divider */
+ 	*ref_div = clamp(DIV_ROUND_CLOSEST(den, post_div), 1u, ref_div_max);

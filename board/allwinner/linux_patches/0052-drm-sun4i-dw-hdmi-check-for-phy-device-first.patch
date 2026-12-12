@@ -1,23 +1,28 @@
-From c3f41c49cd55dbb6fa23472e35673875a09e2cb7 Mon Sep 17 00:00:00 2001
+From 00ce11780b5dee466e2880465b29001e485094f1 Mon Sep 17 00:00:00 2001
 From: Jernej Skrabec <jernej.skrabec@gmail.com>
 Date: Sat, 23 Sep 2023 18:07:07 +0200
-Subject: [PATCH 06/23] drm/sun4i: dw-hdmi: check for phy device first
+Subject: [PATCH 44/44] drm/sun4i: dw-hdmi: check for phy device first
 
 Let's check for phy device first. Since it uses much of the same clocks
 and resets it also lowers amount of possible deferred probes.
 
 While at it, don't report error for deferred phy probe.
 
+Taken from LibreELEC.tv (github.com/LibreELEC/LibreELEC.tv, commit 3f7350227783,
+projects/Allwinner/patches/linux/0044-drm-sun4i-dw-hdmi-check-for-phy-device-first.patch),
+as last changed there by Jernej Skrabec (d0ad27d64a, DRM patches fix).
+
+Link: https://github.com/LibreELEC/LibreELEC.tv/blob/3f7350227783/projects/Allwinner/patches/linux/0044-drm-sun4i-dw-hdmi-check-for-phy-device-first.patch
 Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
 ---
  drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c | 35 +++++++++++++--------------
  1 file changed, 17 insertions(+), 18 deletions(-)
 
 diff --git a/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c b/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c
-index 50cffdbc4b5c..22e084989ee6 100644
+index 9d3cee74a9a2..29b10f5cd65d 100644
 --- a/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c
 +++ b/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c
-@@ -173,11 +173,24 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
+@@ -182,11 +182,24 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
  	struct device_node *phy_node;
  	struct drm_encoder *encoder;
  	struct sun8i_dw_hdmi *hdmi;
@@ -39,10 +44,10 @@ index 50cffdbc4b5c..22e084989ee6 100644
 +		return dev_err_probe(dev, PTR_ERR(phy),
 +				     "Couldn't get the HDMI PHY\n");
 +
- 	hdmi = drmm_kzalloc(drm, sizeof(*hdmi), GFP_KERNEL);
- 	if (!hdmi)
- 		return -ENOMEM;
-@@ -185,6 +198,7 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
+ 	hdmi = devm_drm_bridge_alloc(&pdev->dev, struct sun8i_dw_hdmi,
+ 				     bridge, &sun8i_hdmi_enc_bridge_funcs);
+ 	if (IS_ERR(hdmi))
+@@ -195,6 +208,7 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
  	plat_data = &hdmi->plat_data;
  	hdmi->dev = &pdev->dev;
  	encoder = &hdmi->encoder;
@@ -50,7 +55,7 @@ index 50cffdbc4b5c..22e084989ee6 100644
  
  	hdmi->quirks = of_device_get_match_data(dev);
  
-@@ -232,22 +246,7 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
+@@ -242,29 +256,14 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
  		goto err_assert_ctrl_reset;
  	}
  
@@ -74,7 +79,6 @@ index 50cffdbc4b5c..22e084989ee6 100644
  	if (ret)
  		goto err_disable_clk_tmds;
  
-@@ -259,7 +258,7 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
  	plat_data->mode_valid = hdmi->quirks->mode_valid;
  	plat_data->use_drm_infoframe = hdmi->quirks->use_drm_infoframe;
  	plat_data->output_port = 1;
@@ -83,9 +87,9 @@ index 50cffdbc4b5c..22e084989ee6 100644
  
  	platform_set_drvdata(pdev, hdmi);
  
-@@ -310,7 +309,7 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
- 	drm_bridge_remove(&hdmi->enc_bridge);
- 	dw_hdmi_remove(hdmi->hdmi);
+@@ -316,7 +315,7 @@ static int sun8i_dw_hdmi_bind(struct device *dev, struct device *master,
+ 	return 0;
+ 
  err_deinit_phy:
 -	sun8i_hdmi_phy_deinit(hdmi->phy);
 +	sun8i_hdmi_phy_deinit(phy);
@@ -93,5 +97,5 @@ index 50cffdbc4b5c..22e084989ee6 100644
  	clk_disable_unprepare(hdmi->clk_tmds);
  err_assert_ctrl_reset:
 -- 
-2.42.0
+2.52.0
 

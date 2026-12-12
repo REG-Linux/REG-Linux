@@ -78,7 +78,7 @@ mkdir -p "${CACHE_DIR}"
 
 if [ ! -f "${TARBALL}" ]; then
     echo "Downloading U-Boot ${UBOOT_VERSION}"
-    wget -O "${TARBALL}" "https://ftp.denx.de/pub/u-boot/u-boot-${UBOOT_VERSION}.tar.bz2"
+    "${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/fetch-uboot-tarball.sh" "${UBOOT_VERSION}" "${TARBALL}"
 fi
 
 if [ ! -d "${SOURCE_CACHE}" ]; then
@@ -140,21 +140,13 @@ build_atf() {
 rm -rf "${UBOOT_SRC}" "${UBOOT_BUILD_DIR}"
 cp -a "${SOURCE_CACHE}" "${UBOOT_SRC}"
 
-apply_patch_dir() {
-    local dir="$1"
-    [ -d "${dir}" ] || return 0
-    for patch in "${dir}"/*.patch; do
-        [ -e "${patch}" ] || continue
-        echo "Applying patch: ${patch}"
-        patch -d "${UBOOT_SRC}" -p1 < "${patch}"
-    done
-}
+UBOOT_APPLY_PATCHES="${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/uboot-apply-patches.sh"
 
 COMMON_PATCH_DIR="${SOC_DIR}/patches/u-boot"
 BOARD_PATCH_DIR="${BOARD_DIR}/patches/uboot"
 
-apply_patch_dir "${COMMON_PATCH_DIR}"
-apply_patch_dir "${BOARD_PATCH_DIR}"
+"${UBOOT_APPLY_PATCHES}" "${UBOOT_SRC}" "${BR2_EXTERNAL_REGLINUX_PATH}/board/reglinux/uboot_patches/silence-serial-logs" "${COMMON_PATCH_DIR}"
+"${UBOOT_APPLY_PATCHES}" "${UBOOT_SRC}" "${BOARD_PATCH_DIR}"
 
 build_atf
 

@@ -1,0 +1,33 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] cgenius: fix cosmos music unaligned access
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit d739500901 (2025-09-06), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/src/engine/cosmos/sound/music.cpp
++++ b/src/engine/cosmos/sound/music.cpp
+@@ -13,6 +13,7 @@
+ #include "audio.h"
+ 
+ #include <cstdlib>
++#include <cstring>
+ #include <base/GsLogging.h>
+ #include <base/audio/Audio.h>
+ 
+@@ -51,9 +52,12 @@
+ 
+             for(unsigned int j=0 ; j<numSamples ; j++)
+             {
+-                const auto val =
+-                        *(reinterpret_cast<Sint16*>(
+-                              stream+j*audioConfig.numChannels*audioConfig.bytesPerSample) );
++                // memcpy: the sample is not necessarily 2-byte aligned
++                // (bus error on strict-alignment targets)
++                Sint16 val;
++                memcpy(&val,
++                       stream+j*audioConfig.numChannels*audioConfig.bytesPerSample,
++                       sizeof(val));
+ 
+                 for(int k=0 ; k<audioConfig.numChannels ; k++)
+                 {

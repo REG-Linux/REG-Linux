@@ -1,3 +1,11 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] mupen64plus-gliden64: mupen64plus gliden64 001 compilation
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/bc560bde0927
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit bc560bde09 (2017-03-12), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/GLideNHQ/CMakeLists.txt b/src/GLideNHQ/CMakeLists.txt
 index 4aabf4f..9367de5 100644
 --- a/src/GLideNHQ/CMakeLists.txt

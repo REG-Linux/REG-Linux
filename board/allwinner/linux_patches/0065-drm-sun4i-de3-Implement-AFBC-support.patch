@@ -1,6 +1,6 @@
-From 98b6e69f14c6c670a4156d92860500f5adfb530f Mon Sep 17 00:00:00 2001
+From 1a4cab9d1cb5d37bdcbb0bcda078cf1cd82065d8 Mon Sep 17 00:00:00 2001
 From: Jernej Skrabec <jernej.skrabec@gmail.com>
-Date: Sun, 8 Oct 2023 13:01:01 +0200
+Date: Mon, 15 Dec 2025 20:26:19 +0100
 Subject: [PATCH] drm/sun4i: de3: Implement AFBC support
 
 Buffers, compressed with AFBC, are generally more efficient for memory
@@ -10,35 +10,42 @@ Currently it's implemented only for VI layers, but vendor code and
 documentation suggest UI layers can have them too. However, I haven't
 observed any SoC with such feature.
 
+Taken from LibreELEC.tv (github.com/LibreELEC/LibreELEC.tv, commit 3f7350227783,
+projects/Allwinner/patches/linux/0057-drm-sun4i-de3-Implement-AFBC-support.patch),
+as last changed there by Rudi Heitbaum (0064eb80cc, rebase for 6.19), after Jernej
+Skrabec restored it (c38576a134).
+
+Link: https://github.com/LibreELEC/LibreELEC.tv/blob/3f7350227783/projects/Allwinner/patches/linux/0057-drm-sun4i-de3-Implement-AFBC-support.patch
 Signed-off-by: Jernej Skrabec <jernej.skrabec@gmail.com>
 ---
- drivers/gpu/drm/sun4i/Makefile         |   2 +-
- drivers/gpu/drm/sun4i/sun50i_afbc.c    | 240 +++++++++++++++++++++++++
+ drivers/gpu/drm/sun4i/Makefile         |   3 +-
+ drivers/gpu/drm/sun4i/sun50i_afbc.c    | 241 +++++++++++++++++++++++++
  drivers/gpu/drm/sun4i/sun50i_afbc.h    |  87 +++++++++
- drivers/gpu/drm/sun4i/sun8i_vi_layer.c |  84 +++++++--
- 4 files changed, 400 insertions(+), 13 deletions(-)
+ drivers/gpu/drm/sun4i/sun8i_vi_layer.c |  79 ++++++--
+ 4 files changed, 395 insertions(+), 15 deletions(-)
  create mode 100644 drivers/gpu/drm/sun4i/sun50i_afbc.c
  create mode 100644 drivers/gpu/drm/sun4i/sun50i_afbc.h
 
 diff --git a/drivers/gpu/drm/sun4i/Makefile b/drivers/gpu/drm/sun4i/Makefile
-index 3f516329f51e..78290f1660fb 100644
+index bad7497a0d11..ee5ba14ef113 100644
 --- a/drivers/gpu/drm/sun4i/Makefile
 +++ b/drivers/gpu/drm/sun4i/Makefile
-@@ -17,7 +17,7 @@ sun8i-drm-hdmi-y		+= sun8i_hdmi_phy_clk.o
+@@ -16,7 +16,8 @@ sun8i-drm-hdmi-y		+= sun8i_hdmi_phy_clk.o
+ 
  sun8i-mixer-y			+= sun8i_mixer.o sun8i_ui_layer.o \
  				   sun8i_vi_layer.o sun8i_ui_scaler.o \
- 				   sun8i_vi_scaler.o sun8i_csc.o \
--				   sun50i_fmt.o
-+				   sun50i_fmt.o sun50i_afbc.o
+-				   sun8i_vi_scaler.o sun8i_csc.o
++				   sun8i_vi_scaler.o sun8i_csc.o \
++				   sun50i_afbc.o
  
  sun4i-tcon-y			+= sun4i_crtc.o
  sun4i-tcon-y			+= sun4i_tcon_dclk.o
 diff --git a/drivers/gpu/drm/sun4i/sun50i_afbc.c b/drivers/gpu/drm/sun4i/sun50i_afbc.c
 new file mode 100644
-index 000000000000..27a771608eef
+index 000000000000..9a4e45a11dee
 --- /dev/null
 +++ b/drivers/gpu/drm/sun4i/sun50i_afbc.c
-@@ -0,0 +1,240 @@
+@@ -0,0 +1,241 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +/*
 + * Copyright (C) Jernej Skrabec <jernej.skrabec@gmail.com>
@@ -49,12 +56,13 @@ index 000000000000..27a771608eef
 +#include <drm/drm_framebuffer.h>
 +#include <drm/drm_gem_dma_helper.h>
 +#include <drm/drm_plane.h>
++#include <drm/drm_print.h>
 +#include <uapi/drm/drm_fourcc.h>
 +
 +#include "sun50i_afbc.h"
 +#include "sun8i_mixer.h"
 +
-+bool sun50i_afbc_format_mod_supported(struct sun8i_mixer *mixer,
++bool sun50i_afbc_format_mod_supported(struct sun8i_layer *layer,
 +				      u32 format, u64 modifier)
 +{
 +	u64 mode;
@@ -70,7 +78,7 @@ index 000000000000..27a771608eef
 +		return true;
 +	}
 +
-+	if (mixer->cfg->de_type != SUN8I_MIXER_DE3)
++	if (layer->cfg->de_type < SUN8I_MIXER_DE3)
 +		return false;
 +
 +	mode = AFBC_FORMAT_MOD_BLOCK_SIZE_16x16 |
@@ -98,7 +106,7 @@ index 000000000000..27a771608eef
 +	return modifier == DRM_FORMAT_MOD_ARM_AFBC(mode);
 +}
 +
-+void sun50i_afbc_atomic_update(struct sun8i_mixer *mixer, unsigned int channel,
++void sun50i_afbc_atomic_update(struct sun8i_layer *layer,
 +			       struct drm_plane *plane)
 +{
 +	struct drm_plane_state *state = plane->state;
@@ -110,8 +118,8 @@ index 000000000000..27a771608eef
 +	struct regmap *regs;
 +	dma_addr_t dma_addr;
 +
-+	base = sun8i_channel_base(mixer, channel) + SUN50I_AFBC_CH_OFFSET;
-+	regs = mixer->engine.regs;
++	base = sun8i_channel_base(layer) + SUN50I_AFBC_CH_OFFSET;
++	regs = layer->regs;
 +
 +	src_w = drm_rect_width(&state->src) >> 16;
 +	src_h = drm_rect_height(&state->src) >> 16;
@@ -121,7 +129,7 @@ index 000000000000..27a771608eef
 +	regmap_write(regs, SUN50I_FBD_SIZE(base), val);
 +
 +	val = SUN50I_FBD_BLK_SIZE_HEIGHT(DIV_ROUND_UP(src_h, 16));
-+	val = SUN50I_FBD_BLK_SIZE_WIDTH(DIV_ROUND_UP(src_w, 16));
++	val |= SUN50I_FBD_BLK_SIZE_WIDTH(DIV_ROUND_UP(src_w, 16));
 +	regmap_write(regs, SUN50I_FBD_BLK_SIZE(base), val);
 +
 +	val = SUN50I_FBD_SRC_CROP_TOP(0);
@@ -273,15 +281,15 @@ index 000000000000..27a771608eef
 +	regmap_write(regs, SUN50I_FBD_CTL(base), val);
 +}
 +
-+void sun50i_afbc_disable(struct sun8i_mixer *mixer, unsigned int channel)
++void sun50i_afbc_disable(struct sun8i_layer *layer)
 +{
-+	u32 base = sun8i_channel_base(mixer, channel) + SUN50I_AFBC_CH_OFFSET;
++	u32 base = sun8i_channel_base(layer) + SUN50I_AFBC_CH_OFFSET;
 +
-+	regmap_write(mixer->engine.regs, SUN50I_FBD_CTL(base), 0);
++	regmap_write(layer->regs, SUN50I_FBD_CTL(base), 0);
 +}
 diff --git a/drivers/gpu/drm/sun4i/sun50i_afbc.h b/drivers/gpu/drm/sun4i/sun50i_afbc.h
 new file mode 100644
-index 000000000000..cea685c86855
+index 000000000000..8e714b7446ac
 --- /dev/null
 +++ b/drivers/gpu/drm/sun4i/sun50i_afbc.h
 @@ -0,0 +1,87 @@
@@ -361,62 +369,52 @@ index 000000000000..cea685c86855
 +#define SUN50I_FBD_DEFAULT_COLOR1_VB(v)		((v) << 16)
 +#define SUN50I_FBD_DEFAULT_COLOR1_UG(v)		((v) << 0)
 +
-+struct sun8i_mixer;
++struct sun8i_layer;
 +struct drm_plane;
 +
-+bool sun50i_afbc_format_mod_supported(struct sun8i_mixer *mixer,
++bool sun50i_afbc_format_mod_supported(struct sun8i_layer *layer,
 +				      u32 format, u64 modifier);
 +
-+void sun50i_afbc_atomic_update(struct sun8i_mixer *mixer, unsigned int channel,
++void sun50i_afbc_atomic_update(struct sun8i_layer *layer,
 +			       struct drm_plane *plane);
-+void sun50i_afbc_disable(struct sun8i_mixer *mixer, unsigned int channel);
++void sun50i_afbc_disable(struct sun8i_layer *layer);
 +
 +#endif
-diff --git a/drivers/gpu/drm/sun4i/sun8i_mixer.c b/drivers/gpu/drm/sun4i/sun8i_mixer.c
---- a/drivers/gpu/drm/sun4i/sun8i_mixer.c
-+++ b/drivers/gpu/drm/sun4i/sun8i_mixer.c
-@@ -26,6 +26,7 @@
- #include <uapi/linux/media-bus-format.h>
- 
- #include "sun4i_drv.h"
-+#include "sun50i_afbc.h"
- #include "sun50i_fmt.h"
- #include "sun8i_mixer.h"
- #include "sun8i_ui_layer.h"
-@@ -272,6 +273,8 @@
- 		val = enable ? SUN8I_MIXER_CHAN_VI_LAYER_ATTR_EN : 0;
- 		mask = SUN8I_MIXER_CHAN_VI_LAYER_ATTR_EN;
- 		reg = SUN8I_MIXER_CHAN_VI_LAYER_ATTR(ch_base, layer->overlay);
-+		if (!enable && layer->mixer->cfg->de_type == SUN8I_MIXER_DE3)
-+			sun50i_afbc_disable(layer->mixer, layer->channel);
- 	}
- 
- 	regmap_update_bits(layer->mixer->engine.regs, reg, mask, val);
 diff --git a/drivers/gpu/drm/sun4i/sun8i_vi_layer.c b/drivers/gpu/drm/sun4i/sun8i_vi_layer.c
-index 329e8bf8cd20..bda91c3e2bb7 100644
+index ca3ab59e108d..ee8bed7eabae 100644
 --- a/drivers/gpu/drm/sun4i/sun8i_vi_layer.c
 +++ b/drivers/gpu/drm/sun4i/sun8i_vi_layer.c
-@@ -11,8 +11,10 @@
+@@ -11,9 +11,11 @@
  #include <drm/drm_framebuffer.h>
  #include <drm/drm_gem_atomic_helper.h>
  #include <drm/drm_gem_dma_helper.h>
 +#include <drm/drm_gem_framebuffer_helper.h>
+ #include <drm/drm_print.h>
  #include <drm/drm_probe_helper.h>
  
 +#include "sun50i_afbc.h"
+ #include "sun4i_crtc.h"
  #include "sun8i_csc.h"
  #include "sun8i_mixer.h"
- #include "sun8i_vi_layer.h"
-@@ -99,7 +101,7 @@ static void sun8i_vi_layer_update_alpha(struct sun8i_mixer *mixer, int channel,
+@@ -26,6 +28,8 @@ static void sun8i_vi_layer_disable(struct sun8i_layer *layer)
  
- static int sun8i_vi_layer_update_coord(struct sun8i_mixer *mixer, int channel,
- 				       int overlay, struct drm_plane *plane,
--				       unsigned int zpos)
-+				       unsigned int zpos, bool afbc)
+ 	regmap_write(layer->regs,
+ 		     SUN8I_MIXER_CHAN_VI_LAYER_ATTR(ch_base, layer->overlay), 0);
++	if (layer->cfg->de_type >= SUN8I_MIXER_DE3)
++		sun50i_afbc_disable(layer);
+ }
+ 
+ static void sun8i_vi_layer_update_attributes(struct sun8i_layer *layer,
+@@ -61,7 +65,7 @@ static void sun8i_vi_layer_update_attributes(struct sun8i_layer *layer,
+ }
+ 
+ static void sun8i_vi_layer_update_coord(struct sun8i_layer *layer,
+-					struct drm_plane *plane)
++					struct drm_plane *plane, bool afbc)
  {
  	struct drm_plane_state *state = plane->state;
- 	const struct drm_format_info *format = state->fb->format;
-@@ -182,7 +184,7 @@ static int sun8i_vi_layer_update_coord(struct sun8i_mixer *mixer, int channel,
+ 	struct sun4i_crtc *scrtc = drm_crtc_to_sun4i_crtc(state->crtc);
+@@ -145,7 +149,7 @@ static void sun8i_vi_layer_update_coord(struct sun8i_layer *layer,
  
  		required = src_h * 100 / dst_h;
  
@@ -425,72 +423,70 @@ index 329e8bf8cd20..bda91c3e2bb7 100644
  			DRM_DEBUG_DRIVER("Using vertical coarse scaling\n");
  			vm = src_h;
  			vn = (u32)ability * dst_h / 100;
-@@ -192,7 +194,7 @@ static int sun8i_vi_layer_update_coord(struct sun8i_mixer *mixer, int channel,
+@@ -155,7 +159,7 @@ static void sun8i_vi_layer_update_coord(struct sun8i_layer *layer,
  		/* it seems that every RGB scaler has buffer for 2048 pixels */
- 		scanline = subsampled ? mixer->cfg->scanline_yuv : 2048;
+ 		scanline = subsampled ? layer->cfg->scanline_yuv : 2048;
  
 -		if (src_w > scanline) {
 +		if (!afbc && src_w > scanline) {
  			DRM_DEBUG_DRIVER("Using horizontal coarse scaling\n");
  			hm = src_w;
  			hn = scanline;
-@@ -307,6 +309,15 @@ static int sun8i_vi_layer_update_buffer(struct sun8i_mixer *mixer, int channel,
- 	return 0;
+@@ -248,6 +252,14 @@ static void sun8i_vi_layer_update_buffer(struct sun8i_layer *layer,
+ 	}
  }
  
-+static void sun8i_vi_layer_prepare_non_linear(struct sun8i_mixer *mixer,
-+					      int channel, int overlay)
++static void sun8i_vi_layer_prepare_non_linear(struct sun8i_layer *layer)
 +{
-+	u32 base = sun8i_channel_base(mixer, channel);
++	u32 ch_base = sun8i_channel_base(layer);
 +
-+	regmap_write(mixer->engine.regs,
-+		     SUN8I_MIXER_CHAN_VI_LAYER_ATTR(base, overlay), 0);
++	regmap_write(layer->regs,
++		     SUN8I_MIXER_CHAN_VI_LAYER_ATTR(ch_base, layer->overlay), 0);
 +}
 +
  static int sun8i_vi_layer_atomic_check(struct drm_plane *plane,
  				       struct drm_atomic_state *state)
  {
-@@ -346,19 +357,44 @@ static void sun8i_vi_layer_atomic_update(struct drm_plane *plane,
- 									   plane);
- 	struct sun8i_layer *layer = plane_to_sun8i_layer(plane);
- 	unsigned int zpos = new_state->normalized_zpos;
-+	struct drm_framebuffer *fb = plane->state->fb;
- 	struct sun8i_mixer *mixer = layer->mixer;
-+	bool afbc = drm_is_afbc(fb->modifier);
+@@ -267,11 +279,13 @@ static int sun8i_vi_layer_atomic_check(struct drm_plane *plane,
+ 	if (WARN_ON(!crtc_state))
+ 		return -EINVAL;
  
- 	if (!new_state->crtc || !new_state->visible)
+-	fmt = new_plane_state->fb->format;
+-	ret = sun8i_mixer_drm_format_to_hw(fmt->format, &hw_fmt);
+-	if (ret) {
+-		DRM_DEBUG_DRIVER("Invalid plane format\n");
+-		return ret;
++	if (!drm_is_afbc(new_plane_state->fb->modifier)) {
++		fmt = new_plane_state->fb->format;
++		ret = sun8i_mixer_drm_format_to_hw(fmt->format, &hw_fmt);
++		if (ret) {
++			DRM_DEBUG_DRIVER("Invalid plane format\n");
++			return ret;
++		}
+ 	}
+ 
+ 	min_scale = DRM_PLANE_NO_SCALING;
+@@ -300,10 +314,27 @@ static void sun8i_vi_layer_atomic_update(struct drm_plane *plane,
  		return;
-+
-+	if (afbc) {
-+		u32 fmt_type;
+ 	}
  
-+		sun8i_vi_layer_prepare_non_linear(mixer, layer->channel,
-+						  layer->overlay);
-+		sun50i_afbc_atomic_update(mixer, layer->channel, plane);
-+
-+		fmt_type = sun8i_vi_layer_get_format_type(fb->format);
-+		sun8i_csc_set_ccsc(mixer, layer->channel, fmt_type,
-+				   plane->state->color_encoding,
-+				   plane->state->color_range);
+-	sun8i_vi_layer_update_attributes(layer, plane);
+-	sun8i_vi_layer_update_coord(layer, plane);
+-	sun8i_csc_config(layer, new_state);
+-	sun8i_vi_layer_update_buffer(layer, plane);
++	if (drm_is_afbc(new_state->fb->modifier)) {
++		sun8i_vi_layer_prepare_non_linear(layer);
++		sun50i_afbc_atomic_update(layer, plane);
++		sun8i_vi_layer_update_coord(layer, plane, true);
++		sun8i_csc_config(layer, new_state);
 +	} else {
-+		if (mixer->cfg->de_type == SUN8I_MIXER_DE3)
-+			sun50i_afbc_disable(mixer, layer->channel);
-+		sun8i_vi_layer_update_alpha(mixer, layer->channel,
-+					    layer->overlay, plane);
-+		sun8i_vi_layer_update_formats(mixer, layer->channel,
-+					      layer->overlay, plane);
-+		sun8i_vi_layer_update_buffer(mixer, layer->channel,
-+					     layer->overlay, plane);
++		if (layer->cfg->de_type >= SUN8I_MIXER_DE3)
++			sun50i_afbc_disable(layer);
++		sun8i_vi_layer_update_attributes(layer, plane);
++		sun8i_vi_layer_update_coord(layer, plane, false);
++		sun8i_csc_config(layer, new_state);
++		sun8i_vi_layer_update_buffer(layer, plane);
 +	}
- 	sun8i_vi_layer_update_coord(mixer, layer->channel,
--				    layer->overlay, plane, zpos);
--	sun8i_vi_layer_update_alpha(mixer, layer->channel,
--				    layer->overlay, plane);
--	sun8i_vi_layer_update_formats(mixer, layer->channel,
--				      layer->overlay, plane);
--	sun8i_vi_layer_update_buffer(mixer, layer->channel,
--				     layer->overlay, plane);
-+				    layer->overlay, plane, zpos, afbc);
 +}
 +
 +static bool sun8i_vi_layer_format_mod_supported(struct drm_plane *plane,
@@ -498,11 +494,11 @@ index 329e8bf8cd20..bda91c3e2bb7 100644
 +{
 +	struct sun8i_layer *layer = plane_to_sun8i_layer(plane);
 +
-+	return sun50i_afbc_format_mod_supported(layer->mixer, format, modifier);
++	return sun50i_afbc_format_mod_supported(layer, format, modifier);
  }
  
  static const struct drm_plane_helper_funcs sun8i_vi_layer_helper_funcs = {
-@@ -444,6 +484,7 @@ static const struct drm_plane_funcs sun8i_vi_layer_funcs = {
+@@ -318,6 +349,7 @@ static const struct drm_plane_funcs sun8i_vi_layer_funcs = {
  	.disable_plane		= drm_atomic_helper_disable_plane,
  	.reset			= drm_atomic_helper_plane_reset,
  	.update_plane		= drm_atomic_helper_update_plane,
@@ -510,7 +506,7 @@ index 329e8bf8cd20..bda91c3e2bb7 100644
  };
  
  /*
-@@ -527,6 +568,11 @@ static const u32 sun8i_vi_layer_de3_formats[] = {
+@@ -401,6 +433,11 @@ static const u32 sun8i_vi_layer_de3_formats[] = {
  	DRM_FORMAT_YVU411,
  	DRM_FORMAT_YVU420,
  	DRM_FORMAT_YVU422,
@@ -522,7 +518,7 @@ index 329e8bf8cd20..bda91c3e2bb7 100644
  };
  
  static const uint64_t sun8i_layer_modifiers[] = {
-@@ -534,6 +580,18 @@ static const uint64_t sun8i_layer_modifiers[] = {
+@@ -408,6 +445,18 @@ static const uint64_t sun8i_layer_modifiers[] = {
  	DRM_FORMAT_MOD_INVALID
  };
  
@@ -539,18 +535,18 @@ index 329e8bf8cd20..bda91c3e2bb7 100644
 +};
 +
  struct sun8i_layer *sun8i_vi_layer_init_one(struct drm_device *drm,
- 					     struct sun8i_mixer *mixer,
- 					     int index)
-@@ -542,6 +600,7 @@ struct sun8i_vi_layer *sun8i_vi_layer_init_one(struct drm_device *drm,
+ 					    enum drm_plane_type type,
+ 					    struct regmap *regs,
+@@ -418,6 +467,7 @@ struct sun8i_layer *sun8i_vi_layer_init_one(struct drm_device *drm,
  	u32 supported_encodings, supported_ranges;
- 	unsigned int plane_cnt, format_count;
+ 	unsigned int format_count;
  	struct sun8i_layer *layer;
 +	const uint64_t *modifiers;
  	const u32 *formats;
  	int ret;
  
-@@ -556,9 +615,11 @@ struct sun8i_vi_layer *sun8i_vi_layer_init_one(struct drm_device *drm,
- 	if (mixer->cfg->de_type == SUN8I_MIXER_DE3) {
+@@ -435,17 +485,18 @@ struct sun8i_layer *sun8i_vi_layer_init_one(struct drm_device *drm,
+ 	if (layer->cfg->de_type >= SUN8I_MIXER_DE3) {
  		formats = sun8i_vi_layer_de3_formats;
  		format_count = ARRAY_SIZE(sun8i_vi_layer_de3_formats);
 +		modifiers = sun50i_layer_de3_modifiers;
@@ -560,8 +556,7 @@ index 329e8bf8cd20..bda91c3e2bb7 100644
 +		modifiers = sun8i_layer_modifiers;
  	}
  
- 	if (!mixer->cfg->ui_num && index == 0)
-@@ -568,8 +629,7 @@ struct sun8i_vi_layer *sun8i_vi_layer_init_one(struct drm_device *drm,
+ 	/* possible crtcs are set later */
  	ret = drm_universal_plane_init(drm, &layer->plane, 0,
  				       &sun8i_vi_layer_funcs,
  				       formats, format_count,
@@ -572,5 +567,5 @@ index 329e8bf8cd20..bda91c3e2bb7 100644
  		dev_err(drm->dev, "Couldn't initialize layer\n");
  		return ERR_PTR(ret);
 -- 
-2.42.0
+2.52.0
 

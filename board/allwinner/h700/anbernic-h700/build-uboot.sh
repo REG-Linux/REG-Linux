@@ -8,7 +8,7 @@ IMAGES_DIR=$3
 UBOOT_VERSION=2025.10
 
 # Download U-Boot mainline
-wget "https://ftp.denx.de/pub/u-boot/u-boot-${UBOOT_VERSION}.tar.bz2"
+"${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/fetch-uboot-tarball.sh" "${UBOOT_VERSION}" "u-boot-${UBOOT_VERSION}.tar.bz2"
 
 # Extract it
 tar xf u-boot-${UBOOT_VERSION}.tar.bz2
