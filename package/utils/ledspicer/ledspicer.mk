@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LEDSPICER_VERSION = 0.7.7
+LEDSPICER_VERSION = 0.7.8
 LEDSPICER_SITE = $(call github,meduzapat,LEDSpicer,$(LEDSPICER_VERSION))
 LEDSPICER_LICENSE = GPLv3
 LEDSPICER_DEPENDENCIES = tinyxml2 libusb udev

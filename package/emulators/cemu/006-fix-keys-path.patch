@@ -1,3 +1,12 @@
+From: Sergio Correia <sergio@correia.cc>
+Subject: [PATCH] fix keys path
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1671e64a77
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1671e64a77 (2023-01-18), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/Cafe/Filesystem/FST/KeyCache.cpp b/src/Cafe/Filesystem/FST/KeyCache.cpp
 index 5d8d51c..92678e4 100644
 --- a/src/Cafe/Filesystem/FST/KeyCache.cpp

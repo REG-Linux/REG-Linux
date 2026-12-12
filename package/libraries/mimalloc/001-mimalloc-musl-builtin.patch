@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] mimalloc musl builtin
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 37b1eb052c (2025-02-21), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/include/mimalloc/prim.h b/include/mimalloc/prim.h
 index f8a4032..268e4c9 100644
 --- a/include/mimalloc/prim.h

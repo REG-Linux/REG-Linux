@@ -1,0 +1,11 @@
+config BR2_PACKAGE_REGLINUX_PROGRESS
+	bool "reglinux-progress"
+	depends on BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_SDL2_TTF
+	select BR2_PACKAGE_DEJAVU
+	help
+	  A full-screen progress page for long shell tasks started from
+	  the frontend (e.g. "Install PortMaster"): the task writes
+	  "<percent>|<text>|<detail>" lines to a status file, and
+	  reglinux-progress draws the last one. It does no work itself;
+	  if it cannot start, the task runs as before.

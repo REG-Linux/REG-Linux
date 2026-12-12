@@ -1,0 +1,58 @@
+From 305f4019 Mon Sep 17 00:00:00 2001
+From: PavelBARABANOV <pavelbarabanov94@gmail.com>
+Subject: [PATCH] nce: define __ASSEMBLER__ around the kernel UAPI includes
+
+Backport of the arm_nce_asm_definitions.h part of upstream eden 305f401
+("Fix aarch and android builds", 2026-10-25).
+
+Since Linux 7.3 (not in 7.1), headers_install rewrites __ASSEMBLY__ to
+__ASSEMBLER__ in the installed UAPI headers, so defining __ASSEMBLY__ no longer
+hides the C declarations of asm-generic/signal.h, whose sigset_t then clashes
+with glibc's:
+
+  asm-generic/signal.h:63:3: error: conflicting declaration
+  'typedef struct sigset_t sigset_t'
+
+Seen on asahi (kernel headers 7.3); sm8550 uses 7.3 headers too. With older
+headers the added block is a no-op.
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of upstream eden commit 305f40100d76 ("Fix aarch and android
+ builds", 2026-10-25); REG commit 4d85830694 (2026-11-17) backported its
+ arm_nce_asm_definitions.h part]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/src/core/arm/nce/arm_nce_asm_definitions.h b/src/core/arm/nce/arm_nce_asm_definitions.h
+index 8ea4383..ec6abd6 100644
+--- a/src/core/arm/nce/arm_nce_asm_definitions.h
++++ b/src/core/arm/nce/arm_nce_asm_definitions.h
+@@ -1,3 +1,6 @@
++// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
++// SPDX-License-Identifier: GPL-3.0-or-later
++
+ /* SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project */
+ /* SPDX-License-Identifier: GPL-2.0-or-later */
+ 
+@@ -5,9 +8,22 @@
+ 
+ #define __ASSEMBLY__
+ 
++// Newer Linux UAPI headers check __ASSEMBLER__ instead of __ASSEMBLY__ to hide C declarations.
++// Without it, asm-generic/signal.h redeclares sigset_t and clashes with glibc's. Only define it
++// around these includes, since glibc headers also look at __ASSEMBLER__.
++#ifndef __ASSEMBLER__
++#define __ASSEMBLER__
++#define EDEN_NCE_UNDEF_ASSEMBLER
++#endif
++
+ #include <asm-generic/signal.h>
+ #include <asm-generic/unistd.h>
+ 
++#ifdef EDEN_NCE_UNDEF_ASSEMBLER
++#undef __ASSEMBLER__
++#undef EDEN_NCE_UNDEF_ASSEMBLER
++#endif
++
+ #define ReturnToRunCodeByExceptionLevelChangeSignal SIGUSR2
+ #define BreakFromRunCodeSignal SIGURG
+ #define GuestAccessFaultSignal SIGSEGV

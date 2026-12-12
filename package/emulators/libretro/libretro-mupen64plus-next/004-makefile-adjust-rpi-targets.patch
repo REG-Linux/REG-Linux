@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] makefile adjust rpi targets
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 29c6e1a536 (2024-11-29), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Makefile	2024-11-29 18:19:15.403898747 +0100
 +++ b/Makefile	2024-11-29 18:31:25.511744629 +0100
 @@ -125,67 +125,23 @@

@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-DOLPHIN_EMU_VERSION = 2609a
+DOLPHIN_EMU_VERSION = 2609b
 DOLPHIN_EMU_SITE = https://github.com/dolphin-emu/dolphin
 DOLPHIN_EMU_SITE_METHOD = git
 DOLPHIN_EMU_LICENSE = GPLv2+
@@ -52,10 +52,17 @@ DOLPHIN_EMU_CONF_OPTS += -DENABLE_X11=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_WAYLAND),y)
-DOLPHIN_EMU_DEPENDENCIES += wayland wayland-protocols libdecor
+DOLPHIN_EMU_DEPENDENCIES += wayland wayland-protocols
 DOLPHIN_EMU_CONF_OPTS += -DENABLE_WAYLAND=ON
 else
 DOLPHIN_EMU_CONF_OPTS += -DENABLE_WAYLAND=OFF
+endif
+
+# Optional (SDL client-side decorations). Not selected from Config.in:
+# libdecor selects wayland, so "select libdecor if wayland" is a
+# Kconfig recursive dependency.
+ifeq ($(BR2_PACKAGE_LIBDECOR),y)
+DOLPHIN_EMU_DEPENDENCIES += libdecor
 endif
 
 ifeq ($(BR2_PACKAGE_REGLINUX_VULKAN),y)

@@ -1,4 +1,5 @@
-kernel: use LDFLAGS when linking modules
+From: Yann E. MORIN <yann.morin.1998@free.fr>
+Subject: [PATCH] kernel: use LDFLAGS when linking modules
 
 Currently, linking module objects is simply using $(LD), assuming that
 the default emulation is correct for the current architecture.
@@ -22,6 +23,12 @@ Signed-off-by: "Yann E. MORIN" <yann.morin.1998@free.fr>
 Issue reported upstream:
     https://devtalk.nvidia.com/default/topic/958653/
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/c464f96004
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit c464f96004 (2016-08-23), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -durN nvidia-driver-370.23.orig/kernel/nvidia/nvidia.Kbuild nvidia-driver-370.23/kernel/nvidia/nvidia.Kbuild
 --- nvidia-driver-370.23.orig/kernel/nvidia/nvidia.Kbuild	2016-08-09 01:57:50.000000000 +0200
 +++ nvidia-driver-370.23/kernel/nvidia/nvidia.Kbuild	2016-08-20 12:25:02.780233423 +0200

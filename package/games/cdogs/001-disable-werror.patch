@@ -1,3 +1,12 @@
+From: liberodark <liberodark@gmail.com>
+Subject: [PATCH] disable werror
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/4bc7da7329
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 4bc7da7329 (2021-10-22), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -Naur cdogs-sdl-33872a66b18e3cb51826419f3593dfea5cffc6f4.orig/CMakeLists.txt cdogs-sdl-33872a66b18e3cb51826419f3593dfea5cffc6f4/CMakeLists.txt
 --- cdogs-sdl-33872a66b18e3cb51826419f3593dfea5cffc6f4.orig/CMakeLists.txt	2021-10-12 07:37:57.000000000 +0100
 +++ cdogs-sdl-33872a66b18e3cb51826419f3593dfea5cffc6f4/CMakeLists.txt	2021-10-16 16:39:41.016620621 +0100

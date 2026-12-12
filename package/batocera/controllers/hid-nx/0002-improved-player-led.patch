@@ -1,3 +1,13 @@
+From: Martino Fontana <tinozzo123@gmail.com>
+Subject: [PATCH] improved player led
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of the two mainline commits it backports, 928276075f16 ("HID:
+ nintendo: cleanup LED code", 2023-09-24) and 5307de63d71d ("HID:
+ nintendo: use ida for LED player id", 2024-03-18). Sam Yeda backported
+ them in batocera.linux dffa4d0018 (2025-01-25)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/hid-nx.c
 +++ b/hid-nx.c
 @@ -28,11 +28,17 @@

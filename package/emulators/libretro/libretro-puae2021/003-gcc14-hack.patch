@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] gcc14 hack
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 77f79c381f (2025-01-27), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Makefile.common	2025-01-27 22:06:11.232304889 +0100
 +++ b/Makefile.common	2025-01-27 22:06:30.262728635 +0100
 @@ -4,6 +4,9 @@

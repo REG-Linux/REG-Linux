@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] standalone branch and fix path
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 6b2a26c844 (2025-02-03), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -u -r -N vpinball-10.8.0-2051-28dd6c3/backGlass.cpp vpinball-standalone/backGlass.cpp
 --- vpinball-10.8.0-2051-28dd6c3/backGlass.cpp	2025-02-03 09:46:17.956383338 +0100
 +++ vpinball-standalone/backGlass.cpp	2025-02-03 09:46:12.629262701 +0100

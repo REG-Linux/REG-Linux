@@ -1,0 +1,30 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] xone: build for Linux 6.6.157+ and 6.1.188+ (struct usbdrv_wrap removed)
+
+Linux 6.6.157 and 6.1.188 backported commit 85c8cb5c0be4 ("usb: Clean up
+struct usbdrv_wrap") as a dependency of the dynamic-ID UAF fix
+ef8154d8b52d. struct usb_driver has embedded a plain struct device_driver
+ever since, exactly as in 6.8+, so the driver's "older than 6.8 means
+drvwrap" guard no longer holds:
+
+  error: 'struct usb_driver' has no member named 'drvwrap'
+
+Use drvwrap only where it still exists: below 6.1.188, 6.2 to 6.6.156,
+and 6.7.y. The backported kernels take the 6.8 path through
+.driver.shutdown, which their USB core does not override.
+
+Armbian carries the same fix (patch/misc/wireless-*-Fix-6.6.157.patch).
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/transport/dongle.c	2026-11-05 21:34:20.581397490 +0100
++++ b/transport/dongle.c	2026-11-05 22:06:19.663409451 +0100
+@@ -1565,7 +1565,7 @@
+ 	.reset_resume = xone_dongle_reset_resume,
+ #endif
+ 
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0)
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 1, 188) || (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 2, 0) && LINUX_VERSION_CODE < KERNEL_VERSION(6, 6, 157)) || (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 7, 0) && LINUX_VERSION_CODE < KERNEL_VERSION(6, 8, 0)))
+ 	.drvwrap.driver.shutdown = xone_dongle_shutdown,
+ #elif LINUX_VERSION_CODE < KERNEL_VERSION(6, 11, 0)
+ 	.driver.shutdown = xone_dongle_shutdown,

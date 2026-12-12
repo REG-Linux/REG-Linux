@@ -5,8 +5,8 @@ pcenginecd:
   emulator: libretro
   core:     pce
 nds:
-  emulator: libretro
-  core:     melondsds
+  emulator: melonds
+  core:     melonds
 fmtowns:
   emulator: libretro
   core:     mame

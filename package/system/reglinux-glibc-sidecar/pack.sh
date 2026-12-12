@@ -76,15 +76,21 @@ for f in "${TARGET_DIR}/usr/lib/pulseaudio/"libpulsecommon-*.so; do
 	cp -a "${f}" "${ROOT}/lib/"
 done
 
-# 3b. Absolute symlinks would resolve into the musl system once mounted:
-#     re-point them inside lib/, or drop them when the target isn't shipped
+# 3b. Symlinks leading out of the sidecar would resolve into the musl system
+#     once mounted: absolute ones, and relative ones from /usr/lib into /lib
+#     (eudev's and util-linux's libudev.so -> ../../lib/libudev.so.1.6.3).
+#     Re-point them inside lib/, or drop them when the target isn't shipped
 #     (step 7 then reports anything that needed it)
-find "${ROOT}/lib" -type l -lname '/*' -print0 |
+R="$(readlink -m "${ROOT}")"
+find "${ROOT}/lib" -type l -print0 |
 while IFS= read -r -d '' l; do
+	case "$(readlink -m "${l}")" in
+	"${R}"/*) continue ;;
+	esac
 	t="$(readlink "${l}")"
 	rm -f "${l}"
 	if [ "${t##*/}" != "${l##*/}" ] && [ -e "${ROOT}/lib/${t##*/}" ]; then
-		ln -s "${t##*/}" "${l}"
+		ln -s "$(realpath -s --relative-to="${l%/*}" "${ROOT}/lib/${t##*/}")" "${l}"
 	fi
 done
 

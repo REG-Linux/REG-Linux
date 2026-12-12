@@ -1,3 +1,12 @@
+From: Hancock33 <63157658+Hancock33@users.noreply.github.com>
+Subject: [PATCH] cross compile
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/0b15a51c43
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 0b15a51c43 (2022-07-26), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefiles/Rules.inc b/Makefiles/Rules.inc
 index 3aefc48..64f0508 100644
 --- a/Makefiles/Rules.inc

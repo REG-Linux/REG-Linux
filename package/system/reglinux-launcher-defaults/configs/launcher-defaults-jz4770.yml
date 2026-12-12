@@ -50,3 +50,9 @@ pet:
 fbneo:
   options:
     frameskip: auto
+
+# Base default not built on this board (found by the systems report,
+# scripts/linux/systemsReport.sh): use one it builds.
+mame:
+  emulator: libretro
+  core:     imame4all

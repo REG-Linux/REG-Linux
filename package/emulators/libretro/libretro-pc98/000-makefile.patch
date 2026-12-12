@@ -1,3 +1,12 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] makefile
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/e5cde09b66
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit e5cde09b66 (2020-05-05), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/sdl2/Makefile.libretro b/sdl2/Makefile.libretro
 index 3174232..5895023 100755
 --- a/sdl2/Makefile.libretro

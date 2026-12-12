@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-FREEGEMAS_VERSION = 22.02
+FREEGEMAS_VERSION = 26.11
 FREEGEMAS_SITE = https://github.com/JoseTomasTocino/freegemas
 FREEGEMAS_SITE_METHOD = git
 FREEGEMAS_LICENSE = GPL-2.0

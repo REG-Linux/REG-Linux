@@ -37,8 +37,15 @@ CANNONBALL_CONF_OPTS += -Dxml_directory=/userdata/system/configs/cannonball/
 CANNONBALL_CONF_OPTS += -Dres_directory=/userdata/system/configs/cannonball/
 
 # Enable LTO for better performance (hires mode benefits from it)
-CANNONBALL_CONF_OPTS += -DCMAKE_CXX_FLAGS_RELEASE="-Ofast -flto=auto"
-CANNONBALL_CONF_OPTS += -DCMAKE_EXE_LINKER_FLAGS_RELEASE="-flto=auto"
+CANNONBALL_CXX_FLAGS_RELEASE = -Ofast -flto=auto
+CANNONBALL_CONF_OPTS += -DCMAKE_CXX_FLAGS_RELEASE="$(CANNONBALL_CXX_FLAGS_RELEASE)"
+CANNONBALL_LDFLAGS_RELEASE = -flto=auto
+# 64-bit atomics are libatomic calls on targets without native 8-byte
+# atomics (32-bit MIPS / jz4770).
+ifeq ($(BR2_TOOLCHAIN_HAS_SYNC_8)$(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
+CANNONBALL_LDFLAGS_RELEASE += -latomic
+endif
+CANNONBALL_CONF_OPTS += -DCMAKE_EXE_LINKER_FLAGS_RELEASE="$(CANNONBALL_LDFLAGS_RELEASE)"
 
 # RISC-V RVV support (optional, requires proper toolchain)
 ifeq ($(BR2_riscv64),y)

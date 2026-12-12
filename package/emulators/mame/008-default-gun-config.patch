@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] default gun config
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/6bfb0dcd1c
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 6bfb0dcd1c (2024-06-03), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/emu/crsshair.cpp b/src/emu/crsshair.cpp
 index d90cc9a..903e784 100644
 --- a/src/emu/crsshair.cpp

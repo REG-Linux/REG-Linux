@@ -1,0 +1,4 @@
+config BR2_PACKAGE_REGLINUX_KEYS
+	bool "reglinux-keys"
+	help
+	  Key maps for regmsgd's power, lid and multimedia keys.

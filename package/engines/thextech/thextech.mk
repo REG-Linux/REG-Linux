@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-THEXTECH_VERSION = v1.7.4
+THEXTECH_VERSION = v1.7.4.1
 THEXTECH_SITE = https://github.com/Wohlstand/TheXTech
 THEXTECH_SITE_METHOD = git
 THEXTECH_GIT_SUBMODULES = YES

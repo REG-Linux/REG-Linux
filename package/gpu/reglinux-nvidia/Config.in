@@ -13,7 +13,7 @@ config BR2_PACKAGE_REGLINUX_NVIDIA
     select BR2_PACKAGE_NVIDIA580_LEGACY_DRIVER_MODULE
     select BR2_PACKAGE_NVIDIA470_LEGACY_DRIVER_MODULE
 
-    # cuda
+    # libcuda only: vkd3d and Vulkan Video need it
     select BR2_PACKAGE_NVIDIA_OPEN_DRIVER_CUDA
 
     help

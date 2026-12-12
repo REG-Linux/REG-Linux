@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] ion fury no sdl static
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit e8f83d286e (2025-03-19), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/GNUmakefile	2025-03-19 00:37:14.913137018 +0100
 +++ b/GNUmakefile	2025-03-19 00:37:27.143094917 +0100
 @@ -11,7 +11,6 @@

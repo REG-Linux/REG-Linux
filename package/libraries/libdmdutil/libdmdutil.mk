@@ -38,12 +38,18 @@ define LIBDMDUTIL_INSTALL_SERVER
 
    mkdir -p $(TARGET_DIR)/usr/share/reglinux/services
    install -m 0755 $(BR2_EXTERNAL_REGLINUX_PATH)/package/libraries/libdmdutil/dmd_server.service $(TARGET_DIR)/usr/share/reglinux/services/dmd_real
-   install -m 0755 $(BR2_EXTERNAL_REGLINUX_PATH)/package/libraries/libdmdutil/dmdserver-config.py $(TARGET_DIR)/usr/bin/dmdserver-config
+   $(INSTALL) -D -m 0755 $(@D)/dmdserver-config $(TARGET_DIR)/usr/bin/dmdserver-config
    # pixelcade
    install -m 0644 -D $(BR2_EXTERNAL_REGLINUX_PATH)/package/libraries/libdmdutil/99-pixelcade.rules $(TARGET_DIR)/etc/udev/rules.d/99-pixelcade.rules
    $(INSTALL) -m 0755 -D $(BR2_EXTERNAL_REGLINUX_PATH)/package/libraries/libdmdutil/pixelcade-add   $(TARGET_DIR)/usr/bin/pixelcade-add
 endef
 
+define LIBDMDUTIL_BUILD_CONFIG_TOOL
+	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) -Wall -Wextra \
+		-o $(@D)/dmdserver-config $(LIBDMDUTIL_PKGDIR)/dmdserver-config.c
+endef
+
+LIBDMDUTIL_POST_BUILD_HOOKS += LIBDMDUTIL_BUILD_CONFIG_TOOL
 LIBDMDUTIL_POST_INSTALL_TARGET_HOOKS += LIBDMDUTIL_INSTALL_SERVER
 
 $(eval $(cmake-package))

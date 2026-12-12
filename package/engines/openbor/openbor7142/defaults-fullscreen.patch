@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] defaults fullscreen
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/484c39bc71
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 484c39bc71 (2021-01-09), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/engine/openbor.c b/engine/openbor.c
 index abacaeb..8981e1e 100644
 --- a/engine/openbor.c

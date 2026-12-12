@@ -1,9 +1,13 @@
 From 004-about-window-no-ngtcp2: Remove ngtcp2 from About dialog
+From: Romain TISSERAND <romain.tisserand@gmail.com>
 
 The ngtcp2 library (HTTP/3) is not available in this Buildroot build.
 This patch removes the ngtcp2 version display from the About window
 to avoid build errors while keeping HTTP/2 support via nghttp2.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 6c9e1f5ed7 (2025-10-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
 diff --git a/apps/ymir-sdl3/src/app/ui/windows/about_window.cpp b/apps/ymir-sdl3/src/app/ui/windows/about_window.cpp
 index 3f4a2b1..8c7d5e9 100644

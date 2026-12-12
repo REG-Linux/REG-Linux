@@ -3,8 +3,8 @@
 # aic8800
 #
 ################################################################################
-# Latest release: 4.0+GIT20250410.B99CA8B6-5 (Dec 30, 2025)
-AIC8800_VERSION = 4.0+git20250410.b99ca8b6-5
+# Latest release: 5.0+git20260123.5f7be68d-11 (Nov 9, 2026), builds up to Linux 7.4
+AIC8800_VERSION = 5.0+git20260123.5f7be68d-11
 AIC8800_SITE = $(call github,radxa-pkg,aic8800,$(AIC8800_VERSION))
 AIC8800_LICENSE = GPL-3.0
 AIC8800_LICENSE_FILES = LICENSE
@@ -28,6 +28,10 @@ endif
 
 define AIC8800_DEBIAN_PATCHES
 	@$(call MESSAGE,"Patching AIC8800 with debian patches")
+	# two USB sources ship with CRLF line ends, the debian patches are LF
+	sed -i "s/\r$$//" \
+		$(@D)/src/USB/driver_fw/drivers/aic8800/aic_load_fw/aicbluetooth.c \
+		$(@D)/src/USB/driver_fw/drivers/aic8800/aic_load_fw/aic_bluetooth_main.c
 	$(APPLY_PATCHES) $(@D) $(dir $(@D)/debian/patches/series)
 endef
 
@@ -42,6 +46,10 @@ define AIC8800_FIRMWARE_ETC_SDIO
 	    $(TARGET_DIR)/lib/firmware/aic8800_fw/SDIO/
 	cp -f $(@D)/src/SDIO/driver_fw/fw/aic8800DC/* \
 	    $(TARGET_DIR)/lib/firmware/aic8800_fw/SDIO/
+	# 5.0: the SDIO driver loads from a per-chip subdirectory
+	cp -rf $(@D)/src/SDIO/driver_fw/fw/aic8800 $(@D)/src/SDIO/driver_fw/fw/aic8800D80 \
+	    $(@D)/src/SDIO/driver_fw/fw/aic8800D80N $(@D)/src/SDIO/driver_fw/fw/aic8800D80X2 \
+	    $(@D)/src/SDIO/driver_fw/fw/aic8800DC $(TARGET_DIR)/lib/firmware/aic8800_fw/SDIO/
 	# remove orangepi firmware duplication here...
 	rm -rf $(TARGET_DIR)/lib/firmware/aic8800d80
 endef

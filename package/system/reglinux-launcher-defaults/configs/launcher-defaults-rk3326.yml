@@ -11,3 +11,9 @@ fmtowns:
 flash:
   emulator: lightspark
   core:     lightspark
+
+# Base default not built on this board (found by the systems report,
+# scripts/linux/systemsReport.sh): use one it builds.
+model3:
+  emulator: libretro
+  core:     supermodel

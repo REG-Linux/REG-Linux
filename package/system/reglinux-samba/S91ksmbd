@@ -5,7 +5,7 @@ start() {
     { [ "$(/usr/bin/regmsg systemconf getconfigkey system.security.enabled)" = "1" ] && CONFIGFILE="/etc/ksmbd/ksmbd-secure.conf"; } || CONFIGFILE="/etc/ksmbd/ksmbd.conf"
 
     printf 'Starting SMB services: '
-    if modprobe ksmbd && ksmbd.mountd --config="$CONFIGFILE" && touch /var/lock/subsys/smb 2>/dev/null; then
+    if modprobe ksmbd && ksmbd.mountd --config="$CONFIGFILE" && mkdir -p /var/lock/subsys && touch /var/lock/subsys/smb; then
         printf 'done\n'
         return 0
     else

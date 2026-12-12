@@ -599,9 +599,9 @@ PIBOY=true
     if test "${PIBOY_CHECK}" = true
     then
         echo "Check Success Piboy is installed"
-        python /usr/bin/piboy_fan_ctrl.py &
-        python /usr/bin/piboy_aud_ctrl.py &
-        python /usr/bin/piboy_power_ctrl.py &
+        piboy-ctrl fan &
+        piboy-ctrl audio &
+        piboy-ctrl power &
         modprobe xpi_gamecon.ko
     else
         echo "Check Error Piboy is not installed"

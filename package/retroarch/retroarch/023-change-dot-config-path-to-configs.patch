@@ -1,3 +1,12 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] change dot config path to configs
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/bbc59cb881
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit bbc59cb881 (2024-03-24), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/docs/retroarch.6 b/docs/retroarch.6
 index d38a8ee..9fb5330 100644
 --- a/docs/retroarch.6

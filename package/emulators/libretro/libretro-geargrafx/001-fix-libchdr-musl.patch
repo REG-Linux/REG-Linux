@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix libchdr musl
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 0068650b6a (2025-08-26), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/platforms/shared/dependencies/libchdr/src/libchdr_chd.c	2025-08-25 22:15:17.031716963 +0200
 +++ b/platforms/shared/dependencies/libchdr/src/libchdr_chd.c	2025-08-25 22:16:10.972555581 +0200
 @@ -3485,8 +3485,15 @@

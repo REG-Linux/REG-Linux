@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] gccoptions
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/8a2c1cc39d
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 8a2c1cc39d (2020-05-01), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile b/Makefile
 index f35e8a4..ed4bff6 100644
 --- a/Makefile

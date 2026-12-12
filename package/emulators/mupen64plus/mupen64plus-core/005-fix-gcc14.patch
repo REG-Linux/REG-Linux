@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix gcc14
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 123dad2b62 (2025-01-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/projects/unix/Makefile	2025-01-22 19:53:56.441226176 +0100
 +++ b/projects/unix/Makefile	2025-01-22 19:54:39.117243843 +0100
 @@ -54,6 +54,9 @@

@@ -1,3 +1,12 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] rpi makefile
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/52d64ebfeb
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 52d64ebfeb (2021-10-26), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile b/Makefile
 index 65ece36..b388333 100644
 --- a/Makefile

@@ -1,5 +1,5 @@
 {
-  "_comment": "Curated per-tier shader shortlist for REG-Linux. Tiers are CUMULATIVE: each tier installs its own list plus all lower tiers. T0-T3 install from libretro/glsl-shaders as .glslp. T4 installs from libretro/slang-shaders as .slangp — lower-tier glsl paths are translated via `glslp_to_slangp` where slang-shaders uses a different path (null → no slang equivalent, skipped). Consumed by curate-install.py.",
+  "_comment": "Curated per-tier shader shortlist for REG-Linux. Tiers are CUMULATIVE: each tier installs its own list plus all lower tiers. T0-T3 install from libretro/glsl-shaders as .glslp (plus REG presets from files/, e.g. crt/crt-mali). T4 installs from libretro/slang-shaders as .slangp — lower-tier glsl paths are translated via `glslp_to_slangp` where slang-shaders uses a different path (null → no slang equivalent, skipped). Consumed by curate-install.py.",
   "T0": [
     "interpolation/sharp-bilinear-simple",
     "interpolation/pixellate",
@@ -8,6 +8,8 @@
     "crt/zfast-crt",
     "crt/crt-lottes-fast",
     "crt/crt-hyllian-fast",
+    "crt/crt-mali",
+    "crt/crt-mali-gamma",
     "handheld/lcd3x",
     "handheld/zfast-lcd",
     "xbr/xbr-lv2"
@@ -73,6 +75,8 @@
     "ddt/ddt":                             "edge-smoothing/ddt/ddt",
     "crt/phosphorlut":                     "crt/crt-effects/phosphorlut",
     "crt/crt-guest-dr-venom-fast":         "crt/crt-guest-advanced-fast",
-    "crt/crt-hyllian-multipass":           null
+    "crt/crt-hyllian-multipass":           null,
+    "crt/crt-mali":                        null,
+    "crt/crt-mali-gamma":                  null
   }
 }

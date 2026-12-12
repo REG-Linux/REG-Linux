@@ -10,7 +10,7 @@ import json
 import os
 
 # The BIOS manifest is data, shared with regmsgd so the two cannot disagree
-# about what a system requires. It lives in package/frontend/es-system because
+# about what a system requires. It lives in package/system/reglinux-systems because
 # it is keyed by es_systems.yml's system names. JSON, not YAML: this renderer
 # runs on the build host, whose container has no PyYAML.
 def _manifestPath():
@@ -25,7 +25,7 @@ def _manifestPath():
         external = os.path.abspath(os.path.join(
             os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
     candidates.append(os.path.join(
-        external, "package", "frontend", "es-system", "bios-manifest.json"))
+        external, "package", "system", "reglinux-systems", "bios-manifest.json"))
     candidates.append("/usr/share/reglinux/bios-manifest.json")
     for path in candidates:
         if isfile(path):

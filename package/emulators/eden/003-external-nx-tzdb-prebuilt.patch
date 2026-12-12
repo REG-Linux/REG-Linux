@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] external nx tzdb prebuilt
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 62fcc9db5c (2024-11-24), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/externals/nx_tzdb/CMakeLists.txt	2025-01-02 12:54:15.188128484 +0100
 +++ b/externals/nx_tzdb/CMakeLists.txt	2025-01-02 12:54:23.403300243 +0100
 @@ -9,7 +9,7 @@

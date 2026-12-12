@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] flto auto genie
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 08d637f832 (2025-01-08), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/scripts/genie.lua	2025-01-05 18:14:01.318406387 +0100
 +++ b/scripts/genie.lua	2025-01-05 18:14:51.924618711 +0100
 @@ -836,9 +836,9 @@

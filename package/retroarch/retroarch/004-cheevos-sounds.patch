@@ -1,3 +1,12 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] cheevos sounds
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/f2bd2a5ccd
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit f2bd2a5ccd (2022-10-18), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/audio/audio_driver.c b/audio/audio_driver.c
 index 57fa9ed..88bc040 100644
 --- a/audio/audio_driver.c

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] add findhidapi cmake
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 65e71af31f (2025-01-17), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/dev/null	2024-11-27 21:09:43.596340140 +0100
 +++ b/cmake/Findhidapi.cmake	2025-01-10 22:15:26.780982250 +0100
 @@ -0,0 +1,17 @@

@@ -1,4 +1,6 @@
-RPCS3 marks fmt::throw_exception's constructor [[noreturn]] and relies on
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] RPCS3 marks fmt::throw_exception's constructor [[noreturn]] and relies on
+
 that to satisfy -Werror=return-type / -Werror=implicit-fallthrough after a
 switch's default case (or a case end) just calls fmt::throw_exception(...).
 
@@ -11,6 +13,10 @@ constructor never returns, so the "missing" return/break is unreachable.
 Downgrade the two checks from hard errors to warnings under Clang rather
 than patch every call site.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit cf05157ea9 (2026-09-02), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/buildfiles/cmake/ConfigureCompiler.cmake
 +++ b/buildfiles/cmake/ConfigureCompiler.cmake
 @@ -47,10 +47,20 @@

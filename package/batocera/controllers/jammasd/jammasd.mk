@@ -5,7 +5,7 @@
 ################################################################################
 
 JAMMASD_VERSION = 1
-JAMMASD_LICENCE = GPL
+JAMMASD_LICENSE = GPL
 JAMMASD_SOURCE =
 
 define JAMMASD_INSTALL_TARGET_CMDS

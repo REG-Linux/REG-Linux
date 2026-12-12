@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBRETRO_AZAHAR_VERSION = 2126.2
+LIBRETRO_AZAHAR_VERSION = 2127.1
 LIBRETRO_AZAHAR_SITE = https://github.com/azahar-emu/azahar.git
 LIBRETRO_AZAHAR_SITE_METHOD = git
 LIBRETRO_AZAHAR_GIT_SUBMODULES=YES

@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] extend udev buttons
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/d328217dcc
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit d328217dcc (2015-12-08), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/input/drivers_joypad/udev_joypad.c b/input/drivers_joypad/udev_joypad.c
 index 8fb55b3..a5a0ec7 100644
 --- a/input/drivers_joypad/udev_joypad.c

@@ -26,7 +26,6 @@ config BR2_PACKAGE_RPCS3
 	select BR2_PACKAGE_LIBDRM
 	select BR2_PACKAGE_WAYLAND
 	select BR2_PACKAGE_LIBXKBCOMMON
-	select BR2_PACKAGE_CLANG
 	help
 	  RPCS3 is a multi-platform open-source Sony PlayStation 3 emulator.
 

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] allow gamemode daemon no systemd
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit af7092f8ed (2025-03-23), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -u -r a/daemon/gamemode-context.c b/daemon/gamemode-context.c
 --- a/daemon/gamemode-context.c	2024-08-19 12:18:51.000000000 +0200
 +++ b/daemon/gamemode-context.c	2025-03-18 23:34:09.154473905 +0100

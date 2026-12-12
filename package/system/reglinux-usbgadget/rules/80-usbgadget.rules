@@ -1,2 +1,6 @@
 # Trigger soft-connect when cable state changes (if supported by the UDC driver)
 SUBSYSTEMS=="extcon", ACTION=="change", RUN+="/usr/bin/usbgadget trigger"
+
+# Bind the gadget again when adbd/umtprd re-initialise their FunctionFS (the
+# UDC raises "change" on every bind and unbind)
+SUBSYSTEM=="udc", ACTION=="change", RUN+="/usr/bin/usbgadget rebind"

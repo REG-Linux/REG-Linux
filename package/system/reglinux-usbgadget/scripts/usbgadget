@@ -9,11 +9,12 @@
 #   - adb: Android Debug Bridge for development
 #
 # Usage:
-#   usbgadget {start|stop|restart|trigger|status|adb}
+#   usbgadget {start|stop|restart|trigger|rebind|status|adb}
 #   usbgadget mtp [/path]   # Default: /userdata
 #
 # trigger is called by 80-usbgadget.rules on extcon cable-state changes; it
-# is RK3566-only (dwc3 dr_mode="otg" boards) and a no-op everywhere else.
+# only acts on dr_mode="otg" UDCs and is a no-op everywhere else.
+# rebind is called by 80-usbgadget.rules on every UDC bind/unbind.
 #
 # Examples:
 #   usbgadget mtp                    # Start MTP with /userdata
@@ -61,7 +62,7 @@ MTP_DEV_VERSION="0x3008" # Matches umtprd.conf usb_dev_version
 
 # USB IDs for ADB mode - standard Android ADB identifiers
 ADB_VENDOR_ID="0x18D1"   # Google
-ADB_PRODUCT_ID="0x4EE2"  # Android ADB
+ADB_PRODUCT_ID="0x4EE7"  # Android ADB only (0x4EE2 = MTP+ADB makes hosts probe MTP)
 ADB_DEV_VERSION="0x0100"
 
 # Device identification strings
@@ -88,14 +89,10 @@ ADBD_BIN=""
 # Hardware Detection
 # =============================================================================
 
-# Detect if running on RK3566 SoC (requires special USB handling)
-# Returns: 0 if RK3566, 1 otherwise
-is_rk3566() {
-    for compat in /proc/device-tree/compatible /sys/firmware/devicetree/base/compatible; do
-        [ -r "${compat}" ] || continue
-        tr -d '\0' < "${compat}" | grep -q "rockchip,rk3566" && return 0
-    done
-    return 1
+# Whether the UDC is a dual-role port (devicetree dr_mode = "otg")
+# Requires: UDC_NAME set (via set_udc)
+is_otg_udc() {
+    tr -d '\0' < "/sys/class/udc/${UDC_NAME}/device/of_node/dr_mode" 2>/dev/null | grep -qx otg
 }
 
 
@@ -117,11 +114,11 @@ set_udc() {
 }
 
 # =============================================================================
-# RK3566 Cable Detection (dwc3 dr_mode="otg" boards)
+# Cable Detection (dwc3 dr_mode="otg" boards)
 # =============================================================================
 #
-# Anbernic RG353x / Powkiddy RK2023 run the dwc3 controller with
-# dr_mode="otg" instead of "peripheral" (linux_patches/linux-0012-rk3566-usb-otg.patch),
+# Anbernic RG353x / Powkiddy RK2023 / RG DS run the dwc3 controller with
+# dr_mode="otg" instead of "peripheral" (rk3568 linux-0012 / linux-0011),
 # so the port is dual-role: which side (host/device) is active depends on
 # extcon cable-state reporting, not a fixed devicetree mode. The ConfigFS
 # gadget built by prepare_gadget() stays configured across cable events, but
@@ -168,17 +165,28 @@ is_cable_connected() {
 }
 
 # Re-sync the UDC's soft-connect state to the actual cable state.
-# RK3566-only (no-op elsewhere); called by 80-usbgadget.rules.
-usb_trigger() {
-    is_rk3566 || exit 0
-    set_udc || exit 0
+# dr_mode="otg" UDCs only (no-op elsewhere). A cable already present at bind
+# can leave dwc3 "not attached" (ep0 fails to enable), so cycle the pull-up.
+# Requires: UDC_NAME set (via set_udc)
+usb_resync() {
+    is_otg_udc || return 0
     SOFT_CONNECT="/sys/class/udc/${UDC_NAME}/soft_connect"
-    [ -e "${SOFT_CONNECT}" ] || exit 0
+    [ -e "${SOFT_CONNECT}" ] || return 0
     if is_cable_connected; then
+        if [ "$(cat "/sys/class/udc/${UDC_NAME}/state" 2>/dev/null)" = "not attached" ]; then
+            echo "disconnect" > "${SOFT_CONNECT}" 2>/dev/null || true
+            sleep 0.5
+        fi
         echo "connect" > "${SOFT_CONNECT}" 2>/dev/null || true
     else
         echo "disconnect" > "${SOFT_CONNECT}" 2>/dev/null || true
     fi
+}
+
+# Called by 80-usbgadget.rules on extcon cable-state changes
+usb_trigger() {
+    set_udc || exit 0
+    usb_resync
 }
 
 # =============================================================================
@@ -325,6 +333,14 @@ start_mtp() {
     # Start uMTP daemon
     pidof umtprd >/dev/null 2>&1 || "${UMTPRD_BIN}" >/dev/null 2>&1 &
 
+    # Binding the UDC fails until umtprd has written its FunctionFS
+    # descriptors, which creates ep1. A slow board can take tens of
+    # seconds there, longer than the bind loop below.
+    N=0
+    while [ ! -e "${MTP_MOUNT}/ep1" ] && [ "$N" -lt 150 ]; do
+        sleep 0.2
+        N=$((N+1))
+    done
     sleep 1
     # Refresh UDC name: role switch may cause it to briefly disappear/reappear.
     # Use a generous window (50×0.2 s = 10 s) so umtprd has time to complete its
@@ -336,6 +352,8 @@ start_mtp() {
         sleep 0.2
         N=$((N+1))
     done
+    sleep 1
+    usb_resync
     echo "USB_MODE=mtp" > "${GADGETCONF}"
     echo "MTP started (${storage_path})"
 }
@@ -366,6 +384,14 @@ start_adb() {
     # Start ADB daemon
     "${ADBD_BIN}" >/dev/null 2>&1 &
 
+    # Binding the UDC fails until adbd has written its FunctionFS
+    # descriptors, which creates ep1. A slow board can take tens of
+    # seconds there, longer than the bind loop below.
+    N=0
+    while [ ! -e "${ADB_MOUNT}/ep1" ] && [ "$N" -lt 150 ]; do
+        sleep 0.2
+        N=$((N+1))
+    done
     sleep 1
     # Refresh UDC name: role switch may cause it to briefly disappear/reappear.
     # 50×0.2 s = 10 s window matches the MTP loop for consistency.
@@ -376,6 +402,8 @@ start_adb() {
         sleep 0.2
         N=$((N+1))
     done
+    sleep 1
+    usb_resync
     echo "USB_MODE=adb" > "${GADGETCONF}"
     echo "ADB started"
 }
@@ -413,6 +441,36 @@ stop_usbgadget() {
 
     echo "USB_MODE=disabled" > "${GADGETCONF}" 2>/dev/null || true
     echo "USB gadgets stopped"
+}
+
+# Bind the running gadget to the UDC again after its daemon re-initialised.
+# adbd/umtprd close and reopen their FunctionFS when the host drops the
+# session (adbd does when a client restarts); closing it unbinds the gadget,
+# and the new descriptors alone do not bind it back, so the device vanished
+# from the host until a manual restart. Nothing to do when no gadget is
+# started, its daemon is gone (a stop) or the gadget is still bound.
+usb_rebind() {
+    mode="$(sed -n 's/^USB_MODE=//p' "${GADGETCONF}" 2>/dev/null)"
+    case "${mode}" in
+        adb) dir="${GADGET_ADB_DIR}"; ffs="${ADB_MOUNT}"; daemon=adbd ;;
+        mtp) dir="${GADGET_MTP_DIR}"; ffs="${MTP_MOUNT}"; daemon=umtprd ;;
+        *) return 0 ;;
+    esac
+    [ -w "${dir}/UDC" ] || return 0
+    # one at a time: our own bind raises another event
+    mkdir /run/usbgadget-rebind 2>/dev/null || return 0
+    N=0
+    while [ "$N" -lt 50 ]; do
+        pidof "${daemon}" >/dev/null 2>&1 || break
+        [ -n "$(cat "${dir}/UDC" 2>/dev/null)" ] && break
+        if [ -e "${ffs}/ep1" ]; then
+            UDC_NAME="$(udc_name)"
+            [ -n "${UDC_NAME}" ] && echo "${UDC_NAME}" > "${dir}/UDC" 2>/dev/null && break
+        fi
+        sleep 0.2
+        N=$((N+1))
+    done
+    rmdir /run/usbgadget-rebind 2>/dev/null || true
 }
 
 # =============================================================================
@@ -458,13 +516,18 @@ case "${1:-}" in
         fi
         ;;
     trigger)
-        # Re-sync soft-connect to the physical cable state (RK3566 dual-role
+        # Re-sync soft-connect to the physical cable state (dr_mode="otg"
         # ports only, no-op elsewhere). Called by 80-usbgadget.rules.
         usb_trigger
         ;;
+    rebind)
+        # Bind the gadget again after its daemon re-initialised its
+        # FunctionFS. Called by 80-usbgadget.rules on UDC bind/unbind.
+        usb_rebind
+        ;;
     *)
         # Show usage information
-        echo "Usage: $0 {start|stop|restart|trigger|status|adb}"
+        echo "Usage: $0 {start|stop|restart|trigger|rebind|status|adb}"
         echo "       $0 mtp [/path]"
         echo ""
         echo "Commands:"
@@ -473,7 +536,8 @@ case "${1:-}" in
         echo "  adb            - Start ADB debug mode"
         echo "  stop           - Stop all USB gadgets"
         echo "  restart        - Restart MTP mode"
-        echo "  trigger        - Re-sync soft-connect to cable state (RK3566 only)"
+        echo "  trigger        - Re-sync soft-connect to cable state (otg UDCs only)"
+        echo "  rebind         - Bind the gadget again after its daemon restarted"
         echo "  status         - Show current USB mode"
         echo ""
         echo "Examples:"

@@ -1,6 +1,6 @@
 config BR2_PACKAGE_YMIR
     bool "ymir"
-    depends on BR2_PACKAGE_CLANG
+    depends on BR2_PACKAGE_LLVM_ARCH_SUPPORTS # host-clang
     depends on BR2_PACKAGE_HAS_LIBEGL
     depends on BR2_x86_64 || BR2_aarch64
     select BR2_PACKAGE_CEREAL
@@ -20,6 +20,10 @@ config BR2_PACKAGE_YMIR
     select BR2_PACKAGE_WAYLAND_PROTOCOLS
     select BR2_PACKAGE_ZSTD
     select BR2_PACKAGE_MINIZIP_ZLIB
+    # Vulkan VDP renderer (shaders built with host-dxc)
+    select BR2_PACKAGE_VULKAN_HEADERS if BR2_PACKAGE_REGLINUX_VULKAN
+    select BR2_PACKAGE_VULKAN_LOADER  if BR2_PACKAGE_REGLINUX_VULKAN
+    select BR2_PACKAGE_SPIRV_TOOLS    if BR2_PACKAGE_REGLINUX_VULKAN
 
     help
       A work-in-progress Sega Saturn emulator.

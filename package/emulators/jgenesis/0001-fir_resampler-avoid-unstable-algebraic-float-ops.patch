@@ -1,4 +1,6 @@
-Avoid f64::algebraic_add/algebraic_mul (unstable, feature `float_algebraic`,
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Avoid f64::algebraic_add/algebraic_mul (unstable, feature `float_algebraic`,
+
 stabilizes in Rust 1.98.0 - see rust-lang/rust#136469 and #157029). Our
 pinned rust-bin toolchain is older, so stable rustc rejects these calls.
 
@@ -11,6 +13,10 @@ a tiny fraction of jgenesis's per-frame budget).
 
 TODO: drop this patch once RUST_BIN_VERSION >= 1.98.0.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 6dc27d4559 (2026-08-24), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/common/jgenesis-common/src/audio/fir_resampler.rs
 +++ b/common/jgenesis-common/src/audio/fir_resampler.rs
 @@ -144,7 +144,7 @@

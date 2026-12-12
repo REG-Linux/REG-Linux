@@ -1,3 +1,12 @@
+From: liberodark <liberodark@gmail.com>
+Subject: [PATCH] cmake
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/4bc7da7329
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 4bc7da7329 (2021-10-22), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -Naur hydracastlelabyrinth-e112bdb3185bcb314263543aff87db66795f85ff.orig/cmake/FindSDL2_mixer.cmake hydracastlelabyrinth-e112bdb3185bcb314263543aff87db66795f85ff/cmake/FindSDL2_mixer.cmake
 --- hydracastlelabyrinth-e112bdb3185bcb314263543aff87db66795f85ff.orig/cmake/FindSDL2_mixer.cmake	1970-01-01 01:00:00.000000000 +0100
 +++ hydracastlelabyrinth-e112bdb3185bcb314263543aff87db66795f85ff/cmake/FindSDL2_mixer.cmake	2021-08-18 07:26:08.000000000 +0100

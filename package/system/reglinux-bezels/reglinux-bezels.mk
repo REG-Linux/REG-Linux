@@ -25,5 +25,14 @@ define REGLINUX_BEZELS_INSTALL_TARGET_CMDS
 
 endef
 
+# Runs once every package has created its roms/<system> directory.
+ifeq ($(BR2_PACKAGE_REGLINUX_BEZELS_BOARD_SYSTEMS_ONLY),y)
+define REGLINUX_BEZELS_PRUNE_TO_BOARD_SYSTEMS
+	$(REGLINUX_BEZELS_PKGDIR)/prune-bezels-to-board-systems.sh \
+		$(TARGET_DIR)/usr/share/reglinux/datainit
+endef
+REGLINUX_BEZELS_TARGET_FINALIZE_HOOKS += REGLINUX_BEZELS_PRUNE_TO_BOARD_SYSTEMS
+endif
+
 $(eval $(generic-package))
 

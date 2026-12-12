@@ -1,3 +1,12 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] sdl config
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/362a0bf52f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 362a0bf52f (2020-04-19), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/acinclude.m4 b/acinclude.m4.new
 index 171e275f59..21b3fd589c 100644
 --- a/acinclude.m4

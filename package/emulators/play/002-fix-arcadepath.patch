@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix arcadepath
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1b2dbcfb81
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1b2dbcfb81 (2023-07-16), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/deps/Framework/src/PathUtils.cpp b/deps/Framework/src/PathUtils.cpp
 index 42cabcde87..e47a38b0fd 100644
 --- a/deps/Framework/src/PathUtils.cpp

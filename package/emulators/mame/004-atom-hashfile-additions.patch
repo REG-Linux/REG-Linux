@@ -1,3 +1,12 @@
+From: Ian Murray <tvsian@gmail.com>
+Subject: [PATCH] atom hashfile additions
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/b9c5174ef0
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit b9c5174ef0 (2022-03-18), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/hash/atom_flop.xml	2022-02-24 11:47:25.000000000 -0500
 +++ b/hash/atom_flop.xml	2022-03-17 14:09:03.323992383 -0400
 @@ -207,4 +207,30 @@

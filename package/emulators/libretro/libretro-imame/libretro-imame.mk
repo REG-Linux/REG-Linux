@@ -7,6 +7,10 @@
 LIBRETRO_IMAME_VERSION = 181b42e5da0d2f0c7a2e59244f23633ed594de2e
 LIBRETRO_IMAME_SITE = $(call github,libretro,mame2000-libretro,$(LIBRETRO_IMAME_VERSION))
 LIBRETRO_IMAME_LICENSE = MAME
+# every 32-bit ARM build (rpi1, armv*) compiles the DrZ80 Z80 core (GPL-2.0)
+ifeq ($(BR2_arm),y)
+LIBRETRO_IMAME_LICENSE += , GPL-2.0 (DrZ80)
+endif
 
 LIBRETRO_IMAME_PLATFORM=$(LIBRETRO_PLATFORM)
 

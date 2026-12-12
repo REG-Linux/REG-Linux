@@ -19,6 +19,40 @@ do_upgmsg() {
     fi
 }
 
+# keep_user_fdt <boot dir> <update tar> <upgrade list>
+# extlinux/extlinux.conf comes with every update, and the rescue installs it
+# after the reboot. On images where the user picks the device tree by editing
+# the FDT line (Anbernic H700: one image, many models), that choice would be
+# lost. When the installed FDT line differs from the update's, and its .dtb is
+# still in the update, write the new extlinux.conf now with the user's FDT
+# line, and take extlinux.conf off the list the rescue installs.
+keep_user_fdt() {
+    kbdir="$1"; ktar="$2"; klist="$3"
+    kext="extlinux/extlinux.conf"
+    grep -qx "${kext}" "${klist}" 2>/dev/null || return 0
+    [ -f "${kbdir}/${kext}" ] || return 0
+    oldfdt=$(grep -m 1 -E '^[[:space:]]*FDT[[:space:]]' "${kbdir}/${kext}")
+    [ -n "${oldfdt}" ] || return 0
+    newext="${kbdir}/${kext}.upgrade"
+    tar --zstd -xOf "${ktar}" "${kext}" > "${newext}" 2>/dev/null || { rm -f "${newext}"; return 0; }
+    newfdt=$(grep -m 1 -E '^[[:space:]]*FDT[[:space:]]' "${newext}")
+    if [ -z "${newfdt}" ] || [ "${oldfdt}" = "${newfdt}" ]; then
+        rm -f "${newext}"
+        return 0
+    fi
+    dtb=$(echo "${oldfdt}" | awk '{print $2}')
+    if ! grep -qx "${dtb#/}" "${klist}"; then
+        log "Device tree ${dtb} is not in this update: extlinux.conf goes back to the update's FDT line"
+        rm -f "${newext}"
+        return 0
+    fi
+    # the user's FDT line, as is, in place of the update's
+    awk -v line="${oldfdt}" '!done && /^[[:space:]]*FDT[[:space:]]/ { print line; done=1; next } { print }' "${newext}" > "${newext}.tmp" \
+        && mv "${newext}.tmp" "${newext}" && mv "${newext}" "${kbdir}/${kext}" || { rm -f "${newext}" "${newext}.tmp"; return 0; }
+    sed -i "\%^${kext}\$%d" "${klist}"
+    log "Kept the device tree chosen in extlinux.conf: ${dtb}"
+}
+
 do_badgeines() {
     TARVAL=$1
     COUNT=0
@@ -127,7 +161,9 @@ case $1 in
             url="https://updates.reglinux.org/dev/${board}/boot-${board}.tar.zst"
         fi
 
-        if [ -n "$(curl -Is "$url" | head -n 1)" ]; then
+        # the file itself (HTTP 200), not a login or error page
+        found=$(curl -A "system-upgrade.header" -sfIL -o /dev/null -w '%{http_code} %{content_type}' "$url")
+        if [ "${found%% *}" = "200" ] && ! echo "${found}" | grep -qi 'text/html'; then
             do_download
         else
             echo "Error: File ${url} not found."
@@ -147,7 +183,7 @@ case $1 in
         fi
     ;;
     *)
-        latestrelease=$(system-config canupdate)    # expected string similar to "24.08-beta-1" or just "24.08.0" for stable releases
+        latestrelease=$(system-config canupdate)    # a tag: "26.12.0" (stable) or "26.12.0-beta.1"
         if [ -n "$latestrelease" ]; then
             # New releases are available
             url="https://github.com/REG-Linux/REG-Linux/releases/download/${latestrelease}/boot-${board}.tar.zst"
@@ -287,6 +323,8 @@ if [ "$board" = "$newboard" ]; then
             done
         fi
         rm -rf "$STAGING"
+
+        [ "${okextract}" -eq 1 ] && keep_user_fdt /boot "${UPGRADEFOLDER}/boot-${board}.tar.zst" /tmp/upgrade.list
 
         if [ "${okextract}" -eq 1 ] && mv /tmp/upgrade.list /boot/upgrade.list && touch /boot/REG_UPDATE; then
             do_upgmsg "Reboot to apply update..." 3

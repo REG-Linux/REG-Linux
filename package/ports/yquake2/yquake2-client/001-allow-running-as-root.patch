@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] allow running as root
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit fb586ae74c (2025-05-17), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/backends/unix/main.c	2025-05-17 19:56:11.067940244 +0200
 +++ b/src/backends/unix/main.c	2025-05-17 19:56:51.589881421 +0200
 @@ -110,30 +110,6 @@

@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-APOTRIS_VERSION = v4.1.0
+APOTRIS_VERSION = v4.2.0
 APOTRIS_SITE = https://gitea.com/akouzoukos/apotris
 APOTRIS_SITE_METHOD = git
 APOTRIS_GIT_SUBMODULES = YES

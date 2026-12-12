@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix header
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1941bd7983
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1941bd7983 (2024-05-08), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/vita3k/io/include/io/file.h b/vita3k/io/include/io/file.h
 index 0fc99fb2..e14e1462 100644
 --- a/vita3k/io/include/io/file.h

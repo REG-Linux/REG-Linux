@@ -4,7 +4,7 @@
 #
 ################################################################################
 # Project uses automated date-based builds (alpha stage)
-SUPERMODEL_VERSION = v0.3a-20261009-git-b23e6be
+SUPERMODEL_VERSION = v0.4-20261210-git-0b1cf84
 SUPERMODEL_SITE = $(call github,trzy,Supermodel,$(SUPERMODEL_VERSION))
 # GLEW is bundled (Src/Pkgs, GLEW_STATIC) but includes GL/glu.h and the link
 # uses -lGLU, so libglu is always required.

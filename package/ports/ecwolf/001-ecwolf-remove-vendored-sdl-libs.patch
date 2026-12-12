@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] ecwolf remove vendored sdl libs
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 16e456e035 (2024-05-29), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -u -r a/CMakeLists.txt b/CMakeLists.txt
 --- a/CMakeLists.txt	2023-07-25 04:18:45.000000000 +0200
 +++ b/CMakeLists.txt	2024-05-29 20:07:06.191702017 +0200

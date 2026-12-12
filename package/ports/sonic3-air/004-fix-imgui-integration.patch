@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix imgui integration
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 746c559293 (2026-02-03), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Oxygen/oxygenengine/source/oxygen/menu/imgui/ImGuiIntegration.cpp	2026-02-03 19:42:28.650075483 +0100
 +++ b/Oxygen/oxygenengine/source/oxygen/menu/imgui/ImGuiIntegration.cpp	2026-02-03 19:43:11.702682582 +0100
 @@ -389,7 +389,7 @@

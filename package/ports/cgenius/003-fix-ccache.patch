@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix ccache
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit bcbfd5cea3 (2025-09-29), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2025-09-28 23:29:51.124637934 +0200
 +++ b/CMakeLists.txt	2025-09-28 23:30:38.983436942 +0200
 @@ -65,12 +65,16 @@

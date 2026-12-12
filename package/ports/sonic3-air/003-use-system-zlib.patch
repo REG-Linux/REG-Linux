@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] use system zlib
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/35f24dedfe
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 35f24dedfe (2024-03-18), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Oxygen/oxygenserver/build/_cmake/CMakeLists.txt b/Oxygen/oxygenserver/build/_cmake/CMakeLists.txt
 index e5a614ca..36decde9 100644
 --- a/Oxygen/oxygenserver/build/_cmake/CMakeLists.txt

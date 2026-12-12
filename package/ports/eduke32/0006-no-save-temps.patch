@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] no save temps
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit e8f83d286e (2025-03-19), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Common.mak	2025-03-19 01:02:38.222386751 +0100
 +++ b/Common.mak	2025-03-19 01:02:48.069122608 +0100
 @@ -588,7 +588,6 @@

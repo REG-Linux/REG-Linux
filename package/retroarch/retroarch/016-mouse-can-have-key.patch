@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] mouse can have key
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/df46f9139e
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit df46f9139e (2022-08-13), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/input/drivers/udev_input.c	2023-07-13 23:46:51.029365971 +0200
 +++ b/input/drivers/udev_input.c	2023-07-13 23:49:17.936546149 +0200
 @@ -3248,11 +3248,8 @@

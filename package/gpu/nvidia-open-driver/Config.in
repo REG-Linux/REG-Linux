@@ -1,11 +1,11 @@
 comment "nvidia-open-driver needs a glibc toolchain"
-#batocera nvidia dropped x86 support
+# REG: nvidia dropped x86 support
 	depends on BR2_x86_64
 	depends on !BR2_TOOLCHAIN_USES_GLIBC
 
 config BR2_PACKAGE_NVIDIA_OPEN_DRIVER
 	bool "nvidia-open-driver"
-#batocera nvidia dropped x86 support
+# REG: nvidia dropped x86 support
 	depends on BR2_x86_64
 	depends on BR2_TOOLCHAIN_USES_GLIBC
 	select BR2_PACKAGE_NVIDIA470_LEGACY_DRIVER

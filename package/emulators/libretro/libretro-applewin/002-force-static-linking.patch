@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] force static linking
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit ebe791b2dc (2025-09-25), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/source/frontends/libretro/CMakeLists.txt	2025-09-04 16:05:10.077412496 +0200
 +++ b/source/frontends/libretro/CMakeLists.txt	2025-09-04 16:05:21.426464804 +0200
 @@ -1,5 +1,5 @@

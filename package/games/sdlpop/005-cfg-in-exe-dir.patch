@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] cfg in exe dir
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 6f6f8a2ee7 (2026-04-02), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/seg009.c b/src/seg009.c
 --- a/src/seg009.c
 +++ b/src/seg009.c

@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] mupeninifile
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/7f86963721
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 7f86963721 (2019-02-17), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/main/rom.c b/src/main/rom.c
 index 88b429b..0839a6d 100644
 --- a/src/main/rom.c

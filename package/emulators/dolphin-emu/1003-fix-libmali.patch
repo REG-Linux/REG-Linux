@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix libmali
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/457c619e91
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 457c619e91 (2023-08-15), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2023-08-15 15:18:20.931507332 +0200
 +++ b/CMakeLists.txt	2023-08-15 15:19:21.984741739 +0200
 @@ -397,6 +397,7 @@

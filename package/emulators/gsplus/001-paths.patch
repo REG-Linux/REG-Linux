@@ -1,3 +1,12 @@
+From: Lbrpdx <lionel.bringuier@gmail.com>
+Subject: [PATCH] paths
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/28fa29e11f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 28fa29e11f (2021-08-16), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/gsplus/src/config.c	2026-08-14 02:36:21.925876656 +0200
 +++ b/gsplus/src/config.c	2026-08-14 02:37:07.560356185 +0200
 @@ -147,7 +147,9 @@

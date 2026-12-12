@@ -1,6 +1,9 @@
 config BR2_PACKAGE_DOSBOX_STAGING
 	bool "dosbox-staging"
 	depends on BR2_INSTALL_LIBSTDCPP
+	# 0.83's CMake build knows x86 and arm64 only ("Unknown processor armv7l"),
+	# and its dynrec has no 32-bit ARM backend left (risc_x64, risc_armv8le)
+	depends on BR2_x86_64 || BR2_aarch64
 	select BR2_PACKAGE_ALSA_LIB
 	select BR2_PACKAGE_ASIO
 	select BR2_PACKAGE_SPEEXDSP

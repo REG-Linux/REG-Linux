@@ -106,11 +106,4 @@ define LIBRETRO_PARALLEL_N64_INSTALL_TARGET_CMDS
 	$(TARGET_DIR)/usr/lib/libretro/parallel_n64_libretro.so
 endef
 
-define PARALLEL_N64_CROSS_FIXUP
-	$(SED) 's|/opt/vc/include|$(STAGING_DIR)/usr/include|g' $(@D)/Makefile
-	$(SED) 's|/opt/vc/lib|$(STAGING_DIR)/usr/lib|g' $(@D)/Makefile
-endef
-
-PARALLEL_N64_PRE_CONFIGURE_HOOKS += PARALLEL_N64_FIXUP
-
 $(eval $(generic-package))

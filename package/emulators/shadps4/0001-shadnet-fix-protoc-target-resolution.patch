@@ -1,4 +1,4 @@
-From: REG-Linux <romain.tisserand@gmail.com>
+From: Romain TISSERAND <romain.tisserand@gmail.com>
 Subject: [PATCH] shadnet: fix protoc target resolution with Makefiles generator
 
 With the CMake "Unix Makefiles" generator, add_custom_command's bare
@@ -15,6 +15,8 @@ even though the bundled externals/protobuf protoc target builds fine.
 Use the $<TARGET_FILE:...> generator expression to force explicit
 path resolution, and add protobuf::protoc to DEPENDS so the target
 dependency is never left implicit.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 --- a/CMakeLists.txt

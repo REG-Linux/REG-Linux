@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] reglinux paths
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 0e8130edc6 (2026-08-24), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Sources/Jazz2/ContentResolver.h
 +++ b/Sources/Jazz2/ContentResolver.h
 @@ -150,6 +150,9 @@

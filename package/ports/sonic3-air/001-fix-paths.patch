@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix paths
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/bbe14c063f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit bbe14c063f (2023-11-14), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Oxygen/oxygenengine/source/oxygen/application/EngineMain.cpp b/Oxygen/oxygenengine/source/oxygen/application/EngineMain.cpp
 index ed423975..ce65be59 100644
 --- a/Oxygen/oxygenengine/source/oxygen/application/EngineMain.cpp

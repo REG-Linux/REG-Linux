@@ -1,0 +1,35 @@
+#!/bin/sh
+#
+# RTL8733BU: WiFi and Bluetooth share one USB chip, which comes
+# back from deep sleep associated but deaf. As Zlyme does, stop Bluetooth and
+# WiFi and unload both drivers before suspend, then bring them back on resume.
+# A running iwd does not pick the reloaded card up, so it is restarted too.
+#
+
+STATE=/var/run/rtl8733bu.suspended
+LOG=/userdata/system/logs/rtl8733bu-sleep.log
+
+case "$1" in
+    suspend|hibernate)
+        grep -q '^8733bu ' /proc/modules || exit 0
+        : > "${STATE}"
+        if regmsg bluetooth status 2>/dev/null | grep -q 'powered=yes'; then
+            echo bluetooth >> "${STATE}"
+            regmsg bluetooth stop
+        fi
+        if pidof iwd >/dev/null; then
+            echo iwd >> "${STATE}"
+            /etc/init.d/S08iwd stop
+        fi
+        modprobe -r btusb 8733bu
+        ;;
+    resume|thaw)
+        [ -e "${STATE}" ] || exit 0
+        # btusb has a softdep on 8733bu, so this loads both in order
+        modprobe btusb
+        grep -qx iwd "${STATE}" && /etc/init.d/S08iwd start
+        grep -qx bluetooth "${STATE}" && regmsg bluetooth start
+        rm -f "${STATE}"
+        ;;
+esac >> "${LOG}" 2>&1
+exit 0

@@ -1,4 +1,4 @@
-From: Romain Tisserand <romain@playdigious.com>
+From: Romain TISSERAND <romain.tisserand@gmail.com>
 Subject: [PATCH] elf: glibc sidecar: LD_PRELOAD of system libraries comes from the sidecar
 
 REG builds this glibc only for its glibc sidecar, under its own prefix on
@@ -7,6 +7,8 @@ musl library) for every program: a glibc program then failed to start,
 on libc.musl-*.so.1. An LD_PRELOAD entry in /lib, /usr/lib & co is now
 replaced by the sidecar's library of the same name (the sidecar ships a
 glibc libdrmhook.so), or dropped if it has none.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
 --- a/elf/rtld.c
 +++ b/elf/rtld.c

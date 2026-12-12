@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] makefile
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/2bb766ed3c
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 2bb766ed3c (2020-11-03), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/yabause/src/libretro/Makefile b/yabause/src/libretro/Makefile
 index 6af6523..9d1899c 100644
 --- a/yabause/src/libretro/Makefile

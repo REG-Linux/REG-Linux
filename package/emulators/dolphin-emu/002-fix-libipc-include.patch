@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix libipc include
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit b5e137d143 (2025-12-23), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Externals/cpp-ipc/cpp-ipc/CMakeLists.txt	2025-12-22 04:55:27.000000000 +0100
 +++ b/Externals/cpp-ipc/cpp-ipc/CMakeLists.txt	2025-12-23 00:48:17.910414502 +0100
 @@ -38,7 +38,7 @@

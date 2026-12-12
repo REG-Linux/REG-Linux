@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix packages
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/ed0cbc5f0b
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit ed0cbc5f0b (2024-06-25), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/pyproject.toml b/pyproject.toml
 index 4b2b5ace7a..c806ddf141 100644
 --- a/pyproject.toml

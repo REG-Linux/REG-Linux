@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] capsimg path
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/fd6b5f95e5
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit fd6b5f95e5 (2021-01-18), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/sources/src/caps/caps.c	2021-01-18 17:17:04.923761645 +0100
 +++ b/sources/src/caps/caps.c	2021-01-18 17:18:49.007091579 +0100
 @@ -36,7 +36,7 @@

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] add riscv arch string
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 52a914d4c9 (2024-08-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/qcommon/q_platform.h	2024-08-10 02:06:18.338247295 +0200
 +++ b/src/qcommon/q_platform.h	2024-08-10 02:08:39.157402460 +0200
 @@ -232,6 +232,8 @@

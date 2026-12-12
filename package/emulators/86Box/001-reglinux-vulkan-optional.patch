@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] reglinux vulkan optional
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 6d0ad05d02 (2024-07-27), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/qt/CMakeLists.txt	2024-07-27 12:40:33.707999865 +0200
 +++ b/src/qt/CMakeLists.txt	2024-07-27 12:43:04.430107911 +0200
 @@ -170,12 +170,6 @@

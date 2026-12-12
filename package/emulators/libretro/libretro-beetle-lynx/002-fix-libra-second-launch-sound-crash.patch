@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] fix libra second launch sound crash
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 48e27698cd (2026-07-09), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/libretro.cpp
 +++ b/libretro.cpp
 @@ -42,6 +42,18 @@

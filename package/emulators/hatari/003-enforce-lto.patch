@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] enforce lto
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 32e5cdc603 (2025-09-25), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2025-09-21 20:35:26.029237151 +0200
 +++ b/CMakeLists.txt	2025-09-21 20:35:49.280579657 +0200
 @@ -14,6 +14,8 @@

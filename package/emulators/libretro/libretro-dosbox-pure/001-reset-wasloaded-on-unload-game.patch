@@ -1,4 +1,6 @@
-Reset dbp_wasloaded in retro_unload_game so the next game re-acquires its
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Reset dbp_wasloaded in retro_unload_game so the next game re-acquires its
+
 own automatic pad mapping.
 
 init_dosbox() decides whether it is looking at new content with
@@ -28,6 +30,10 @@ called from init_dosbox()'s own re-init path where dbp_wasloaded must survive.
 Harmless under RetroArch, which closes the core between games and so starts
 with the flag already false.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit b63a76a18e (2026-08-26), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/dosbox_pure_libretro.cpp
 +++ b/dosbox_pure_libretro.cpp
 @@ -3359,6 +3359,12 @@

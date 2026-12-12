@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix sdl includes
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit e8f83d286e (2025-03-19), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Common.mak	2025-03-19 00:32:00.870210195 +0100
 +++ b/Common.mak	2025-03-19 00:31:42.952270708 +0100
 @@ -948,7 +948,7 @@

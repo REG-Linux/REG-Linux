@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] makefile add sm8250
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/9b4e144b00
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 9b4e144b00 (2023-12-07), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile b/Makefile
 index 77d951b..f2d58b9 100644
 --- a/Makefile

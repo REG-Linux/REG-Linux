@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix zlib ng
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit daf4ab76af (2025-08-23), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/deps/Dependencies/zstd/zlibWrapper/gzguts.h	2025-08-23 14:18:44.329688661 +0200
 +++ b/deps/Dependencies/zstd/zlibWrapper/gzguts.h	2025-08-23 14:19:12.499503509 +0200
 @@ -22,6 +22,10 @@

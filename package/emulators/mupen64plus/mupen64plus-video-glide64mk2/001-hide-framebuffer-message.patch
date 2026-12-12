@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] hide framebuffer message
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/ef397d484f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit ef397d484f (2022-10-25), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/Glide64/Main.cpp b/src/Glide64/Main.cpp
 index 40dfe2c..1370110 100644
 --- a/src/Glide64/Main.cpp

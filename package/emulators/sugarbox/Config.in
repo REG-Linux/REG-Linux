@@ -1,8 +1,7 @@
 config BR2_PACKAGE_SUGARBOX
 	bool "sugarbox"
-
-	depends on BR2_PACKAGE_REGLINUX_HAS_QT6
-
+	depends on BR2_PACKAGE_REGLINUX_VULKAN # SDL_GPU: Vulkan on Linux
+	select BR2_PACKAGE_SDL3
 	help
-	  SugarBox - Amstrad CPC emulator
+	  SugarBox - Amstrad CPC emulator (SDL3 frontend)
 	  https://github.com/Tom1975/SugarboxV2

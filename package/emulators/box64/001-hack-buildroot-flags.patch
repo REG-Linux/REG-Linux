@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] hack buildroot flags
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 6f7dc9a11b (2026-01-04), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2026-01-04 16:21:04.546600908 +0100
 +++ b/CMakeLists.txt	2026-01-04 16:21:20.818418907 +0100
 @@ -248,12 +248,7 @@

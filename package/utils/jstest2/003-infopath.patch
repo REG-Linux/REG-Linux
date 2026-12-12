@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] infopath
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/4f54810638
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 4f54810638 (2021-01-30), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/sdl2-jstest.c b/src/sdl2-jstest.c
 --- a/src/sdl2-jstest.c
 +++ b/src/sdl2-jstest.c

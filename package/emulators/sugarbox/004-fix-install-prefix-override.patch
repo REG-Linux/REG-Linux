@@ -1,10 +1,16 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix install prefix override
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 9207431987 (2024-12-21), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index e831d43..e5f652a 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -2,14 +2,6 @@ cmake_minimum_required(VERSION 3.16)
- 
- project(SugarboxV2 LANGUAGES CXX C)
+@@ -12,14 +12,6 @@
+ endif()
+ message(STATUS "Sugarbox version : ${SUGARBOX_VERSION_NUMBER}")
  
 -if (MSVC)
 -   set (CMAKE_INSTALL_BINDIR .)

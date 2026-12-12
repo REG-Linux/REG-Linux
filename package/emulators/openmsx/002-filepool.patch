@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] filepool
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/e834f44eb0
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit e834f44eb0 (2023-08-26), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/file/FilePool.cc b/src/file/FilePool.cc
 index 99175f2d42..a6aa346305 100644
 --- a/src/file/FilePool.cc

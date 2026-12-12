@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] add legion go
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/9ebe19ba92
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 9ebe19ba92 (2024-03-28), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/xpad.c b/xpad.c
 index c8d2fcee2d..a6f77012a6 100644
 --- a/xpad.c

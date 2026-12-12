@@ -1,7 +1,15 @@
----
+From: Laurent Merckx <laurent-merckx@skynet.be>
+Subject: [PATCH] ---
+
  src/gui/sdl_mapper.cpp | 36 ++++++++++++++++++++++++++++++++++++
  1 file changed, 36 insertions(+)
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/1d70421a36
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1d70421a36 (2016-06-25), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/gui/sdl_mapper.cpp b/src/gui/sdl_mapper.cpp
 index 52cb83b..d583bfa 100644
 --- a/src/gui/sdl_mapper.cpp

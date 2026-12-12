@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] cmake remove Werror
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/4ab3f51827
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 4ab3f51827 (2018-12-28), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/cmake/AddCompilationFlags.cmake b/cmake/AddCompilationFlags.cmake
 index 0768e40..9f04c1a 100644
 --- a/cmake/AddCompilationFlags.cmake

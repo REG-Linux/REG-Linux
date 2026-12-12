@@ -9,8 +9,8 @@ pcenginecd:
   emulator: libretro
   core:     pce
 nds:
-  emulator: drastic
-  core:     drastic
+  emulator: melonds
+  core:     melonds
 quake3:
   emulator: ioquake3
   core:     ioquake3

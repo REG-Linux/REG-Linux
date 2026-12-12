@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-RTMIDI_VERSION = 6.0.0
+RTMIDI_VERSION = 6.1.0
 RTMIDI_SITE = https://github.com/thestk/rtmidi.git
 RTMIDI_SITE_METHOD = git
 RTMIDI_GIT_SUBMODULES = YES

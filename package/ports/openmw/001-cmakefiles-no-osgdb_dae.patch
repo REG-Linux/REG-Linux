@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] cmakefiles no osgdb dae
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 419abd74a7 (2024-06-05), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2025-03-19 12:01:22.554051207 +0100
 +++ b/CMakeLists.txt	2025-03-19 12:01:28.185164790 +0100
 @@ -272,7 +272,6 @@

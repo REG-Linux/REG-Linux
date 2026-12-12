@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-WSDD_NATIVE_VERSION = v1.27
+WSDD_NATIVE_VERSION = v1.28
 WSDD_NATIVE_SITE = $(call github,gershnik,wsdd-native,$(WSDD_NATIVE_VERSION))
 WSDD_NATIVE_LICENSE = BSD
 

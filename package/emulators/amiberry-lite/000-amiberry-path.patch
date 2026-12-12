@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] amiberry path
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/76cc2b15b6
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 76cc2b15b6 (2017-12-05), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/osdep/amiberry.cpp b/src/osdep/amiberry.cpp
 index 3fc475f..0a06b35 100644
 --- a/src/osdep/amiberry.cpp

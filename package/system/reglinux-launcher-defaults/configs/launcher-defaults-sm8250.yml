@@ -14,8 +14,8 @@ n64:
   emulator: libretro
   core:     mupen64plus-next
 nds:
-  emulator: libretro
-  core:     melondsds
+  emulator: melonds
+  core:     melonds
 ps2:
   emulator: libretro
   core:     play

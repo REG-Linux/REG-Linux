@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] glad no glx
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 75bb1da7e1 (2024-11-23), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/third_party/glad/CMakeLists.txt	2024-11-23 15:48:14.228494310 +0100
 +++ b/third_party/glad/CMakeLists.txt	2024-11-23 15:48:28.007766610 +0100
 @@ -5,7 +5,7 @@

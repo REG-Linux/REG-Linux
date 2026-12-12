@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] hack ffmpeg git sha
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 551776dd49 (2024-07-24), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/external/ffmpeg/CMakeLists.txt	2024-07-24 00:24:15.631293510 +0200
 +++ b/external/ffmpeg/CMakeLists.txt	2024-07-24 00:24:43.118874868 +0200
 @@ -36,6 +36,8 @@

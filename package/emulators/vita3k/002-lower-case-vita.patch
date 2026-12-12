@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] lower case vita
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1941bd7983
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1941bd7983 (2024-05-08), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/vita3k/CMakeLists.txt b/vita3k/CMakeLists.txt
 index eceb00a6..fa3ff570 100644
 --- a/vita3k/CMakeLists.txt

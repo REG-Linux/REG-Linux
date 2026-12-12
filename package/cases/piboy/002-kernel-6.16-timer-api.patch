@@ -1,0 +1,45 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: Build on Linux 6.16 and later: use the new timer API names
+
+Linux 6.16 removed from_timer() and del_timer_sync(). Use their
+replacements, timer_container_of() and timer_delete_sync().
+timer_delete_sync() exists since 6.2; map timer_container_of() back to
+from_timer() on kernels older than 6.16, so this still builds on 6.12.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+
+diff --git a/xpi_gamecon.c b/xpi_gamecon.c
+index 21ed23b..78f749d 100644
+--- a/xpi_gamecon.c
++++ b/xpi_gamecon.c
+@@ -7,6 +7,12 @@
+ 
+ #include <asm/io.h>
+ 
++/* Linux 6.16 renamed from_timer() to timer_container_of() */
++#ifndef timer_container_of
++#define timer_container_of(var, callback_timer, timer_fieldname) \
++	from_timer(var, callback_timer, timer_fieldname)
++#endif
++
+ MODULE_AUTHOR("Nathan Scherdin");
+ MODULE_DESCRIPTION("PiBoy DMG Controls driver");
+ MODULE_LICENSE("GPL");
+@@ -165,7 +171,7 @@ static void calc_crc16(uint8_t *data, uint8_t len)
+ 
+ static void gc_timer(struct timer_list *t)
+ {
+-	struct gc *gc = from_timer(gc, t, timer);
++	struct gc *gc = timer_container_of(gc, t, timer);
+ 
+ 	unsigned char data[32];
+ 	struct input_dev *dev = gc->dev;
+@@ -521,7 +527,7 @@ r_sysfs:
+ static void __exit gc_exit(void)
+ {
+ 	if (gc_base){
+-		del_timer_sync(&gc_base->timer);
++		timer_delete_sync(&gc_base->timer);
+ 		gc_remove(gc_base);
+ 	}
+ 

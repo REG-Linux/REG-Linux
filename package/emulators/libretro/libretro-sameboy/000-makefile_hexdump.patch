@@ -1,3 +1,10 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] makefile hexdump
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 2830ed1ff8 (2025-09-30), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/libretro/Makefile b/libretro/Makefile
 index 3d69d74..46e046b 100644
 --- a/libretro/Makefile

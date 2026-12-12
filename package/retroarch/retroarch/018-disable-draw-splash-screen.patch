@@ -1,3 +1,12 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] disable draw splash screen
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/9f78740796
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 9f78740796 (2023-04-03), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/gfx/common/wayland_common.c
 +++ b/gfx/common/wayland_common.c
 @@ -923,14 +923,14 @@

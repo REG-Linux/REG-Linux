@@ -14,11 +14,11 @@ n64:
   emulator: libretro
   core:     mupen64plus-next
 nds:
-  emulator: libretro
-  core:     melondsds
+  emulator: melonds
+  core:     melonds
 ps2:
-  emulator: libretro
-  core:     play
+  emulator: pcsx2
+  core:     pcsx2
 plugnplay:
   emulator: mame
   core:     mame

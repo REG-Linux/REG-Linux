@@ -1,4 +1,5 @@
-Reset first_run in retro_unload_game so emulation restarts on relaunch.
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Reset first_run in retro_unload_game so emulation restarts on relaunch.
 
 retro_run() starts the emulator only `if (first_run)`, and first_run is
 reset to true only by retro_init()/retro_deinit(). Frontends that keep the
@@ -19,6 +20,10 @@ untouched and the bug fully intact (verified on hardware: every flycast game
 after the first showed bezel only, no audio, no video, while the core's own
 log was byte-identical to the working first launch).
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit c3367a5dc9 (2026-07-08), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/shell/libretro/libretro.cpp
 +++ b/shell/libretro/libretro.cpp
 @@ -2437,6 +2437,12 @@

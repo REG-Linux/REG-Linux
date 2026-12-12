@@ -29,7 +29,7 @@ define APPLEWIN_INSTALL_TARGET_CMDS
 	cp -avf $(@D)/buildroot-build/sa2 $(TARGET_DIR)/usr/bin/applewin
 	mkdir -p $(TARGET_DIR)/usr/share/applewin
 
-	cp -R $(@D)/resource/* $(TARGET_DIR)/usr/share/applewin/
+	cp -RL $(@D)/resource/* $(TARGET_DIR)/usr/share/applewin/
 	rm $(TARGET_DIR)/usr/share/applewin/resource.h
 endef
 

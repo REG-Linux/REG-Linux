@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] hide osd msg
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/a10e529134
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit a10e529134 (2020-11-20), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Source/Core/VideoBackends/OGL/OGLConfig.cpp b/Source/Core/VideoBackends/OGL/OGLConfig.cpp
 index ab31592..4186ab9 100644
 --- a/Source/Core/VideoBackends/OGL/OGLConfig.cpp

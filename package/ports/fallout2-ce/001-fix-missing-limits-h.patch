@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix missing limits h
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit daf4ab76af (2025-08-23), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/stat.cc	2025-08-22 18:26:21.126371140 +0200
 +++ b/src/stat.cc	2025-08-22 18:26:29.578130484 +0200
 @@ -1,5 +1,6 @@

@@ -1,3 +1,12 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] makefile rpi
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/587b090172
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 587b090172 (2021-10-26), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile.libretro b/Makefile.libretro
 index e1df23a..b98f7eb 100644
 --- a/Makefile.libretro

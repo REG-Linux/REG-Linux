@@ -1,0 +1,24 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] Save states in the root of /userdata/saves/psp, next to the save data.
+
+The former SaveState.cpp hunk is dropped: it changed "%.*s" to "%s" while
+still passing STR_VIEW() (length + pointer), a crash waiting to happen.
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/2302a8f19d
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 2302a8f19d (2022-01-25), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/Core/Util/PathUtil.cpp b/Core/Util/PathUtil.cpp
+--- a/Core/Util/PathUtil.cpp
++++ b/Core/Util/PathUtil.cpp
+@@ -127,7 +127,7 @@
+ 	case DIRECTORY_DUMP:
+ 		return pspDirectory / "SYSTEM/DUMP";
+ 	case DIRECTORY_SAVESTATE:
+-		return memStickDirectory / "PPSSPP_STATE";
++		return memStickDirectory;
+ 	case DIRECTORY_CACHE:
+ 		return Path("/userdata/system/cache/ppsspp/");
+ 	case DIRECTORY_TEXTURES:

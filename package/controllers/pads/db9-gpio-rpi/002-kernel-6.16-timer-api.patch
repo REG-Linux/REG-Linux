@@ -1,0 +1,45 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: Build on Linux 6.16 and later: use the new timer API names
+
+Linux 6.16 removed from_timer() and del_timer_sync(). Use their
+replacements, timer_container_of() and timer_delete_sync().
+timer_delete_sync() exists since 6.2; map timer_container_of() back to
+from_timer() on kernels older than 6.16, so this still builds on 6.12.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+
+diff --git a/db9_gpio_rpi.c b/db9_gpio_rpi.c
+index b9ccc71..bc23588 100644
+--- a/db9_gpio_rpi.c
++++ b/db9_gpio_rpi.c
+@@ -44,6 +44,12 @@
+ #include <linux/slab.h>
+ #include <asm/io.h>
+ 
++/* Linux 6.16 renamed from_timer() to timer_container_of() */
++#ifndef timer_container_of
++#define timer_container_of(var, callback_timer, timer_fieldname) \
++	from_timer(var, callback_timer, timer_fieldname)
++#endif
++
+ MODULE_AUTHOR("Markus Hiienkari <mhiienka@niksula.hut.fi>");
+ MODULE_DESCRIPTION("Atari, Amstrad, Commodore, Amiga, Sega, etc. joystick driver");
+ MODULE_LICENSE("GPL");
+@@ -456,7 +462,7 @@ static void db9_saturn(int port, struct input_dev *dev)
+ #ifdef HAVE_TIMER_SETUP
+ static void db9_timer(struct timer_list *t)
+ {
+-	struct db9 *db9 = from_timer(db9, t, timer);
++	struct db9 *db9 = timer_container_of(db9, t, timer);
+ #else
+ static void db9_timer(unsigned long private)
+ {
+@@ -670,7 +676,7 @@ static void db9_close(struct input_dev *dev)
+ 
+ 	mutex_lock(&db9->mutex);
+ 	if (!--db9->used)
+-		del_timer_sync(&db9->timer);
++		timer_delete_sync(&db9->timer);
+ 
+ 	mutex_unlock(&db9->mutex);
+ }

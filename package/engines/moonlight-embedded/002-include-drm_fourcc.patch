@@ -1,7 +1,15 @@
----
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] ---
+
  src/video/rk.c | 1 +
  1 file changed, 1 insertion(+)
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/9d059dae88
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 9d059dae88 (2021-05-04), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/video/rk.c b/src/video/rk.c
 index 94ffc1c..dfc0a22 100644
 --- a/src/video/rk.c

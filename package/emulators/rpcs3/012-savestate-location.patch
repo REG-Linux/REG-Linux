@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] savestate location
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/5aa3559dde
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 5aa3559dde (2022-09-17), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/rpcs3/Emu/savestate_utils.cpp b/rpcs3/Emu/savestate_utils.cpp
 index 5add3e8..5ff1193 100644
 --- a/rpcs3/Emu/savestate_utils.cpp

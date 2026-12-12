@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] slowerkeyboard
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/42d3c70b0c
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 42d3c70b0c (2020-08-31), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/keybovl.c b/src/keybovl.c
 index 860f029..e16dc51 100644
 --- a/src/keybovl.c

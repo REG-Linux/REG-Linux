@@ -1,0 +1,7 @@
+config BR2_PACKAGE_XENIA_EDGE_PATCHES
+	bool "xenia-edge-patches"
+	help
+	  Per-game compatibility patches (.toml) for xenia-edge, from
+	  xenia-canary's game-patches repository. Selected by xenia-edge.
+
+	  https://github.com/xenia-canary/game-patches

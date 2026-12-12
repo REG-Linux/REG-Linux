@@ -1,0 +1,33 @@
+# CPU flavour of the REG-Linux prebuilt bundles (LLVM, Qt6, MAME, ScummVM).
+#
+# <Kconfig symbol>   <flavour>
+#
+# A board takes the flavour of the FIRST symbol it sets to y, so order matters:
+# a more specific symbol must come before a more general one it also sets
+# (BR2_RISCV_ISA_RVV before BR2_riscv, BR2_x86_x86_64_v3 before BR2_x86_64).
+#
+# Read by package/system/prebuilt-cpu.inc (which flavour to download) and by
+# scripts/linux/prebuild/prebuild.sh --check (which board must build it).
+BR2_mips_xburst      xburst
+BR2_arm1176jzf_s     arm1176jzf_s
+BR2_cortex_a7        cortex_a7
+BR2_cortex_a9        cortex_a9
+BR2_cortex_a15_a7    cortex_a15_a7
+BR2_cortex_a17       cortex_a17
+BR2_cortex_a35       cortex_a35
+BR2_cortex_a53       cortex_a53
+BR2_cortex_a55       cortex_a55
+BR2_cortex_a57       cortex_a57
+BR2_cortex_a57_a53   cortex_a57
+BR2_cortex_a72       cortex_a72
+BR2_cortex_a72_a53   cortex_a72_a53
+BR2_cortex_a73_a53   cortex_a73_a53
+BR2_cortex_a75_a55   cortex_a75_a55
+BR2_cortex_a76       cortex_a76
+BR2_cortex_a76_a55   cortex_a76_a55
+BR2_cortex_x3        cortex_x3
+BR2_saphira          saphira
+BR2_RISCV_ISA_RVV    riscv_rvv
+BR2_riscv            riscv
+BR2_x86_x86_64_v3    x86_64_v3
+BR2_x86_64           x86_64

@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] hide menu
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/db78a5cd48
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit db78a5cd48 (2021-03-07), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/ui/xemu-input.c b/ui/xemu-input.c.new
 index d9181fe2a6..0346b169a0 100644
 --- a/ui/xemu-input.c

@@ -1,0 +1,55 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] SDL frontend: use the system SDL3
+
+Upstream builds a static SDL3 fetched with git at configure time. Use the
+SDL3 package instead (shared, built for the board). Dear ImGui is still
+declared with FetchContent; the package points FETCHCONTENT_SOURCE_DIR_IMGUI
+at a hashed download, so configure does not go to the network.
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 2a4409ce26 (2026-12-11), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/SugarboxSDL/CMakeLists.txt b/SugarboxSDL/CMakeLists.txt
+--- a/SugarboxSDL/CMakeLists.txt
++++ b/SugarboxSDL/CMakeLists.txt
+@@ -5,19 +5,9 @@
+ set(CMAKE_CXX_STANDARD 17)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ 
+-# SDL3, built with the project (static)
++# SDL3 from the system (REG-Linux)
++find_package(SDL3 REQUIRED CONFIG)
+ include(FetchContent)
+-set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+-set(SDL_STATIC ON CACHE BOOL "" FORCE)
+-set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+-set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
+-FetchContent_Declare(
+-   SDL3
+-   GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+-   GIT_TAG release-3.4.18
+-   GIT_SHALLOW TRUE
+-)
+-FetchContent_MakeAvailable(SDL3)
+ 
+ # Dear ImGui (menus, status bar, dialogs), with its SDL3 and SDL_GPU backends. The docking branch :
+ # the debugger windows will need it.
+@@ -37,7 +27,7 @@
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp
+ )
+ target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+-target_link_libraries(imgui PUBLIC SDL3::SDL3-static)
++target_link_libraries(imgui PUBLIC SDL3::SDL3)
+ 
+ # Frontend sources shared with the Qt application : no Qt in them
+ set(SHARED_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../Sugarbox)
+@@ -100,7 +90,7 @@
+    target_compile_options(SugarboxSDL PRIVATE /utf-8 /permissive-)
+ endif()
+ 
+-target_link_libraries(SugarboxSDL PRIVATE CPCCoreEmu zlibstatic imgui SDL3::SDL3-static)
++target_link_libraries(SugarboxSDL PRIVATE CPCCoreEmu zlibstatic imgui SDL3::SDL3)
+ if(WIN32)
+    # timeBeginPeriod : 1 ms timer resolution, for the frame pacing. Sockets : debug server.
+    target_link_libraries(SugarboxSDL PRIVATE winmm ws2_32)

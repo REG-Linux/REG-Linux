@@ -1,4 +1,6 @@
-Don't reference render_is_threaded_video() when building the libretro
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Don't reference render_is_threaded_video() when building the libretro
+
 shared library — that symbol lives in render_sdl.c which is excluded
 from the libretro build, so the resulting .so loads with an unresolved
 symbol that the dynamic linker reports at first use:
@@ -8,6 +10,11 @@ symbol that the dynamic linker reports at first use:
 The libretro path is single-threaded anyway (the threaded video path
 is already guarded out in 003-fix-vdp-nothread.patch); just skip the
 branch under IS_LIB so libdl never has to find the symbol.
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 312db8e01a (2026-05-14), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/vdp.c
 +++ b/vdp.c
 @@ -511,9 +511,11 @@ vdp_context *init_vdp_context(uint8_t region_pal, uint8_t has_max_vsram, uint8_t

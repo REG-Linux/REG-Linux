@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] gcc13 fix
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/4882bc7e60
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 4882bc7e60 (2023-08-28), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/deps/Framework/src/vulkan/Instance.cpp b/deps/Framework/src/vulkan/Instance.cpp
 index 8a3b7b36ac..b39cb766f7 100644
 --- a/deps/Framework/src/vulkan/Instance.cpp

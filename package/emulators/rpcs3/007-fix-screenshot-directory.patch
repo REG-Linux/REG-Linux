@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix screenshot directory
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/5db6c1c597
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 5db6c1c597 (2022-01-25), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/rpcs3/rpcs3qt/screenshot_manager_dialog.cpp b/rpcs3/rpcs3qt/screenshot_manager_dialog.cpp
 index 92645bb3a..cf102971f 100644
 --- a/rpcs3/rpcs3qt/screenshot_manager_dialog.cpp

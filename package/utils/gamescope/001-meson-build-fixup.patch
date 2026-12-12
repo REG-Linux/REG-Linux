@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] meson build fixup
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 09e193e5c1 (2026-08-20), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/meson.build
 +++ b/meson.build
 @@ -50,10 +50,8 @@

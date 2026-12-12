@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-REGLINUX_RESCUE_VERSION = 1.4
+REGLINUX_RESCUE_VERSION = 1.7.1
 
 ifeq ($(BR2_aarch64),y)
 REGLINUX_RESCUE_ARCH = aarch64

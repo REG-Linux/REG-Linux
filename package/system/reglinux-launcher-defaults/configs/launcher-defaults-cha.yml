@@ -12,3 +12,18 @@ megadrive:
 fbneo:
   options:
     frameskip: auto
+
+# Base default not built on this board (found by the systems report,
+# scripts/linux/systemsReport.sh): use one it builds.
+mame:
+  emulator: libretro
+  core:     mame078plus
+msx1:
+  emulator: libretro
+  core:     fmsx
+msx2:
+  emulator: libretro
+  core:     fmsx
+msx2+:
+  emulator: libretro
+  core:     fmsx

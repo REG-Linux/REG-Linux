@@ -66,6 +66,8 @@ LIBRETRO_MELONDS_PLATFORM = sm8250
 
 else ifeq ($(BR2_aarch64),y)
 LIBRETRO_MELONDS_PLATFORM = unix
+# the core Makefile reads ARCH from uname -m (the build host) otherwise
+LIBRETRO_MELONDS_EXTRA_ARGS += ARCH=arm64
 
 else ifeq ($(BR2_x86_64),y)
 LIBRETRO_MELONDS_EXTRA_ARGS += ARCH=x86_64

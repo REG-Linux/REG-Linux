@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] disable Thrustmaster prefer xpad driver
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/27e8026e3c
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 27e8026e3c (2024-01-31), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/transport/wired.c b/transport/wired.c
 index 924d6a1..facbd2f 100644
 --- a/transport/wired.c

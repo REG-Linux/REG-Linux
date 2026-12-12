@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] reduce logs
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/aa7ff88363
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit aa7ff88363 (2023-09-26), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/gba/dma.c b/src/gba/dma.c
 index a5d94dd..80e9df5 100644
 --- a/src/gba/dma.c

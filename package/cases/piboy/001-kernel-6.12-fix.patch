@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] kernel 6.12 fix
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/81807157dc
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 81807157dc (2025-04-06), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/xpi_gamecon.c b/xpi_gamecon.c
 index 06791c1532..21ed23b59a 100644
 --- a/xpi_gamecon.c

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] 3rdparty libopus disable arm32 asm
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 3ce6f02cd6 (2025-07-14), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/3rdparty/AudioCodecs/libopus/CMakeLists.txt	2025-07-12 22:42:08.000000000 +0200
 +++ b/3rdparty/AudioCodecs/libopus/CMakeLists.txt	2025-07-14 10:40:54.353213833 +0200
 @@ -498,9 +498,9 @@

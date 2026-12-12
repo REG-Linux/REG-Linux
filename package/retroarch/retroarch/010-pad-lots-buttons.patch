@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] pad lots buttons
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/31d0ecea11
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 31d0ecea11 (2020-10-13), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/input/drivers_joypad/udev_joypad.c	2021-03-29 15:48:26.882822501 +0200
 +++ b/input/drivers_joypad/udev_joypad.c	2021-03-29 15:48:39.249488731 +0200
 @@ -49,7 +49,7 @@

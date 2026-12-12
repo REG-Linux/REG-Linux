@@ -3,8 +3,8 @@
 # libretro-mupen64plus-next
 #
 ################################################################################
-# Version: Commits on Aug 6, 2026
-LIBRETRO_MUPEN64PLUS_NEXT_VERSION = f275caf4b2bfa1e6d1c51636746ea793f3d80320
+# Version: Commits on Nov 24, 2026 (develop HEAD; upstream has no tags)
+LIBRETRO_MUPEN64PLUS_NEXT_VERSION = 8623e490a8773fcb6c10f424cebbdb0ac44e88ea
 LIBRETRO_MUPEN64PLUS_NEXT_SITE = $(call github,libretro,mupen64plus-libretro-nx,$(LIBRETRO_MUPEN64PLUS_NEXT_VERSION))
 LIBRETRO_MUPEN64PLUS_NEXT_LICENSE = GPLv2
 LIBRETRO_MUPEN64PLUS_NEXT_DEPENDENCIES = host-nasm
@@ -20,6 +20,13 @@ else ifeq ($(BR2_arm),y)
 LIBRETRO_MUPEN64PLUS_NEXT_EXTRA_ARGS = ARCH=arm HAVE_NEON=1
 else ifeq ($(BR2_aarch64),y)
 LIBRETRO_MUPEN64PLUS_NEXT_EXTRA_ARGS = ARCH=aarch64
+# ParaLLEl-RDP (Vulkan) and ParaLLEl-RSP (Lightning JIT, NEON through
+# SSE2NEON) build on aarch64 too; ROCKNIX ships them on all its non-RPi
+# devices. Only where we have Vulkan, so the "rdpPlugin = parallel" option
+# offered by es_features actually does something there.
+ifeq ($(BR2_PACKAGE_REGLINUX_VULKAN),y)
+LIBRETRO_MUPEN64PLUS_NEXT_EXTRA_ARGS += HAVE_PARALLEL_RSP=1 HAVE_PARALLEL_RDP=1 HAVE_THR_AL=1 LLE=1
+endif
 endif
 
 # OpenGL backend — must match RetroArch's API selection.

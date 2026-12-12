@@ -46,6 +46,14 @@ define REGLINUX_SHADERS_EXTRACT_SLANG
 endef
 REGLINUX_SHADERS_POST_EXTRACT_HOOKS += REGLINUX_SHADERS_EXTRACT_SLANG
 
+# REG's own presets (files/, same layout as glsl-shaders): copied into the
+# extracted tree so the manifest lists them like any upstream preset.
+# crt/crt-mali*: crt-pi with its parameters baked in, for Mali-400/450.
+define REGLINUX_SHADERS_ADD_REG_PRESETS
+	cp -r $(REGLINUX_SHADERS_PKGDIR)/files/. $(@D)/
+endef
+REGLINUX_SHADERS_POST_EXTRACT_HOOKS += REGLINUX_SHADERS_ADD_REG_PRESETS
+
 define REGLINUX_SHADERS_INSTALL_TARGET_CMDS
 	mkdir -p $(REGLINUX_SHADERS_DESTDIR)
 	$(HOST_DIR)/bin/python3 $(REGLINUX_SHADERS_PKGDIR)/curate-install.py \

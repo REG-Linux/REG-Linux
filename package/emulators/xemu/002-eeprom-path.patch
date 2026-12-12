@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] eeprom path
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/35547d17fc
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 35547d17fc (2021-03-07), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/ui/xemu-settings.cc b/ui/xemu-settings.cc
 index ae380fb..3962ed1 100644
 --- a/ui/xemu-settings.cc

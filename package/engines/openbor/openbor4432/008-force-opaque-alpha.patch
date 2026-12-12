@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] force opaque alpha
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 7e3661c692 (2026-07-14), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/sdl/video.c b/sdl/video.c
 index 50a893b..6f23c49 100644
 --- a/sdl/video.c

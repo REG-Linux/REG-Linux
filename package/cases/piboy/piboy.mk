@@ -13,11 +13,15 @@ define PIBOY_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/usr/bin
 	mkdir -p $(TARGET_DIR)/usr/share/piboy
 
-	$(INSTALL) -D -m 0755 $(BR2_EXTERNAL_PIBOY_PATH)/piboy_fan_ctrl.py      $(TARGET_DIR)/usr/bin/piboy_fan_ctrl.py
-	$(INSTALL) -D -m 0755 $(BR2_EXTERNAL_PIBOY_PATH)/piboy_aud_ctrl.py      $(TARGET_DIR)/usr/bin/piboy_aud_ctrl.py
-	$(INSTALL) -D -m 0755 $(BR2_EXTERNAL_PIBOY_PATH)/piboy_power_ctrl.py    $(TARGET_DIR)/usr/bin/piboy_power_ctrl.py
+	$(INSTALL) -D -m 0755 $(@D)/piboy-ctrl                                  $(TARGET_DIR)/usr/bin/piboy-ctrl
 	cp -a $(BR2_EXTERNAL_PIBOY_PATH)/fan.ini                                $(TARGET_DIR)/usr/share/piboy/fan.ini
 endef
+
+define PIBOY_BUILD_CTRL
+	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_LDFLAGS) -Wall -Wextra \
+		-o $(@D)/piboy-ctrl $(BR2_EXTERNAL_PIBOY_PATH)/piboy-ctrl.c
+endef
+PIBOY_POST_BUILD_HOOKS += PIBOY_BUILD_CTRL
 
 $(eval $(kernel-module))
 $(eval $(generic-package))

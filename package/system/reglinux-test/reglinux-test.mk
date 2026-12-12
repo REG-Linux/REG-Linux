@@ -14,7 +14,7 @@ REGLINUX_TEST_TARGET_SHARE = $(TARGET_DIR)/usr/share/reglinux-test
 REGLINUX_TEST_WL_PROBE_SRC = $(REGLINUX_TEST_SRC_DIR)/wl-probe
 
 # wl-probe is optional — only built/installed when the target has Wayland.
-# Bare-KMS boards (a133, cha, de10nano, jz4770, mini) skip it cleanly.
+# Bare-KMS boards (a133, cha, de10nano, jz4770) skip it cleanly.
 ifeq ($(BR2_PACKAGE_REGLINUX_TEST_WL_PROBE),y)
 REGLINUX_TEST_DEPENDENCIES += wayland wayland-protocols host-wayland
 

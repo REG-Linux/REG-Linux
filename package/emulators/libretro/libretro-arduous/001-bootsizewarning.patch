@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] bootsizewarning
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/0753865b2e
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 0753865b2e (2022-12-27), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/arduous/arduous.cpp b/src/arduous/arduous.cpp
 index 607adfa..7c36ff4 100644
 --- a/src/arduous/arduous.cpp

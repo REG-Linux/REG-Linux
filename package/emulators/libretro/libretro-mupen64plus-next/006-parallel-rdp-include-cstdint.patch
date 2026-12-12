@@ -1,0 +1,25 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] parallel-rdp: include <cstdint> for uintptr_t
+
+aligned_alloc.cpp uses uintptr_t without including <cstdint>. glibc's
+headers pull it in through <stdlib.h>, musl's do not, so the build
+fails on musl targets that enable ParaLLEl-RDP:
+
+  aligned_alloc.cpp:46:5: error: 'uintptr_t' was not declared in this scope
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+ mupen64plus-video-paraLLEl/parallel-rdp/util/aligned_alloc.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/mupen64plus-video-paraLLEl/parallel-rdp/util/aligned_alloc.cpp b/mupen64plus-video-paraLLEl/parallel-rdp/util/aligned_alloc.cpp
+--- a/mupen64plus-video-paraLLEl/parallel-rdp/util/aligned_alloc.cpp
++++ b/mupen64plus-video-paraLLEl/parallel-rdp/util/aligned_alloc.cpp
+@@ -23,6 +23,7 @@
+ #include "aligned_alloc.hpp"
+ #include <stdlib.h>
+ #include <string.h>
++#include <cstdint>
+ #ifdef _WIN32
+ #include <malloc.h>
+ #endif

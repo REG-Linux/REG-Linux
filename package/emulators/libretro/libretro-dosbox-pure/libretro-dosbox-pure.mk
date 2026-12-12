@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBRETRO_DOSBOX_PURE_VERSION = 1.0-preview7
+LIBRETRO_DOSBOX_PURE_VERSION = 1.0-preview8
 LIBRETRO_DOSBOX_PURE_SITE = https://codeberg.org/schelling/dosbox-pure
 LIBRETRO_DOSBOX_PURE_SITE_METHOD = git
 LIBRETRO_DOSBOX_PURE_LICENSE = GPLv2
@@ -33,6 +33,16 @@ else ifeq ($(BR2_arm),y)
 LIBRETRO_DOSBOX_PURE_EXTRA_ARGS = target=arm WITH_FAKE_SDL=1
 else ifeq ($(BR2_aarch64),y)
 LIBRETRO_DOSBOX_PURE_EXTRA_ARGS = target=arm64 WITH_FAKE_SDL=1
+endif
+
+# The dynrec cache is aligned to PAGESIZE (4096 unless defined) and then
+# mprotect'ed RWX: on a 16K kernel (asahi) that fails and the dynamic core
+# crashes. The Makefile sets -DPAGESIZE from `getconf PAGESIZE` only when the
+# build host itself is aarch64, so a cross build must pass it (MAKE_CPUFLAGS
+# seeds CPUFLAGS; REG's rpi flags are appended to it). Only on 16K/64K-page
+# boards (untested there yet; 4K boards keep the default 4096).
+ifneq ($(BR2_ARM64_PAGE_SIZE_16K)$(BR2_ARM64_PAGE_SIZE_64K),)
+LIBRETRO_DOSBOX_PURE_EXTRA_ARGS += MAKE_CPUFLAGS="-DPAGESIZE=$(REGLINUX_HOST_PAGE_SIZE)"
 endif
 
 define LIBRETRO_DOSBOX_PURE_BUILD_CMDS

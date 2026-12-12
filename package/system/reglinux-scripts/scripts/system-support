@@ -1,142 +1,143 @@
-#!/bin/sh
+#!/bin/dash
+
+# A support archive: the system's state, settings and logs, without
+# passwords, tokens or Wi-Fi keys. Prints the archive's path.
+#   system-support [output.tar.gz]
 
 GTMP="/tmp"
-DHOME="/userdata/system"
-V_ARCH=$(uname -m)
 
 # to be callable by any external tool
-if test $# -eq 1
-then
-    REPORTNAME=$(basename "$1" | sed -e s+'^\([^.]*\)\..*$'+'\1'+)
+if [ $# -eq 1 ]; then
+    REPORTNAME=$(basename "$1")
+    REPORTNAME=${REPORTNAME%%.*}
     OUTPUTFILE=$1
 else
-    REPORTNAME="reglinux-"$(system-version)"-support-"$(date +%Y%m%d%H%M%S)
+    REPORTNAME="reglinux-$(system-version)-support-$(date +%Y%m%d%H%M%S)"
     OUTPUTFILE="/userdata/saves/${REPORTNAME}.tar.gz"
 fi
 
 TMPDIR="${GTMP}/${REPORTNAME}"
+DSYSTEM="${TMPDIR}/system"
+DNET="${TMPDIR}/network"
+DJOYS="${TMPDIR}/joysticks"
+DCORE="${TMPDIR}/coredumps"
 
-f_cp() {
-    test -e "$1" && cp "$1" "$2"
-}
-
-d_cp() {
-    test -d "$1" && cp -pr "$1" "$2"
-}
-
-if mkdir "${TMPDIR}" && mkdir "${TMPDIR}/system" "${TMPDIR}/joysticks" "${TMPDIR}/lirc" "${TMPDIR}/coredumps"
-then
-    if ! cd "${TMPDIR}"
-    then
-	echo "Change directory failed" >&2
-	exit 1
-    fi
-else
+if ! mkdir "${TMPDIR}" || ! mkdir "${DSYSTEM}" "${DNET}" "${DJOYS}" "${DCORE}" "${TMPDIR}/lirc"; then
     echo "Reporting directory creation failed" >&2
     exit 1
 fi
+trap 'rm -rf "${TMPDIR}"' EXIT
+
+f_cp() {
+    [ -e "$1" ] && cp "$1" "$2"
+}
+
+d_cp() {
+    [ -d "$1" ] && cp -pr "$1" "$2"
+}
+
+# run <dir> <file> <command...>: its output, when the command exists
+run() {
+    DIR=$1 FILE=$2
+    shift 2
+    command -v "$1" > /dev/null 2>&1 && "$@" > "${DIR}/${FILE}" 2>&1
+}
+
+# drop the lines of the given files matching an (extended, lower-case) regex
+scrub() {
+    RE=$1
+    shift
+    for F in "$@"; do
+        [ -f "${F}" ] || continue
+        awk -v re="${RE}" 'tolower($0) !~ re' "${F}" > "${F}.tmp" && mv "${F}.tmp" "${F}"
+    done
+}
 
 # SYSTEM
-DSYSTEM="${TMPDIR}/system"
+run "${DSYSTEM}" dmesg.txt         dmesg
+run "${DSYSTEM}" lsmod.txt         lsmod
+run "${DSYSTEM}" ps.txt            ps -ef
+run "${DSYSTEM}" free.txt          free -m
+run "${DSYSTEM}" uptime.txt        uptime
+run "${DSYSTEM}" df.txt            df -h
+run "${DSYSTEM}" mounts.txt        cat /proc/mounts
+run "${DSYSTEM}" disks.txt         blkid
+run "${DSYSTEM}" lsblk.txt         lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MODEL,MOUNTPOINT
+run "${DSYSTEM}" lsusb.txt         lsusb -v
+run "${DSYSTEM}" lspci.txt         lspci
+run "${DSYSTEM}" lspci_v.txt       lspci -v
+run "${DSYSTEM}" bt-capabilities.txt hciconfig -a
+run "${DSYSTEM}" amixer.txt        amixer
+run "${DSYSTEM}" aplay-l.txt       aplay -l
+run "${DSYSTEM}" wireplumber.txt   wpctl status
+run "${DSYSTEM}" bios.txt          regmsg bios check --lines
+run "${DSYSTEM}" system.version    system-version
+run "${DSYSTEM}" system.info       system-info
+run "${DSYSTEM}" ldcache.txt       ldconfig -p
 
-dmesg 	         	> "${DSYSTEM}/dmesg.txt"
-lsmod 	         	> "${DSYSTEM}/lsmod.txt"
-ps    	         	> "${DSYSTEM}/ps.txt"
-df -h 	         	> "${DSYSTEM}/df.txt"
-netstat -tuan    	> "${DSYSTEM}/netstat.txt"
-lsusb -v         	> "${DSYSTEM}/lsusb.txt" 2>/dev/null
-command -v tvservice >/dev/null && tvservice -m CEA 	> "${DSYSTEM}/tvservice-CEA.txt"
-command -v tvservice >/dev/null && tvservice -m DMT 	> "${DSYSTEM}/tvservice-DMT.txt"
-ifconfig -a             > "${DSYSTEM}/ifconfig.txt"
-lspci                   > "${DSYSTEM}/lspci.txt"
-lspci -v                > "${DSYSTEM}/lspci_v.txt"
-hciconfig -a            > "${DSYSTEM}/bt-capabilities.txt"
-amixer                  > "${DSYSTEM}/amixer.txt"
-aplay -l                > "${DSYSTEM}/aplay-l.txt"
-command -v glxinfo >/dev/null && glxinfo    > "${DSYSTEM}/glxinfo.txt"
-command -v xrandr  >/dev/null && xrandr     > "${DSYSTEM}/xrandr.txt"
-blkid                   > "${DSYSTEM}/disks.txt"
-wpctl status            > "${DSYSTEM}/wireplumber.txt"
-connmanctl technologies > "${DSYSTEM}/connman-technologies.txt"
-connmanctl services     > "${DSYSTEM}/connman-services.txt"
-regmsg bios check --lines > "${DSYSTEM}/bios.txt"
-system-version          > "${DSYSTEM}/system.version"
-system-info             > "${DSYSTEM}/system.info"
-ldconfig -p             > "${DSYSTEM}/ldcache.txt"
-# get xrandr provider if x86 system only
-if [ "${V_ARCH}" = "x86" -o "${V_ARCH}" = "x86_64" ]; then
-    xrandr --listproviders  > "${DSYSTEM}/xrandr-providers.txt"
-fi
-f_cp /boot/boot/system.board                                        "${DSYSTEM}"
-f_cp /boot/config.txt                                               "${DSYSTEM}"
-f_cp /userdata/system/system.conf                                   "${DSYSTEM}"
-d_cp /userdata/system/logs                                          "${DSYSTEM}"
-f_cp /var/log/messages                                              "${DSYSTEM}"
-f_cp /userdata/system/configs/regstation/rs_settings.json      "${DSYSTEM}"
-f_cp /userdata/system/configs/regstation/rs_log.txt           "${DSYSTEM}"
+# the displays, from the compositor
+[ -f /etc/profile.d/04-sway.sh ] && . /etc/profile.d/04-sway.sh
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/0}"
+[ -n "${SWAYSOCK}" ] && [ -S "${SWAYSOCK}" ] && run "${DSYSTEM}" sway-outputs.txt swaymsg -t get_outputs
+run "${DSYSTEM}" wayland-info.txt  wayland-info
+
+f_cp /boot/boot/system.board                                  "${DSYSTEM}"
+f_cp /boot/config.txt                                         "${DSYSTEM}"
+f_cp /boot/system-boot.conf                                   "${DSYSTEM}"
+f_cp /userdata/system/system.conf                             "${DSYSTEM}"
+f_cp /userdata/system/configs/regstation/rs_settings.json     "${DSYSTEM}"
 f_cp /userdata/system/configs/regstation/gamecontrollerdb.txt "${DSYSTEM}"
-f_cp /boot/system-boot.conf                                         "${DSYSTEM}"
-f_cp /var/log/Xorg.0.log                                            "${DSYSTEM}"
-f_cp /var/log/bluetooth-agent.log                                   "${DSYSTEM}"
-# Emulator output. /userdata/system/logs is copied wholesale above, but /var/log
-# is picked file by file, so anything landing there has to be named or it is
-# silently absent from every support archive.
-f_cp /var/log/regmsgd.log                                           "${DSYSTEM}"
-f_cp /var/log/scummvm.log                                           "${DSYSTEM}"
-d_cp /var/log/regmsg                                                "${DSYSTEM}"
+f_cp /var/log/messages                                        "${DSYSTEM}"
+f_cp /var/log/regmsgd.log                                     "${DSYSTEM}"
+f_cp /var/log/scummvm.log                                     "${DSYSTEM}"
+f_cp /var/log/iwd.log                                         "${DSYSTEM}"
+f_cp /var/log/bluetooth-agent.log                             "${DSYSTEM}"
+f_cp /var/log/Xorg.0.log                                      "${DSYSTEM}"
+f_cp /var/run/boot.log                                        "${DSYSTEM}"
+d_cp /var/log/regmsg                                          "${DSYSTEM}"
+d_cp /userdata/system/logs                                    "${DSYSTEM}"
 
-# boot.log
-if [ -f /var/run/boot.log ]; then
-    f_cp /var/run/boot.log                                     "${DSYSTEM}"
-fi
+# core dumps: their own folder (they sit in the logs)
+for C in "${DSYSTEM}/logs/core."*; do
+    [ -e "${C}" ] && mv "${C}" "${DCORE}"
+done
 
-# clear passwords
-# filter some dangerous options (may include some path with /userdata)
-sed -i -e s+"^.*password.*$"+""+gI "${DSYSTEM}/logs/"*.log
-sed -i -e s+"^.*password.*$"+""+gI "${DSYSTEM}/regmsg/"*.log "${DSYSTEM}/scummvm.log" 2>/dev/null
-sed -i -e s+"^.*user.*$"+""+gI "${DSYSTEM}/rs_settings.json"
-sed -i -e s+"^.*pass.*$"+""+gI "${DSYSTEM}/rs_settings.json"
-sed -i -e s+"^.*wifi.*$"+""+gI "${DSYSTEM}/system.conf"
-sed -i -e s+"^.*retroachievements.*$"+""+gI "${DSYSTEM}/system.conf"
-sed -i -e s+"^.*password.*$"+""+gI "${DSYSTEM}/system.conf"
-sed -i -e s+"^.*token.*$"+""+gI "${DSYSTEM}/system.conf"
-sed -i -e s+"^.*wifi.*$"+""+gI "${DSYSTEM}/system-boot.conf"
-sed -i -e s+"^.*retroachievements.*$"+""+gI "${DSYSTEM}/system-boot.conf"
-sed -i -e s+"^.*password.*$"+""+gI "${DSYSTEM}/system-boot.conf"
-sed -i -e s+"^.*token.*$"+""+gI "${DSYSTEM}/system-boot.conf"
+# NETWORK (iwd and the kernel's view; dhcpcd for wired)
+run "${DNET}" ip-addr.txt          ip addr
+run "${DNET}" ip-route.txt         ip route
+run "${DNET}" netstat.txt          netstat -tuan
+run "${DNET}" iw-dev.txt           iw dev
+run "${DNET}" iwd-devices.txt      iwctl device list
+run "${DNET}" iwd-stations.txt     iwctl station list
 
-# Emulators configs
-#d_cp /userdata/system/configs                           "${TMPDIR}/configs", disabled, too big
-
-# joysticks
-DJOYS="${TMPDIR}/joysticks"
+# JOYSTICKS
 find /dev/input > "${DJOYS}/inputs.txt"
-for J in /dev/input/event*
-do
-    N=$(basename ${J})
-    evtest --info "${J}"          > "${DJOYS}/evtest.${N}.txt"
-    udevadm info -q all -n "${J}" > "${DJOYS}/udevadm.${N}.txt"
+for J in /dev/input/event*; do
+    [ -e "${J}" ] || continue
+    N=${J##*/}
+    run "${DJOYS}" "evtest.${N}.txt"  evtest --info "${J}"
+    run "${DJOYS}" "udevadm.${N}.txt" udevadm info -q all -n "${J}"
 done
-sdl2-jstest -l > "${DJOYS}/sdl2-jstest.txt"
-cp "/var/run/sinden/p"*"/sinden-"*".log" "${DJOYS}" 2>/dev/null
-
-# lirc
-DLIRC="${TMPDIR}/lirc"
-f_cp "${DHOME}/.config/lirc/lircd.conf" "${DLIRC}"
-
-# core dumps
-DCORE="${TMPDIR}/coredumps"
-for C in /userdata/system/logs/core.*
-do
-    f_cp "${C}" "${DCORE}"
+run "${DJOYS}" sdl2-jstest.txt     sdl2-jstest -l
+for S in /var/run/sinden/p*/sinden-*.log; do
+    f_cp "${S}" "${DJOYS}"
 done
 
-if ! (cd "${GTMP}" && tar cf -  "${REPORTNAME}" | gzip -c > "${OUTPUTFILE}")
-then
+# LIRC
+f_cp /userdata/system/.config/lirc/lircd.conf "${TMPDIR}/lirc"
+
+# secrets out of every text file
+grep -rlIiE 'pass|psk|token|secret|api.?key' "${DSYSTEM}" "${DNET}" | while read -r F; do
+    scrub 'pass|psk|token|secret|api.?key' "${F}"
+done
+scrub 'wifi|retroachievements' "${DSYSTEM}/system.conf" "${DSYSTEM}/system-boot.conf"
+scrub 'user' "${DSYSTEM}/rs_settings.json"
+
+if ! (cd "${GTMP}" && tar cf - "${REPORTNAME}" | gzip -c > "${OUTPUTFILE}"); then
     echo "Reporting zip creation failed" >&2
+    rm -f "${OUTPUTFILE}"
     exit 1
 fi
 
-rm -rf "${TMPDIR}"
 echo "${OUTPUTFILE}"
 exit 0

@@ -1,3 +1,12 @@
+From: Bryan Forbes <bryan@reigndropsfall.net>
+Subject: [PATCH] cross compile
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/6c6a0e5013
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 6c6a0e5013 (2025-04-11), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/codemp/rd-rend2/CMakeLists.txt b/codemp/rd-rend2/CMakeLists.txt
 index 786cf25..44ecef9 100644
 --- a/codemp/rd-rend2/CMakeLists.txt

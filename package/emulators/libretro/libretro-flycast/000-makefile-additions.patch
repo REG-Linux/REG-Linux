@@ -1,7 +1,13 @@
----
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] ---
+
  CMakeLists.txt | 30 ++++++++++++++++++++++++++++++
  1 file changed, 30 insertions(+)
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 6ad2288d37 (2024-07-21), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index f12f63b..9b95b8e 100644
 --- a/CMakeLists.txt

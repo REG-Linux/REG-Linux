@@ -1,4 +1,4 @@
-From: REG-Linux <cjom@reglinux.org>
+From: cjom <cjom@reglinux.org>
 Subject: [PATCH] outer.hh: include <cstdint> for uintptr_t
 
 GCC 16's libstdc++ no longer pulls <cstdint> in through <cstddef>, so

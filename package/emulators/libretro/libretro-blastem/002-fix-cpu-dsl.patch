@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix cpu dsl
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 59bf8fc731 (2025-02-07), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/z80.cpu	2025-02-04 07:28:20.000000000 +0100
 +++ b/z80.cpu	2025-02-07 15:28:21.393132891 +0100
 @@ -1544,7 +1544,7 @@

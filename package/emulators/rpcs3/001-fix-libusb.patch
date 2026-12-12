@@ -1,8 +1,16 @@
----
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] ---
+
  3rdparty/hidapi/hidapi/libusb/hid.c | 2 +-
  3rdparty/libusb/libusb.cmake        | 1 +
  2 files changed, 2 insertions(+), 1 deletion(-)
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/18b38e34cd
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 18b38e34cd (2019-07-29), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/3rdparty/hidapi/hidapi/libusb/hid.c b/3rdparty/hidapi/hidapi/libusb/hid.c
 index a20808cc2..33413c5d9 100644
 --- a/3rdparty/hidapi/hidapi/libusb/hid.c

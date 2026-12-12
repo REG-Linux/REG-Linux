@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] buildroot fixes
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 67aa827931 (2026-10-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/build.rs
 +++ b/build.rs
 @@ -153,11 +153,6 @@

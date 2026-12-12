@@ -1,7 +1,15 @@
----
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] ---
+
  retroarch.c | 30 ++++++++++++++++++++++++++++++
  1 file changed, 30 insertions(+)
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/966d53fde3
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 966d53fde3 (2020-01-21), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/retroarch.c b/retroarch.c
 index 1551e7c..dd307de 100644
 --- a/retroarch.c

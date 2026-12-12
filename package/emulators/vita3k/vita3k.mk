@@ -10,7 +10,7 @@ VITA3K_SITE_METHOD=git
 VITA3K_GIT_SUBMODULES=YES
 VITA3K_LICENSE = GPLv3
 VITA3K_DEPENDENCIES = sdl3 sdl3_image sdl3_ttf zlib libogg libvorbis
-VITA3K_DEPENDENCIES += boost python-ruamel-yaml fmt libcurl
+VITA3K_DEPENDENCIES += boost fmt libcurl
 
 VITA3K_SUPPORTS_IN_SOURCE_BUILD = NO
 

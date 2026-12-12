@@ -1,0 +1,25 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Let the build pass the shader compiler for the host shaders.
+
+When cross-compiling, the glslang-standalone target is a target binary
+and cannot run on the build machine (and here CMake ended up running a
+bare "glslang-standalone" that is not on PATH). Accept
+-DGLSLANG_COMPILER_HOST=<path> and use it when given.
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit c2d67c727b (2026-12-11), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/src/video_core/host_shaders/CMakeLists.txt
++++ b/src/video_core/host_shaders/CMakeLists.txt
+@@ -1,7 +1,9 @@
+ # SPDX-FileCopyrightText: Copyright 2023 Citra Emulator Project
+ # SPDX-License-Identifier: GPL-2.0-or-later
+ 
+-if (TARGET glslang-standalone)
++if (GLSLANG_COMPILER_HOST)
++    set(GLSLANG_COMPILER ${GLSLANG_COMPILER_HOST})
++elseif (TARGET glslang-standalone)
+     set(GLSLANG_COMPILER glslang-standalone)
+ elseif (TARGET glslang::glslang-standalone)
+     set(GLSLANG_COMPILER glslang::glslang-standalone)

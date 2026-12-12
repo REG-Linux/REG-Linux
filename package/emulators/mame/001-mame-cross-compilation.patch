@@ -1,4 +1,4 @@
-From: REG-Linux <cjom@reglinux.org>
+From: Romain TISSERAND <romain.tisserand@gmail.com>
 Subject: [PATCH] build: cross-compilation fixes
 
 Lets the MAME build be driven by an external toolchain: OVERRIDE_STRIP and
@@ -7,6 +7,10 @@ NO_USE_BGFX_KHRONOS switch, minimp3 HAVE_SSE guards, and an explicit emu.h
 include in drcfe.h for the no-precompiled-headers build.
 
 Refreshed against GroovyMAME 0.289 (all hunks previously applied with fuzz).
+
+Rebased by cjom for later MAME versions.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 
 --- a/3rdparty/minimp3/minimp3.h	2026-08-12 10:40:47.000000000 +0100
 +++ b/3rdparty/minimp3/minimp3.h	2026-08-13 21:28:00.509007579 +0100

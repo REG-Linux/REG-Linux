@@ -3,19 +3,21 @@
 #
 # Each rule runs the probe script with a targeted flag so only
 # the relevant feature is re-checked, not the full probe.
+# The probe's stdio goes to /dev/null: a background child that keeps
+# udev's pipe open makes udev wait for it (~0.6 s per event on RK3128).
 
 # Bluetooth controller appears/changes
 SUBSYSTEM=="bluetooth", ACTION=="add|change", \
-    RUN+="/bin/sh -c '/usr/bin/reg-compat-probe --bluetooth &'"
+    RUN+="/bin/sh -c '/usr/bin/reg-compat-probe --bluetooth </dev/null >/dev/null 2>&1 &'"
 
 # HDMI plug/unplug (DRM connector change)
 SUBSYSTEM=="drm", ACTION=="change", \
-    RUN+="/bin/sh -c '/usr/bin/reg-compat-probe --hdmi &'"
+    RUN+="/bin/sh -c '/usr/bin/reg-compat-probe --hdmi </dev/null >/dev/null 2>&1 &'"
 
 # USB device plugged in (gamepad, keyboard, etc.)
 SUBSYSTEM=="usb", ACTION=="add", ENV{DEVTYPE}=="usb_device", \
-    RUN+="/bin/sh -c '/usr/bin/reg-compat-probe --usb &'"
+    RUN+="/bin/sh -c '/usr/bin/reg-compat-probe --usb </dev/null >/dev/null 2>&1 &'"
 
 # Input device added (gamepad hotplug)
 SUBSYSTEM=="input", ACTION=="add", ENV{ID_INPUT_JOYSTICK}=="1", \
-    RUN+="/bin/sh -c '/usr/bin/reg-compat-probe --usb &'"
+    RUN+="/bin/sh -c '/usr/bin/reg-compat-probe --usb </dev/null >/dev/null 2>&1 &'"

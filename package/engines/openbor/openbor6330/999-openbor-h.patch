@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] openbor h
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/7d661a54bb
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 7d661a54bb (2021-01-09), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/engine/openbor.h	2021-01-09 12:13:04.330129976 +0100
 +++ b/engine/openbor.h	2021-01-09 12:13:40.230128756 +0100
 @@ -300,10 +300,6 @@

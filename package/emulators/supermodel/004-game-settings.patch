@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] game settings
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit af7092f8ed (2025-03-23), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Src/OSD/ConfigFile.h
 +++ b/Src/OSD/ConfigFile.h
 @@ -120,6 +120,163 @@

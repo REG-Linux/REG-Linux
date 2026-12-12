@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] enable v4l2 request ffmpeg 7.1.2
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/67fd6ab488
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 67fd6ab488 (2025-07-20), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -u -r --new-file --strip-trailing-cr a/MAINTAINERS b/MAINTAINERS
 --- a/MAINTAINERS	2025-09-14 21:20:09
 +++ b/MAINTAINERS	2025-10-07 14:22:56

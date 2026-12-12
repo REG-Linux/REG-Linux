@@ -1,8 +1,12 @@
 From 001-use-system-sdl3: Force use of system SDL3 instead of bundled version
+From: Romain TISSERAND <romain.tisserand@gmail.com>
 
 This patch forces CMake to find and use the system-installed SDL3
 instead of the bundled submodule version.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 9afe371d86 (2025-09-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index 90d32811f2..2f91d074d0 100644

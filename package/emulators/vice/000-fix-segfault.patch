@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix segfault
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 88a6de6181 (2025-02-08), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/arch/sdl/menu_screenshot.c	2025-12-26 05:35:09.865699906 +0100
 +++ b/src/arch/sdl/menu_screenshot.c	2025-12-26 05:35:41.746687824 +0100
 @@ -696,6 +696,8 @@

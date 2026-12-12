@@ -13,7 +13,7 @@ CGENIUS_GIT_SUBMODULES = YES
 CGENIUS_LICENSE = GPL-2.0
 CGENIUS_LICENSE_FILES = LICENSE
 CGENIUS_DEPENDENCIES += sdl2 sdl2_mixer sdl2_image sdl2_ttf
-CGENIUS_DEPENDENCIES += boost libcurl host-xxd python3-configobj
+CGENIUS_DEPENDENCIES += boost libcurl host-xxd
 
 ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
 CGENIUS_DEPENDENCIES += libbacktrace libexecinfo

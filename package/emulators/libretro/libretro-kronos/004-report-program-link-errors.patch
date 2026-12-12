@@ -1,4 +1,5 @@
-Report program link errors with glGetProgramInfoLog.
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Report program link errors with glGetProgramInfoLog.
 
 Ygl_printShaderError() / YglCommon_printShaderError() take a shader, but
 every link-failure path passed a *program* object.  glGetShaderiv() and
@@ -18,6 +19,10 @@ uninitialised read was reachable there via any GL error.
 Diagnostic only: it does not fix the link failure, it makes the driver say
 what the failure is.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit a9e9ef2514 (2026-08-20), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/yabause/src/core/video/opengl/common/src/common_glshader.c
 +++ b/yabause/src/core/video/opengl/common/src/common_glshader.c
 @@ -1828,9 +1828,31 @@

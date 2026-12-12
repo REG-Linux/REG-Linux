@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] nicerlaunch
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/f217a368bb
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit f217a368bb (2021-04-20), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Source/Core/DolphinQt/MainWindow.cpp b/Source/Core/DolphinQt/MainWindow.cpp
 index 20572d8..b79b2a7 100644
 --- a/Source/Core/DolphinQt/MainWindow.cpp

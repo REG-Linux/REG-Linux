@@ -1,9 +1,17 @@
----
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] ---
+
  src/CMakeLists.txt       | 5 +----
  src/vldp/vldp.h          | 2 ++
  src/vldp/vldp_internal.h | 1 -
  3 files changed, 3 insertions(+), 5 deletions(-)
 
+Link: https://github.com/batocera-linux/batocera.linux/commit/69521d61d3
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 69521d61d3 (2019-12-27), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
 index c0ddbc2..025eea0 100644
 --- a/src/CMakeLists.txt

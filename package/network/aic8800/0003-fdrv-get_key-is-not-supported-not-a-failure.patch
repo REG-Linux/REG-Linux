@@ -1,0 +1,33 @@
+From: Carlos Martins <cjom@reglinux.org>
+Subject: [PATCH] fdrv: get_key is not supported, not a failure
+
+get_key returned -1 (-EPERM). iwd's access point queries the group key's
+sequence counter with NL80211_CMD_GET_KEY right after adding a station
+and only carries on (counter from zero) on -EOPNOTSUPP; any other error
+deletes the station. Every client was added and deleted 0.7 ms later,
+before the 4-way handshake: no station could join an iwd hotspot.
+Report the query as unsupported.
+
+---
+--- a/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_main.c
++++ b/src/SDIO/driver_fw/driver/aic8800/aic8800_fdrv/rwnx_main.c
+@@ -2292,7 +2292,7 @@
+ {
+ 	RWNX_DBG(RWNX_FN_ENTRY_STR);
+ 
+-	return -1;
++	return -EOPNOTSUPP; /* no key sequence query in this firmware */
+ }
+ 
+ 
+--- a/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_main.c
++++ b/src/USB/driver_fw/drivers/aic8800/aic8800_fdrv/rwnx_main.c
+@@ -2833,7 +2833,7 @@
+ {
+     RWNX_DBG(RWNX_FN_ENTRY_STR);
+ 
+-    return -1;
++    return -EOPNOTSUPP; /* no key sequence query in this firmware */
+ }
+ 
+ 

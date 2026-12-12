@@ -1,1 +1,0 @@
-ACTION=="change", SUBSYSTEM=="drm", RUN+="/bin/dash /usr/bin/system-switch-screen-checker-delayed"

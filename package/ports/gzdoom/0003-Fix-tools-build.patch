@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Fix tools build
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/c15509e674
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit c15509e674 (2023-09-07), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2023-09-07 18:07:39.103274677 +0200
 +++ b/CMakeLists.txt	2023-09-07 18:15:22.709886362 +0200
 @@ -216,7 +216,6 @@ endmacro()

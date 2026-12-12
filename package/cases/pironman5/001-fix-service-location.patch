@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix service location
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/dad4876d58
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit dad4876d58 (2024-07-04), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/bin/pironman5 b/bin/pironman5
 index e68ccf122a..71080c975f 100644
 --- a/bin/pironman5

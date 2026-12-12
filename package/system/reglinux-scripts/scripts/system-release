@@ -1,0 +1,95 @@
+#!/bin/dash
+
+# The REG-Linux releases on GitHub, per board: a release need not carry every
+# board, so each board takes the newest release that has its files.
+#
+# Tags: stable YY.MM.P (marked latest), beta YY.MM.P-beta.N (prerelease, ahead
+# of the stable it leads to). Drafts are never used; prereleases only on the
+# beta channel (updates.type=beta).
+
+API="https://api.github.com/repos/REG-Linux/REG-Linux/releases?per_page=30"
+DOWNLOAD="https://github.com/REG-Linux/REG-Linux/releases/download"
+
+usage() {
+    echo "$0 upgrade [board]   the newest release newer than this system with boot-<board>.tar.zst" >&2
+    echo "$0 images            per board: board tag image size" >&2
+    echo "$0 url <tag> <file>  a release file's download address" >&2
+    exit 1
+}
+
+# 1 when the beta channel is on
+beta() {
+    [ "$(/usr/bin/regmsg systemconf getconfigkey updates.type 2> /dev/null)" = "beta" ] && echo 1 || echo 0
+}
+
+# one line per release file: tag, prerelease, name, size (tab separated)
+release_files() {
+    curl -A "system-release" -sfL "${API}" |
+        jq -r 'if type == "array" then .[] | select(.draft | not) | .tag_name as $t | (.prerelease | tostring) as $p
+               | .assets[] | "\($t)\t\($p)\t\(.name)\t\(.size)" else empty end'
+}
+
+# key(version): a fixed-width string that sorts versions in release order
+# (dev < beta.N < stable of the same YY.MM.P); "" when not a version.
+# YY.MM-dev / YY.MM-beta-N (the old scheme) count as YY.MM.0.
+AWK_KEY='
+function key(v,    base, rest, a, stage, n) {
+    if (match(v, /^[0-9]+\.[0-9]+\.[0-9]+/)) { base = substr(v, 1, RLENGTH); rest = substr(v, RLENGTH + 1) }
+    else if (match(v, /^[0-9]+\.[0-9]+/))    { base = substr(v, 1, RLENGTH) ".0"; rest = substr(v, RLENGTH + 1) }
+    else return ""
+    split(base, a, ".")
+    if (rest == "")                         { stage = 2; n = 0 }
+    else if (rest ~ /^-beta[.-][0-9]+$/)    { stage = 1; n = substr(rest, 7) + 0 }
+    else if (rest ~ /^-dev/)                { stage = 0; n = 0 }
+    else return ""
+    return sprintf("%04d%04d%04d%d%04d", a[1], a[2], a[3], stage, n)
+}'
+
+do_upgrade() {
+    board=${1:-$(cat /boot/boot/system.board 2> /dev/null)}
+    [ -n "${board}" ] || exit 12
+    installed=$(cut -d' ' -f1 /usr/share/reglinux/system.version 2> /dev/null)
+    tag=$(release_files | awk -F'\t' -v file="boot-${board}.tar.zst" -v installed="${installed}" -v beta="$(beta)" "${AWK_KEY}"'
+        $3 == file && (beta == 1 || $2 == "false") {
+            k = key($1)
+            if (k != "" && substr(k, 13, 1) != "0" && k > key(installed) && k > best) { best = k; tag = $1 }
+        }
+        END { if (tag != "") print tag }')
+    [ -n "${tag}" ] || exit 12
+    echo "${tag}"
+}
+
+# The image of a board: reglinux-[<target>-]<board>-<YY.MM.P>-<date>.img.gz.
+# Its board is the longest board of that release (from boot-<board>.tar.zst)
+# the name ends with, before the version.
+do_images() {
+    release_files | awk -F'\t' -v beta="$(beta)" "${AWK_KEY}"'
+        !(beta == 1 || $2 == "false") { next }
+        { k = key($1) }
+        k == "" || substr(k, 13, 1) == "0" { next }
+        $3 ~ /^boot-.*\.tar\.zst$/ { b = substr($3, 6, length($3) - 13); has[$1 SUBSEP b] = 1; boards[b] = 1; next }
+        $3 ~ /^reglinux-.*\.img\.gz$/ { n++; itag[n] = $1; iname[n] = $3; isize[n] = $4; ikey[n] = k }
+        END {
+            for (i = 1; i <= n; i++) {
+                if (!match(iname[i], /-[0-9]+\.[0-9]+(\.[0-9]+)?-[0-9]+\.img\.gz$/)) continue
+                head = substr(iname[i], 1, RSTART - 1)
+                found = ""
+                for (b in boards) {
+                    if (!has[itag[i] SUBSEP b] || length(b) <= length(found)) continue
+                    if (head == "reglinux-" b || substr(head, length(head) - length(b)) == "-" b) found = b
+                }
+                if (found != "" && ikey[i] > best[found]) { best[found] = ikey[i]; line[found] = found " " itag[i] " " iname[i] " " isize[i] }
+            }
+            for (b in line) print line[b]
+        }' | sort
+}
+
+case "$1" in
+    upgrade) do_upgrade "$2" ;;
+    images) do_images ;;
+    url)
+        [ $# -eq 3 ] || usage
+        echo "${DOWNLOAD}/$2/$3"
+        ;;
+    *) usage ;;
+esac

@@ -1,3 +1,12 @@
+From: digitalLumberjack <digitallumberjack@gmail.com>
+Subject: [PATCH] screenshotsdir
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/a0ee9a9487
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit a0ee9a9487 (2016-01-09), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/base/commandLine.cpp b/base/commandLine.cpp
 index 40e853f..dc1c5fa 100644
 --- a/base/commandLine.cpp

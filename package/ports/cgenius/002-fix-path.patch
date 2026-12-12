@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix path
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1803b4f473
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1803b4f473 (2023-04-15), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/GsKit/base/interface/FindFile.cpp b/GsKit/base/interface/FindFile.cpp
 index 212d4152bf..42271841c0 100644
 --- a/GsKit/base/interface/FindFile.cpp

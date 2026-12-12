@@ -38,7 +38,7 @@ XENIA_EDGE_LICENSE_FILE = LICENSE
 # of whether it was the root cause of wayland-scanner's codegen silently
 # producing nothing (see git history: first attempt just disabled
 # wxUSE_WAYLAND outright without pinning down why).
-XENIA_EDGE_DEPENDENCIES = python-toml host-clang libgtk3 sdl2 host-sdl2 xlib_libX11 xlib_libXext wayland wayland-protocols libxkbcommon
+XENIA_EDGE_DEPENDENCIES = host-clang libgtk3 sdl2 host-sdl2 xlib_libX11 xlib_libXext wayland wayland-protocols libxkbcommon
 # host-lld/host-llvm: edge's own CMakeLists.txt wants -flto=thin +
 # -fuse-ld=lld for Release by default (XENIA_ENABLE_LTO, see
 # CMakeLists.txt around XENIA_ENABLE_LTO - it self-wires
@@ -48,7 +48,7 @@ XENIA_EDGE_DEPENDENCIES = python-toml host-clang libgtk3 sdl2 host-sdl2 xlib_lib
 # ld.lld/llvm-ar/llvm-ranlib to actually resolve via PATH, which is what
 # these two dependencies exist for. Same gap as rpcs3/pcsx2 (see
 # package/emulators/rpcs3/rpcs3.mk's own host-lld/host-llvm comment) -
-# now that host-lld is wired through prebuild-llvm.sh's tarball harvest,
+# now that host-lld is wired through prebuild.sh llvm's tarball harvest,
 # dropped the --disable-lto workaround below.
 XENIA_EDGE_DEPENDENCIES += host-lld host-llvm
 
@@ -133,7 +133,7 @@ endif
 # $(@D)/.slang/<version>/, keyed on sys.platform/platform.machine() of
 # whatever runs this - the x86_64 build host, same on every board, not the
 # target arch). One more live network fetch mid-build, same as the
-# game-patches git clone in XENIA_EDGE_POST_PROCESS below.
+# game-patches git clone (now the xenia-edge-patches package).
 define XENIA_EDGE_BUILD_CMDS
 	cd $(@D) && ./xenia-build.py slang
 	cd $(@D) && \
@@ -158,38 +158,7 @@ define XENIA_EDGE_INSTALL_TARGET_CMDS
 	cp $(@D)/build/bin/Linux/Release/xenia_edge $(TARGET_DIR)/usr/bin/
 endef
 
-define XENIA_EDGE_POST_PROCESS
-	# get the latest patches - reusing xenia-canary's game-patches repo:
-	# edge's .toml patch format is unchanged from canary and edge does not
-	# maintain a separate patches project of its own.
-	#
-	# Non-fatal: this is optional supplementary content (per-game compat
-	# .toml overrides), not core xenia_edge functionality - confirmed the
-	# repo/branch itself is live (`git ls-remote
-	# https://github.com/xenia-canary/game-patches.git` resolves refs/
-	# heads/main fine), so a failure here at install-target time is the
-	# build container's own network egress at that specific moment, not a
-	# dead URL - matches other network fetches earlier in the same build
-	# (xenia-build.py slang, the package's own git source clone)
-	# succeeding while this raw git init/remote/pull sequence intermittently
-	# doesn't. Hard-failing the whole package over a missing patches
-	# directory isn't worth it; warn instead so it's visible without being
-	# fatal.
-	mkdir -p $(TARGET_DIR)/usr/share/xenia-edge/patches
-	mkdir -p $(@D)/temp
-	( cd $(@D)/temp && $(BR2_GIT) init && \
-	  $(BR2_GIT) remote add origin https://github.com/xenia-canary/game-patches.git && \
-	  $(BR2_GIT) config core.sparsecheckout true && \
-	  echo "patches/*.toml" >> .git/info/sparse-checkout && \
-	  GIT_TERMINAL_PROMPT=0 $(BR2_GIT) pull --depth=1 origin main && \
-	  mv -f patches/*.toml $(TARGET_DIR)/usr/share/xenia-edge/patches \
-	) || echo "WARNING: xenia-edge: could not fetch game-patches (network unavailable at install time) - shipping without them, rerun the build to retry"
-
-	# Clean up the temporary directory
-	rm -rf $(@D)/temp
-endef
-
-XENIA_EDGE_POST_INSTALL_TARGET_HOOKS = XENIA_EDGE_POST_PROCESS
+# The game patches come from the xenia-edge-patches package.
 
 # xenia-shader-cc is a build-time host tool (SPIR-V header codegen run
 # *during* the build itself, see cmake/XeniaHelpers.cmake) that must run

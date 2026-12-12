@@ -1,3 +1,12 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] gun mapping
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/4cc39ac5db
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 4cc39ac5db (2023-06-01), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/rpcs3/Emu/Cell/Modules/cellGem.cpp b/rpcs3/Emu/Cell/Modules/cellGem.cpp
 index 128ffd0..41170a4 100644
 --- a/rpcs3/Emu/Cell/Modules/cellGem.cpp

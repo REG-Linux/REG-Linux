@@ -1,3 +1,12 @@
+From: Gleb Mazovetskiy <glex.spb@gmail.com>
+Subject: [PATCH] Add option for tools only
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/f3c5e2d244
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit f3c5e2d244 (2022-11-07), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2023-07-12 09:46:32.433403667 +0200
 +++ b/CMakeLists.txt	2023-07-12 09:47:10.218043808 +0200
 @@ -20,6 +20,8 @@

@@ -1,5 +1,5 @@
 From 43b34a1324ae1227c60a5c647b0ae6a4e8ac8f6d Mon Sep 17 00:00:00 2001
-From: REG-Linux <cjom@reglinux.org>
+From: cjom <cjom@reglinux.org>
 Date: Tue, 29 Sep 2026 22:49:11 +0100
 Subject: [PATCH] GLES3: build GLideN64 against GLES-only headers
 

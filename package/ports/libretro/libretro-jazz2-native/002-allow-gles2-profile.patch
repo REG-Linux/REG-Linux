@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] allow gles2 profile
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 11f0399b1c (2026-08-31), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/cmake/ncine_options.cmake
 +++ b/cmake/ncine_options.cmake
 @@ -41,9 +41,17 @@

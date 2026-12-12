@@ -3,7 +3,12 @@
 # DuckStation Qt (AppImage) - Rolling release
 #
 ################################################################################
-DUCKSTATION_VERSION = v0.1-11894
+# Upstream keeps the Linux AppImages only on the rolling "latest" tag: the
+# numbered v0.1-NNNNN releases lose them after a few days (v0.1-11894 and
+# v0.1-12777 now carry only Windows/macOS files), so a pinned tag 404s.
+# Moving target: no hash possible. DUCKSTATION_REFRESH_APPIMAGE below fetches
+# a fresh copy on every download step; the DL_DIR copy is only a fallback.
+DUCKSTATION_VERSION = latest
 ifeq ($(BR2_arm),y)
 DUCKSTATION_SOURCE = DuckStation-armhf.AppImage
 else ifeq ($(BR2_aarch64),y)
@@ -15,6 +20,25 @@ DUCKSTATION_SOURCE = DuckStation-x64-SSE2.AppImage
 endif
 DUCKSTATION_SITE = https://github.com/stenzek/duckstation/releases/download/$(DUCKSTATION_VERSION)
 DUCKSTATION_LICENSE = CC-BY-NC-ND
+
+# Buildroot skips the download when the file is already in DL_DIR, which
+# would keep a stale AppImage forever (the file name never changes). Fetch
+# a fresh copy first and swap it in only when the download succeeded; on
+# failure keep the cached copy (or let the normal download report the error
+# when there is none).
+define DUCKSTATION_REFRESH_APPIMAGE
+	mkdir -p $(DUCKSTATION_DL_DIR)
+	if $(call qstrip,$(BR2_WGET)) -O $(DUCKSTATION_DL_DIR)/.$(DUCKSTATION_SOURCE).new \
+		$(DUCKSTATION_SITE)/$(DUCKSTATION_SOURCE) && \
+		test -s $(DUCKSTATION_DL_DIR)/.$(DUCKSTATION_SOURCE).new; then \
+		mv -f $(DUCKSTATION_DL_DIR)/.$(DUCKSTATION_SOURCE).new \
+			$(DUCKSTATION_DL_DIR)/$(DUCKSTATION_SOURCE); \
+	else \
+		rm -f $(DUCKSTATION_DL_DIR)/.$(DUCKSTATION_SOURCE).new; \
+		echo "duckstation: download failed, using the DL_DIR copy if any"; \
+	fi
+endef
+DUCKSTATION_PRE_DOWNLOAD_HOOKS += DUCKSTATION_REFRESH_APPIMAGE
 
 define DUCKSTATION_EXTRACT_CMDS
         mkdir -p $(@D) && \

@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix vulakan and x11
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/9dcc55a975
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 9dcc55a975 (2024-07-31), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/meson.build b/src/meson.build
 index 03319831c8..3af714a6bb 100644
 --- a/src/meson.build

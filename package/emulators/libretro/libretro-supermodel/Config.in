@@ -3,6 +3,8 @@ config BR2_PACKAGE_LIBRETRO_SUPERMODEL
 
 	depends on BR2_INSTALL_LIBSTDCPP
 	depends on (BR2_PACKAGE_HAS_LIBGLES || BR2_PACKAGE_HAS_LIBGL)
+	# the desktop-GL build (Legacy3D) includes GL/glu.h
+	select BR2_PACKAGE_LIBGLU if BR2_PACKAGE_HAS_DESKTOP_OPENGL
       help
         A libretro Sega Model 3 arcade emulator core.
 

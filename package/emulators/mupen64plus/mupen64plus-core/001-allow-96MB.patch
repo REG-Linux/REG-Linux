@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] allow 96MB
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/bfa2d1c42c
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit bfa2d1c42c (2023-12-25), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/device/cart/cart_rom.c b/src/device/cart/cart_rom.c
 index 86657df1ff..64233b7548 100644
 --- a/src/device/cart/cart_rom.c

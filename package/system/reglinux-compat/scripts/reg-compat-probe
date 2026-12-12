@@ -12,14 +12,10 @@
 #   reg-compat-probe --suspend    # mark suspend as working (called on resume)
 #   reg-compat-probe --usb        # re-probe USB
 
-# Opt-out: if user sets compat.reporting=0 in system.conf, do nothing
+# Opt-in: nothing unless SEND COMPATIBILITY DATA is on (compat.reporting=1)
 CONF_FILE="/userdata/system/system.conf"
-if [ -f "$CONF_FILE" ]; then
-    OPT_OUT=$(awk -F= '/^[[:space:]]*compat\.reporting[[:space:]]*=/ { gsub(/[[:space:]]/, "", $2); print $2 }' "$CONF_FILE")
-    if [ "$OPT_OUT" = "0" ]; then
-        exit 0
-    fi
-fi
+OPT_IN=$(awk -F= '/^[[:space:]]*compat\.reporting[[:space:]]*=/ { gsub(/[[:space:]]/, "", $2); print $2 }' "$CONF_FILE" 2> /dev/null)
+[ "$OPT_IN" = "1" ] || exit 0
 
 REPORT_FILE="/userdata/system/.compat-report.json"
 BOARD_FILE="/boot/boot/system.board"

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] bump extern osg
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 419abd74a7 (2024-06-05), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/extern/CMakeLists.txt	2023-08-08 11:23:20.000000000 +0200
 +++ b/extern/CMakeLists.txt	2024-06-05 22:22:11.111486917 +0200
 @@ -150,8 +150,8 @@

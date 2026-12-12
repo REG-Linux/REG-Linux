@@ -1,7 +1,10 @@
 config BR2_PACKAGE_DUCKSTATION
     bool "duckstation"
     depends on BR2_x86_64 || BR2_arm || BR2_aarch64
-    # TODO depends on what else ? Qt ? GL ? Vulkan ?
+    # The AppImage bundles most of its libraries but loads these two from
+    # the system (ldd over the extracted AppImage, release of 2026-12).
+    select BR2_PACKAGE_GMP
+    select BR2_PACKAGE_LIBGPG_ERROR
 
     help
       DuckStation - PlayStation 1, aka. PSX Emulator

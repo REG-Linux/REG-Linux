@@ -1,0 +1,85 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] rtl8733bu: build for Linux 7.3 (cfg80211 allocates the cookie)
+
+Since Linux 7.3, cfg80211 allocates the cookie for remain_on_channel()
+and mgmt_tx() itself and passes it in by value, instead of the driver
+generating one and returning it through a u64 pointer. The old
+signatures no longer match struct cfg80211_ops:
+
+  ioctl_cfg80211.c: error: initialization of 'int (*)(..., unsigned int,
+  u64, const u8 *)' from incompatible pointer type 's32 (*)(...,
+  unsigned int, u64 *, const u8 *)'
+
+On 7.3+ take the cookie by value, point the existing local "cookie"
+pointer at it so the rest of each function (ready_on_channel, the roch
+command, the tx status report) keeps using the same value, and skip the
+driver's own cookie generation. Older kernels are unchanged.
+
+Upstream (Charliechen114514/rtl8733bu-linux-driver) has no 7.3 support yet.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/os_dep/linux/ioctl_cfg80211.c b/os_dep/linux/ioctl_cfg80211.c
+index 9ea7155..7c41a69 100644
+--- a/os_dep/linux/ioctl_cfg80211.c
++++ b/os_dep/linux/ioctl_cfg80211.c
+@@ -7762,12 +7762,20 @@ static s32 cfg80211_rtw_remain_on_channel(struct wiphy *wiphy,
+ #if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 8, 0))
+ 	enum nl80211_channel_type channel_type,
+ #endif
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
++	unsigned int duration, u64 cookie_in
++#else
+ 	unsigned int duration, u64 *cookie
++#endif
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 2, 0))
+ 	, const u8 *rx_addr
+ #endif
+ 	)
+ {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
++	/* 7.3+: cfg80211 allocates the cookie and passes it in by value */
++	u64 *cookie = &cookie_in;
++#endif
+ 	s32 err = 0;
+ 	u8 remain_ch = (u8) ieee80211_frequency_to_channel(channel->center_freq);
+ 	_adapter *padapter = NULL;
+@@ -7812,7 +7820,9 @@ static s32 cfg80211_rtw_remain_on_channel(struct wiphy *wiphy,
+ #endif
+ #endif
+ 
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0))
+ 	*cookie = ATOMIC_INC_RETURN(&prochinfo->ro_ch_cookie_gen);
++#endif
+ 
+ 	RTW_INFO(FUNC_ADPT_FMT"%s ch:%u duration:%d, cookie:0x%llx\n"
+ 		, FUNC_ADPT_ARG(padapter), wdev == wiphy_to_pd_wdev(wiphy) ? " PD" : ""
+@@ -8361,8 +8371,16 @@ static int cfg80211_rtw_mgmt_tx(struct wiphy *wiphy,
+ #else
+ 	struct cfg80211_mgmt_tx_params *params,
+ #endif
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
++	u64 cookie_in)
++#else
+ 	u64 *cookie)
++#endif
+ {
++#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 3, 0))
++	/* 7.3+: cfg80211 allocates the cookie and passes it in by value */
++	u64 *cookie = &cookie_in;
++#endif
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 14, 0)) || defined(COMPAT_KERNEL_RELEASE)
+ 	struct ieee80211_channel *chan = params->chan;
+ 	const u8 *buf = params->buf;
+@@ -8446,8 +8464,10 @@ static int cfg80211_rtw_mgmt_tx(struct wiphy *wiphy,
+ 	dvobj = adapter_to_dvobj(padapter);
+ 	pwdev_priv = adapter_wdev_data(padapter);
+ 
+-	/* cookie generation */
++	/* cookie generation (7.3+: cfg80211 already allocated it) */
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 3, 0))
+ 	*cookie = pwdev_priv->mgmt_tx_cookie++;
++#endif
+ 
+ #ifdef CONFIG_DEBUG_CFG80211
+ 	RTW_INFO(FUNC_ADPT_FMT"%s len=%zu, ch=%d"

@@ -3,7 +3,7 @@
 # libretro-gearcoleco
 #
 ################################################################################
-LIBRETRO_GEARCOLECO_VERSION = 1.7.4
+LIBRETRO_GEARCOLECO_VERSION = 1.8.2
 LIBRETRO_GEARCOLECO_SITE = $(call github,drhelius,Gearcoleco,$(LIBRETRO_GEARCOLECO_VERSION))
 LIBRETRO_GEARCOLECO_LICENSE = GPLv3
 
@@ -14,6 +14,9 @@ LIBRETRO_GEARCOLECO_PLATFORM += rpi1
 
 else ifeq ($(BR2_cortex_a7),y)
 LIBRETRO_GEARCOLECO_PLATFORM += classic_armv7_a7
+
+else ifeq ($(BR2_cortex_a53)$(BR2_aarch64),yy)
+LIBRETRO_GEARCOLECO_PLATFORM += rpi3_64
 
 else ifeq ($(BR2_cortex_a53),y)
 LIBRETRO_GEARCOLECO_PLATFORM += rpi3

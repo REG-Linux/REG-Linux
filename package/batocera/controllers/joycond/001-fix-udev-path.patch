@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix udev path
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/c8474bf49d
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit c8474bf49d (2022-12-23), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/udev/89-joycond.rules b/udev/89-joycond.rules
 index b931ec2..bbfb084 100644
 --- a/udev/89-joycond.rules

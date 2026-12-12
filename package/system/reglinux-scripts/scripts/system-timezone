@@ -28,6 +28,8 @@ function tz_get() {
 }
 
 function tz_set() {
+	# regmsgd keeps it in /boot/system-boot.conf and applies it as it saves it
+	[ -f "/usr/share/zoneinfo/$1" ] || return 1
 	/usr/bin/regmsg systemconf setconfigkey /userdata/system/system.conf system.timezone "$1"
 }
 

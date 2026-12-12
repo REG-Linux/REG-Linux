@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-BIGPEMU_VERSION = v121
+BIGPEMU_VERSION = v1221
 BIGPEMU_SITE = https://www.richwhitehouse.com/jaguar/builds
 
 # x86_64 native builds
@@ -23,6 +23,8 @@ BIGPEMU_SOURCE = BigPEmu_$(BIGPEMU_ARCH)_$(BIGPEMU_VERSION).tar.gz
 define BIGPEMU_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/usr/bigpemu
 	cp -pr $(@D)/* $(TARGET_DIR)/usr/bigpemu/
+	# regmsg finds an installed emulator by its name in /usr/bin
+	ln -sf ../bigpemu/bigpemu $(TARGET_DIR)/usr/bin/bigpemu
 endef
 
 $(eval $(generic-package))

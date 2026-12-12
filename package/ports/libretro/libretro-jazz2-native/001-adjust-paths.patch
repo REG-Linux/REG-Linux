@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] adjust paths
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 6b3e34e7f0 (2024-11-26), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Sources/Jazz2/ContentResolver.cpp b/Sources/Jazz2/ContentResolver.cpp
 index 1b3fa52ce9..7d79a9505f 100644
 --- a/Sources/Jazz2/ContentResolver.cpp

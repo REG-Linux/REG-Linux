@@ -12,16 +12,17 @@ LIBRETRO_SUPERMODEL_PLATFORM = $(LIBRETRO_PLATFORM)
 LIBRETRO_SUPERMODEL_DEPENDENCIES += zlib
 LIBRETRO_SUPERMODEL_TARGET_LDFLAGS = $(TARGET_LDFLAGS)
 
-# REG: Right now, let's enforce GLES3 everywhere
-# Desktop GL path (with Legacy3D) only with GL+XWayland
-#ifeq ($(BR2_PACKAGE_HAS_LIBGL)$(BR2_PACKAGE_REGLINUX_XWAYLAND),yy)
-#LIBRETRO_SUPERMODEL_DEPENDENCIES += libgl libglu
-#LIBRETRO_SUPERMODEL_PLATFORM = unix
-# Use GLES3/New3D renderer on ARM platforms (no GLU needed),
-#else
-ifeq ($(BR2_PACKAGE_HAS_LIBGLES),y)
+# Same GL/GLES split as RetroArch (retroarch.mk keys off HAS_DESKTOP_OPENGL):
+# a GLES3 core in a desktop-GL RetroArch fails with "Requesting OpenGLES3
+# context, but RetroArch is compiled against OpenGL".
+ifeq ($(BR2_PACKAGE_HAS_DESKTOP_OPENGL),y)
+LIBRETRO_SUPERMODEL_DEPENDENCIES += libgl libglu
+# platform=unix adds the host's -I/usr/include unless CROSS_COMPILE is set
+# (passed in the build command).
+LIBRETRO_SUPERMODEL_PLATFORM = unix
+else ifeq ($(BR2_PACKAGE_HAS_LIBGLES),y)
+# GLES3/New3D renderer (no GLU needed)
 LIBRETRO_SUPERMODEL_DEPENDENCIES += libgles
-# What a ugly hack
 LIBRETRO_SUPERMODEL_PLATFORM = aarch64
 endif
 
@@ -31,6 +32,7 @@ define LIBRETRO_SUPERMODEL_BUILD_CMDS
 	    $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
 	    LD="$(TARGET_CXX)" -C $(@D) -f Makefile \
 	    platform="$(LIBRETRO_SUPERMODEL_PLATFORM)" \
+	    CROSS_COMPILE="$(TARGET_CROSS)" \
 	    GIT_VERSION="-$(shell echo $(LIBRETRO_SUPERMODEL_VERSION) | cut -c 1-7)"
 endef
 

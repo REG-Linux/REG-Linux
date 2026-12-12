@@ -3,7 +3,7 @@
 # WildMIDI
 #
 ################################################################################
-WILDMIDI_VERSION = wildmidi-0.5.0
+WILDMIDI_VERSION = wildmidi-0.5.1
 WILDMIDI_SITE =  $(call github,Mindwerks,wildmidi,$(WILDMIDI_VERSION))
 WILDMIDI_LICENSE = LGPLv3
 WILDMIDI_INSTALL_STAGING = YES

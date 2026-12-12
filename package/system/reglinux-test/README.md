@@ -1,5 +1,12 @@
 # reglinux-test
 
+> **Disabled, to be rewritten.** The package `depends on BR2_BROKEN` so no
+> board builds it. It is the only thing that needed python3 + pyyaml +
+> pillow on boards without PortMaster. Plan: rewrite in Rust, probably as
+> a `regmsg test` subcommand (it already drives regmsg, regstation and
+> libra_test only through their CLIs). See [Rewrite](#rewrite) below. The
+> Python sources stay here as the reference until then.
+
 System-level test + fuzz harness for REG-Linux. Black-box: spawns existing
 CLIs only (`regmsg`, `regstation`, `libra_test`, `/dev/uinput`). No socket
 re-implementation, no FFI.
@@ -256,7 +263,7 @@ Buildroot package: `BR2_PACKAGE_REGLINUX_TEST=y`.
 Sub-options:
 - `BR2_PACKAGE_REGLINUX_TEST_WL_PROBE` (default `y` if `BR2_PACKAGE_WAYLAND`) —
   builds and installs the optional Wayland helper. Disable on bare-KMS
-  boards (a133, cha, de10nano, jz4770, mini) to skip the wayland-protocols
+  boards (a133, cha, de10nano, jz4770) to skip the wayland-protocols
   + host-wayland-scanner build chain.
 
 Dependencies:
@@ -282,3 +289,66 @@ Install locations:
 ## License
 
 GPL-3.0. The `wl-probe` C helper is MIT (matches wayland-protocols).
+
+## Rewrite
+
+What the Python version is, to carry over:
+
+| Part | Python | Notes for the rewrite |
+|---|---|---|
+| CLI (`env`, `list`, `run`, `fuzz`, `replay`, aliases) | `reglinux-test` (171 lines) | argparse; keep the same commands |
+| Scenario engine | `lib/engine.py` (535) | loads `scenarios/*.yml` (pyyaml): steps, matrices, `--filter` globs, backend filter |
+| regmsg IPC | `lib/ipc.py` | spawns `regmsg launcher launch/status/stop/resolve/generate`, parses JSON; in regmsg this becomes direct calls |
+| Frontend | `lib/frontend.py` | `S31regstation start/stop` |
+| libra runs | `lib/libra.py` | spawns `libra_test` headless (frame.ppm + audio.raw) |
+| Input | `lib/uinput.py` | virtual pad through `/dev/uinput` (ctypes ioctls) |
+| Display backends | `lib/display/` | sway (IPC), weston, generic wayland, bare KMS; window probes through `reglinux-test-wl-probe` |
+| Probes | `lib/probe.py` | window exists/focused, regmsg screenshot, PNG mean luma (Pillow optional, pure-Python fallback) for "not black" |
+| Fuzz | `lib/fuzz.py` | random ROMs via libra, mutated regmsg argv, random launch/stop; crash corpus |
+| Reports | `lib/report.py` | `/userdata/reportTest/run-*/report.{json,junit.xml,md}`, `history.csv` |
+| wl-probe | `src/wl-probe/main.c` (410) | C already; keep as is or fold into the Rust binary (wayland-client crate) |
+
+Rust needs no Pillow (the `png` crate) and no pyyaml (`serde_yaml`).
+
+
+## What it does (summary for the regmsg / regmsgd rewrite)
+
+On-device, black-box test + fuzz harness, run over ssh. It never talks to
+sockets or links libraries: it spawns the existing CLIs (`regmsg`,
+`/etc/init.d/S31regstation`, `libra_test`) and a virtual pad on
+`/dev/uinput`.
+
+- **Commands**: `env` (board, arch, display backend, regmsg/regstation
+  versions as JSON), `list` (installed scenarios), `run` (scenarios from
+  `scenarios/*.yml`), `fuzz rom|cli|lifecycle`, `replay` (every command a
+  failed case ran), aliases `frontend`, `ipc`, `libra`.
+- **Scenarios**:
+  - `ipc_contract`: regmsg `launcher launch|status|stop|resolve|generate`
+    (no display, no ROMs needed);
+  - `frontend_lifecycle`: REG-Station start, wait visible, inject input,
+    stop;
+  - `launcher_smoke`, `core_matrix`: games through regmsg or headless libra
+    (first matching ROM per system, `--filter` globs on case ids);
+  - `display_matrix`: rotation x resolution, VT switch, HDMI hotplug;
+  - `stress_kill_loop`, `fuzz_rom`.
+- **Fuzz**: random ROMs through libra, mutated regmsg argv, random
+  launch/stop sequences; crash corpus (`hang-*.rom`, `sig-*.rom`) kept in
+  `/userdata/reportTest/fuzz-<target>-<seed>/`.
+- **Display backends**, auto-detected: sway (IPC), weston, generic Wayland,
+  bare KMS. Probes degrade when the compositor has no IPC;
+  `reglinux-test-wl-probe` (C) lists toplevels through
+  `ext_foreign_toplevel_list_v1` / `zwlr_foreign_toplevel_manager_v1`.
+- **Probes**: window exists / focused, screenshot through regmsg,
+  "not black" check = mean luma of the PNG's centre (Pillow if present,
+  else pure-Python PNG decode).
+- **Reports**: `/userdata/reportTest/run-<time>/report.{json,junit.xml,md}`,
+  `env.json`, per-case `cmd.log` + screenshots + libra artifacts,
+  `latest` symlink, rolling `history.csv`.
+- **Size**: about 2.5k lines of Python (engine 535, probes 236, CLI 171),
+  410 lines of C for wl-probe. Target deps were python3 + pyyaml (scenario
+  files) + pillow (optional).
+
+For the rewrite: inside regmsg / regmsgd the IPC part becomes direct calls
+instead of spawning `regmsg` and parsing its output; keep the scenario
+YAML format, the report layout and the CLI commands so existing scenarios
+and CI parsing (`report.junit.xml`) keep working.

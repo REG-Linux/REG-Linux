@@ -1,3 +1,12 @@
+From: Fabrice CARUSO <fabrice.caruso@free.fr>
+Subject: [PATCH] axismanagement
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/0a9c3e4446
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 0a9c3e4446 (2020-06-11), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/openbor.c b/openbor.c
 index 5437d72..b737243 100644
 --- a/openbor.c

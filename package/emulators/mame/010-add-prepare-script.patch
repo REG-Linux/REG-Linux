@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] add prepare script
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 8942d0f809 (2025-08-07), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- /dev/null	2025-08-06 13:35:04.280421463 +0200
 +++ b/prepare.py	2025-08-07 16:01:18.863251704 +0200
 @@ -0,0 +1,150 @@

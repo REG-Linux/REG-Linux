@@ -577,6 +577,9 @@ switch:
   core: eden
   options:
     hud_support: false
+symbian:
+  emulator: eka2l1
+  core: eka2l1
 systemsp:
   emulator: libretro
   core: flycast
@@ -662,6 +665,9 @@ xrick:
 xbox:
   emulator: xemu
   core: xemu
+  options:
+    # selects it) needs a Vulkan context, not the generator's glcore default
+    gfxbackend: vulkan
 xbox360:
   emulator: xenia-edge
   core: xenia-edge

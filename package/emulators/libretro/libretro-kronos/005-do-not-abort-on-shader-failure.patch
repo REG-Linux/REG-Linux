@@ -1,4 +1,5 @@
-Do not abort() when a shader fails to build.
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Do not abort() when a shader fails to build.
 
 A libretro core runs in-process with its frontend, so abort() does not
 just end the emulator -- it takes the frontend down with it.  On
@@ -29,6 +30,10 @@ The aborts left alone are in commongl.c: framebuffer-completeness checks,
 an allocation failure and a NULL Vdp2 regs guard.  Those are not shader
 build failures and giving each caller an error path is a separate job.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit d2059ee278 (2026-08-20), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/yabause/src/core/video/opengl/common/include/common_glshader.h
 +++ b/yabause/src/core/video/opengl/common/include/common_glshader.h
 @@ -16,7 +16,7 @@

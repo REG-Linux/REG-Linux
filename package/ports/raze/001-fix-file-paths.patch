@@ -1,3 +1,12 @@
+From: Jonathan Pettinger <jonathanpettinger@protonmail.com>
+Subject: [PATCH] fix file paths
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/8357ff19b2
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 8357ff19b2 (2022-06-28), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/source/common/platform/posix/sdl/i_main.cpp b/source/common/platform/posix/sdl/i_main.cpp
 index 4f29bb7..e780af5 100644
 --- a/source/common/platform/posix/sdl/i_main.cpp

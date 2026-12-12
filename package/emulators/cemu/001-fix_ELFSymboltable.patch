@@ -1,3 +1,10 @@
+From: Demetris Ierokipides <ierokipides.dem@gmail.com>
+Subject: [PATCH] fix ELFSymboltable
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 79d32d5ed6 (2026-01-05), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/src/Common/CMakeLists.txt b/src/Common/CMakeLists.txt
 index 971dfd8..e7f642d 100644
 --- a/src/Common/CMakeLists.txt

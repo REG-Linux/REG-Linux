@@ -1,9 +1,15 @@
-The SDL2 fallback ("Standard Gamepad") binds the right stick Y the wrong
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] The SDL2 fallback ("Standard Gamepad") binds the right stick Y the wrong
+
 way round: up reads as down. SDL gamepad axes are negative upwards, as
 the left stick binds in the same block already assume (+1 plus, -1
 minus). The XInput-style blocks elsewhere use up-positive axes and are
 left alone.
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 5b4377340c (2026-10-05), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/input/input_autodetect_builtin.c
 +++ b/input/input_autodetect_builtin.c
 @@ -63,8 +63,8 @@

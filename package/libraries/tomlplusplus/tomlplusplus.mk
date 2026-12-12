@@ -3,7 +3,7 @@
 # tomlplusplus
 #
 ################################################################################
-TOMLPLUSPLUS_VERSION = v3.4.0
+TOMLPLUSPLUS_VERSION = v3.5.1
 TOMLPLUSPLUS_SITE = $(call github,marzer,tomlplusplus,$(TOMLPLUSPLUS_VERSION))
 TOMLPLUSPLUS_LICENSE = MIT
 

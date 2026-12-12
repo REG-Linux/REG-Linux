@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix hidapi include
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 86e959f6ca (2024-12-07), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/input/api/Wiimote/hidapi/HidapiWiimote.h	2024-12-07 22:18:39.009306414 +0100
 +++ b/src/input/api/Wiimote/hidapi/HidapiWiimote.h	2024-12-07 22:18:46.508448279 +0100
 @@ -1,7 +1,7 @@

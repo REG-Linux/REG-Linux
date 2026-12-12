@@ -1,4 +1,5 @@
-Add XE_HOST_TOOLS_ONLY: configure only xenia-shader-cc + its deps
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Add XE_HOST_TOOLS_ONLY: configure only xenia-shader-cc + its deps
 
 REG-Linux's native pre-pass (xenia-edge.mk, aarch64 boards) builds
 xenia-shader-cc on the build machine using system gcc, since it's a
@@ -26,6 +27,10 @@ never built for the build machine in this cross setup at all).
 
 Signed-off-by: Carlos Martins <cjom@reglinux.org>
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ Signed-off-by above (Carlos Martins, cjom)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -77,6 +77,15 @@

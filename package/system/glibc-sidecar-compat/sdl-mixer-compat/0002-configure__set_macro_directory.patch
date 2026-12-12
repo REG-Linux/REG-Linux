@@ -1,4 +1,6 @@
-# HG changeset patch
+From: "Yann E. MORIN" <yann.morin.1998@free.fr>
+Subject: [PATCH] # HG changeset patch
+
 # User "Yann E. MORIN" <yann.morin.1998@free.fr>
 # Date 1581183281 -3600
 #      Sat Feb 08 18:34:41 2020 +0100
@@ -23,6 +25,11 @@ Signed-off-by: Yann E. MORIN <yann.morin.1998@free.fr>
 [Dario: make the patch to be applied with fuzz factor 0]
 Signed-off-by: Dario Binacchi <dario.binacchi@amarulasolutions.com>
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ first Signed-off-by above; the patch comes from Buildroot's sdl_mixer
+ package]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/configure.ac b/configure.ac
 --- a/configure.ac
 +++ b/configure.ac

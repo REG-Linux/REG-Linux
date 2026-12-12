@@ -1,13 +1,21 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] cmake arm conversion fix
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/acc057cc03
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit acc057cc03 (2024-05-19), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index e0947118bd..e83585566e 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -463,6 +463,8 @@ if(WIN32)
- 	add_definitions(-DUSING_WIN_UI)
+@@ -628,6 +628,8 @@
+ 	add_compile_definitions(_UNICODE UNICODE)
  endif()
  
 +set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -flax-vector-conversions")
 +
  if(NOT ANDROID)
- set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
- set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+ 	set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+ 	set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")

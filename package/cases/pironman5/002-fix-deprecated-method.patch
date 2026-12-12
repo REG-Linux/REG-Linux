@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix deprecated method
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/ed0cbc5f0b
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit ed0cbc5f0b (2024-06-25), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/pironman5/__init__.py b/pironman5/__init__.py
 index dda0886b5a..9c1a7dd9aa 100644
 --- a/pironman5/__init__.py

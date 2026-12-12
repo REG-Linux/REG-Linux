@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix compile no mac
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 7119b4cca6 (2026-08-14), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/gsplus/src/joystick_driver.c	2026-08-14 02:45:34.152344752 +0200
 +++ b/gsplus/src/joystick_driver.c	2026-08-14 02:45:56.323651255 +0200
 @@ -234,7 +234,7 @@

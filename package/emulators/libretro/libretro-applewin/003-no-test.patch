@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] no test
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 14a1693449 (2025-09-20), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2025-09-20 12:22:47.152335730 +0200
 +++ b/CMakeLists.txt	2025-09-20 12:22:55.542304576 +0200
 @@ -51,7 +51,7 @@

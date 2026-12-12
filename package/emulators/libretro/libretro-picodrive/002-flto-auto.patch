@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] flto auto
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 150d5a5dba (2025-02-13), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Makefile	2025-02-13 00:10:16.437371003 +0100
 +++ b/Makefile	2025-02-13 00:12:58.933230110 +0100
 @@ -69,7 +69,7 @@

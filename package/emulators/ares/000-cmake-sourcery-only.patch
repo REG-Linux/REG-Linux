@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] cmake sourcery only
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit d446dea680 (2025-02-19), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2025-04-28 18:01:01.129568626 +0200
 +++ b/CMakeLists.txt	2025-04-28 18:00:27.891870910 +0200
 @@ -12,7 +12,9 @@

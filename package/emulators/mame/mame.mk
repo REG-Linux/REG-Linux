@@ -4,7 +4,7 @@
 #
 ################################################################################
 # Version: GroovyMAME 0.289 - Switchres 2.22e
-MAME_VERSION = gm0289sr222e
+MAME_VERSION = gm0289sr222f
 MAME_SITE = $(call github,antonioginer,GroovyMAME,$(MAME_VERSION))
 MAME_DEPENDENCIES = sdl2 sdl2_ttf zlib libpng fontconfig sqlite jpeg flac rapidjson expat glm alsa-lib
 MAME_LICENSE = MAME
@@ -50,6 +50,13 @@ else
 MAME_CROSS_OPTS += NO_USE_PULSEAUDIO=1
 endif
 
+# No PipeWire backend: MAME builds it unless told not to, and its build does
+# not pass pipewire's pkg-config include path (pipewire-0.3/), so
+# pipewire_sound.cpp cannot find pipewire/pipewire.h even with pipewire in
+# the sysroot (sm8550, 2026-12-01). Sound goes through the PulseAudio
+# backend, which pipewire-pulse serves.
+MAME_CROSS_OPTS += NO_USE_PIPEWIRE=1
+
 # Define cross-architecture, adjust DRC backend
 ifeq ($(BR2_x86_64),y)
 MAME_CROSS_ARCH = x86_64
@@ -90,21 +97,29 @@ ifeq ($(BR2_RISCV_64),y)
 MAME_CROSS_ARCH = riscv64
 # Cast alignment warnings cause errors on riscv64
 MAME_CFLAGS += -mabi=lp64d -malign-data=xlen -Wno-error=cast-align
-# Use large code model to avoid linking relocation errors
-MAME_CFLAGS += -mcmodel=large
-MAME_LDFLAGS += -mcmodel=large
 # Proper architecture flags for JH7110
 ifeq ($(BR2_PACKAGE_SYSTEM_TARGET_JH7110),y)
 # Tune for SiFive U74 cores
 MAME_CFLAGS += -march=rv64gc_zba_zbb -mcpu=sifive-u74 -mtune=sifive-u74
-else ifeq ($(BR2_PACKAGE_SYSTEM_TARGET_K1)$(BR2_PACKAGE_SYSTEM_TARGET_K3),y)
-# Make use of RVV (Risc-V Vector Instructions). K3 has the same ISA as K1 and
-# reuses its prebuilt, so it needs the same flags - including the no-relax
-# workaround below, which it was silently missing.
-MAME_CFLAGS += -march=rv64imafdv
+endif
+# The board's -march (RVV and K1's Z extensions, shared by K3) applies as is on
+# k1/k3: a -march=rv64imafdv here used to override it, dropping C and every Z
+# extension.
+ifeq ($(BR2_TOOLCHAIN_GCC_AT_LEAST_16),y)
+# GCC 16 (k1, k3, th1520): medany, not large. GCC 16.2 hits an internal
+# compiler error on C++ thunks with -mcmodel=large ("insn does not satisfy its constraints" in
+# riscv_output_mi_thunk, src/lib/util/corefile.cpp, any -march).
+MAME_CFLAGS += -mcmodel=medany
+MAME_LDFLAGS += -mcmodel=medany
 # Workaround a known binutils/gcc/ld bug
 MAME_CFLAGS += -mno-relax
 MAME_LDFLAGS += -Wl,--no-relax
+else
+# GCC 15 (jh7110, which builds the riscv prebuilt): the large code model links
+# MAME, as for 0289. medany + no relaxation failed there with "relocation
+# truncated to fit: R_RISCV_PCREL_HI20 against .LC6" (3rdparty/bx, 0289sr222f).
+MAME_CFLAGS += -mcmodel=large
+MAME_LDFLAGS += -mcmodel=large
 endif
 endif
 

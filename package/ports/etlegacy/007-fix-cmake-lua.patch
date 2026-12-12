@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix cmake lua
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 95bebbe859 (2026-05-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/cmake/FindLua.cmake	2026-05-22 04:40:31.901332989 +0200
 +++ b/cmake/FindLua.cmake	2026-05-22 04:40:44.447036047 +0200
 @@ -4,7 +4,8 @@

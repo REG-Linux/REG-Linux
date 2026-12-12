@@ -1,4 +1,5 @@
-GSH_OpenGL_Libretro: don't treat GLEW_ERROR_NO_GLX_DISPLAY as fatal
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] GSH_OpenGL_Libretro: don't treat GLEW_ERROR_NO_GLX_DISPLAY as fatal
 
 Under Wayland the core loaded, negotiated its GL context, then rendered
 nothing at all while audio kept playing, printing only:
@@ -31,6 +32,10 @@ Reproduced on sm8250 (Adreno 650, Mesa 26.1.3, sway) with RetroArch glcore.
 
 Signed-off-by: REG-Linux <reglinux@reglinux.org>
 
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 3e965e6aa4 (2026-08-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Source/ui_libretro/GSH_OpenGL_Libretro.cpp
 +++ b/Source/ui_libretro/GSH_OpenGL_Libretro.cpp
 @@ -30,6 +30,23 @@

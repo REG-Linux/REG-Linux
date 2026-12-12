@@ -55,7 +55,7 @@ define EDEN_INSTALL_TARGET_CMDS
     mkdir -p $(TARGET_DIR)/usr/bin
     mkdir -p $(TARGET_DIR)/usr/lib/eden
     $(INSTALL) -D $(@D)/buildroot-build/bin/eden $(TARGET_DIR)/usr/bin/
-    $(INSTALL) -D $(@D)/buildroot-build/bin/eden-cli $(TARGET_DIR)/usr/bin/
+    # eden-room: dedicated netplay server, kept for future netplay support
     $(INSTALL) -D $(@D)/buildroot-build/bin/eden-room $(TARGET_DIR)/usr/bin/
 endef
 

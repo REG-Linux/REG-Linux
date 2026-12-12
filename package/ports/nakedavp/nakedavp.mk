@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-NAKEDAVP_VERSION = 1.3.0
+NAKEDAVP_VERSION = 1.3.1
 NAKEDAVP_SITE = https://github.com/atsb/NakedAVP
 NAKEDAVP_SITE_METHOD = git
 NAKEDAVP_LICENSE = Custom
