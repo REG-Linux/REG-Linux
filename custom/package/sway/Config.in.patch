@@ -1,5 +1,5 @@
 diff --git a/package/sway/Config.in b/package/sway/Config.in
-index 8bf7b70296..86c6b285ac 100644
+index 97ee5ca853..6ccff2d0da 100644
 --- a/package/sway/Config.in
 +++ b/package/sway/Config.in
 @@ -1,6 +1,5 @@

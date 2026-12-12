@@ -17,6 +17,8 @@ sha256  61a9cbf434ed16982cbd6269cd441f9640ac34ed73ced92f4867bc0ce507dab7  rust-1
 sha256  78b8c29bf499cc9d339f470bf10bb9e70d4f8b97498e68ac87bdc9c90ca76270  rust-1.98.1-s390x-unknown-linux-gnu.tar.xz
 # From https://static.rust-lang.org/dist/rust-1.98.1-x86_64-unknown-linux-gnu.tar.xz.sha256
 sha256  5326b36c53de11d148c8f8dab6553a3d1006c2cfd32123683073fad3c302605b  rust-1.98.1-x86_64-unknown-linux-gnu.tar.xz
+# From https://static.rust-lang.org/dist/rust-std-1.98.1-aarch64-unknown-none-softfloat.tar.xz.sha256
+sha256  2f6528649eb55e87e69add1dc16a64d2fff3a06245e5e1fb9efed40ad6777600  rust-std-1.98.1-aarch64-unknown-none-softfloat.tar.xz
 # From https://static.rust-lang.org/dist/rust-std-1.98.1-aarch64-unknown-linux-gnu.tar.xz.sha256
 sha256  9bf796a6ec5b004813ebd0b650775a7c6a4f3aae97ad362ae294798dca4f3b23  rust-std-1.98.1-aarch64-unknown-linux-gnu.tar.xz
 # From https://static.rust-lang.org/dist/rust-std-1.98.1-aarch64-unknown-linux-musl.tar.xz.sha256
@@ -67,6 +69,11 @@ sha256  91a541a9fd6d276f9782e8657f3163f5e71b76616536b6156d685b60298cd4ab  rust-s
 sha256  fa3ff450172a16c026944030230c5069947af93c728d9179971d44e5e0cfb561  rust-std-1.98.1-x86_64-unknown-linux-gnu.tar.xz
 # From https://static.rust-lang.org/dist/rust-std-1.98.1-x86_64-unknown-linux-musl.tar.xz.sha256
 sha256  bd9f35880de21dab0e387e84009c00001ae7836a4ba565cb16823f13f75f325f  rust-std-1.98.1-x86_64-unknown-linux-musl.tar.xz
+# From https://static.rust-lang.org/dist/rust-src-1.98.1.tar.xz.sha256
+sha256  5c846ebcebcc7e2e0777a4cdaa12051691593f16a7e94edbae5e6241cc62d98c  rust-src-1.98.1.tar.xz
 # Locally generated
 sha256  62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a  LICENSE-APACHE
 sha256  b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1  LICENSE-MIT
+# reglinux - std for mipsel-unknown-linux-musl (Tier 3), hard-float fpxx
+# From https://github.com/REG-Linux/REG-rust-std/releases/download/1.98.1/reg-rust-std-1.98.1-mipsel-unknown-linux-musl-fpxx.tar.xz.sha256
+sha256  b54cc326bb5df5f838adeda369ca6eea5deb197058adaf7b0e80d9bd258af16f  reg-rust-std-1.98.1-mipsel-unknown-linux-musl-fpxx.tar.xz

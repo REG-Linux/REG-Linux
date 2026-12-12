@@ -1,9 +1,9 @@
 diff --git a/package/cpuinfo/Config.in b/package/cpuinfo/Config.in
-index 64477c2bd7..8e750b1807 100644
+index 4aecf2e060..a43175d2f9 100644
 --- a/package/cpuinfo/Config.in
 +++ b/package/cpuinfo/Config.in
 @@ -4,6 +4,8 @@ config BR2_PACKAGE_CPUINFO_ARCH_SUPPORTS
- 	default y if BR2_arm
+ 	default y if BR2_arm && !BR2_ARM_CPU_ARMV4
  	default y if BR2_i386
  	default y if BR2_x86_64
 +	default y if BR2_mips

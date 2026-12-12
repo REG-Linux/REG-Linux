@@ -1,8 +1,8 @@
 diff --git a/package/gnu-efi/gnu-efi.mk b/package/gnu-efi/gnu-efi.mk
-index 268e5350cf..5f63288c0f 100644
+index c62dd2c973..ea475a5420 100644
 --- a/package/gnu-efi/gnu-efi.mk
 +++ b/package/gnu-efi/gnu-efi.mk
-@@ -41,4 +41,19 @@ define GNU_EFI_INSTALL_STAGING_CMDS
+@@ -46,4 +46,19 @@ define GNU_EFI_INSTALL_STAGING_CMDS
  		INSTALLROOT=$(STAGING_DIR) install
  endef
  

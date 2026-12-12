@@ -1,0 +1,13 @@
+diff --git a/package/qt6/qt6declarative/qt6declarative.mk b/package/qt6/qt6declarative/qt6declarative.mk
+index 02a17a580a..edec67649f 100644
+--- a/package/qt6/qt6declarative/qt6declarative.mk
++++ b/package/qt6/qt6declarative/qt6declarative.mk
+@@ -8,8 +8,6 @@ QT6DECLARATIVE_VERSION = $(QT6_VERSION)
+ QT6DECLARATIVE_SITE = $(QT6_SITE)
+ QT6DECLARATIVE_SOURCE = qtdeclarative-$(QT6_SOURCE_TARBALL_PREFIX)-$(QT6DECLARATIVE_VERSION).tar.xz
+ QT6DECLARATIVE_INSTALL_STAGING = YES
+-QT6DECLARATIVE_CPE_ID_VENDOR = qt
+-QT6DECLARATIVE_CPE_ID_PRODUCT = qtdeclarative
+ 
+ QT6DECLARATIVE_SUPPORTS_IN_SOURCE_BUILD = NO
+ 

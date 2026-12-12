@@ -1,5 +1,5 @@
 diff --git a/package/fluidsynth/fluidsynth.mk b/package/fluidsynth/fluidsynth.mk
-index bde3f416a7..0b4af0fe18 100644
+index 22c4e96563..0b4af0fe18 100644
 --- a/package/fluidsynth/fluidsynth.mk
 +++ b/package/fluidsynth/fluidsynth.mk
 @@ -4,7 +4,7 @@
@@ -11,12 +11,18 @@ index bde3f416a7..0b4af0fe18 100644
  FLUIDSYNTH_SITE = $(call github,FluidSynth,fluidsynth,v$(FLUIDSYNTH_VERSION))
  FLUIDSYNTH_LICENSE = LGPL-2.1+
  FLUIDSYNTH_LICENSE_FILES = LICENSE
-@@ -12,9 +12,6 @@ FLUIDSYNTH_CPE_ID_VENDOR = fluidsynth
+@@ -12,15 +12,6 @@ FLUIDSYNTH_CPE_ID_VENDOR = fluidsynth
  FLUIDSYNTH_INSTALL_STAGING = YES
  FLUIDSYNTH_DEPENDENCIES = libglib2
  
 -# 0001-Fix-a-nullpointer-dereference-during-legato-mode.patch
 -FLUIDSYNTH_IGNORE_CVES += CVE-2025-56225
+-
+-# 0002-CVE-2026-58264.patch
+-FLUIDSYNTH_IGNORE_CVES += CVE-2026-58264
+-
+-#0003-CVE-2026-61714.patch
+-FLUIDSYNTH_IGNORE_CVES += CVE-2026-61714
 -
  ifeq ($(BR2_PACKAGE_FLUIDSYNTH_ALSA_LIB),y)
  FLUIDSYNTH_CONF_OPTS += -Denable-alsa=1

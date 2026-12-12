@@ -1,0 +1,70 @@
+diff --git a/package/dhcpcd/S41dhcpcd b/package/dhcpcd/S41dhcpcd
+index e52e935da2..ee516fd9ca 100644
+--- a/package/dhcpcd/S41dhcpcd
++++ b/package/dhcpcd/S41dhcpcd
+@@ -1,33 +1,39 @@
+-#!/bin/sh
+-#
+-# Start/stop dhcpcd
+-#
++#!/bin/dash
++# Wired networking (DHCPv4, IPv4LL, SLAAC/DHCPv6); Wi-Fi is iwd's.
++DAEMON="/sbin/dhcpcd"
++PIDFILE="/var/run/dhcpcd/pid"
++CONFIG="/run/dhcpcd.conf"
++DHCPCD_ARGS=""
++# board debug scripts set DHCPCD_ARGS="--denyinterfaces usb0" to keep a gadget link
++[ -r "/etc/default/dhcpcd" ] && . "/etc/default/dhcpcd"
+ 
+-DAEMON="dhcpcd"
+-CONFIG="/etc/dhcpcd.conf"
+-PIDFILE="/var/run/$DAEMON/pid"
++start() {
++	printf 'Starting dhcpcd: '
++	# /boot/dhcpcd.conf is appended, e.g. for a static address:
++	#   interface eth0
++	#   static ip_address=192.168.1.50/24
++	#   static routers=192.168.1.1
++	#   static domain_name_servers=192.168.1.1
++	{ cat /etc/dhcpcd.conf; [ -r /boot/dhcpcd.conf ] && tr -d '\r' < /boot/dhcpcd.conf; } > "$CONFIG"
++	# dbdir (lease, DUID, IPv6 secret) is on the tmpfs /var: without it the
++	# lease is not saved and IPv6 fails to start ("ipv6_start: No such file")
++	mkdir -p /var/db/dhcpcd
++	{ start-stop-daemon -S -q -p "$PIDFILE" -x "$DAEMON" -- -f "$CONFIG" $DHCPCD_ARGS && echo "OK"; } || { echo "FAIL"; return 1; }
++}
+ 
+-[ -f $CONFIG ] || exit 0
++stop() {
++	printf 'Stopping dhcpcd: '
++	{ "$DAEMON" -x >/dev/null 2>&1 && echo "OK"; } || { echo "FAIL"; return 1; }
++}
+ 
+ case "$1" in
+-	start)
+-		echo "Starting dhcpcd..."
+-		start-stop-daemon -S -x "/sbin/$DAEMON" -p "$PIDFILE" -- -f "$CONFIG"
+-		;;
+-	stop)
+-		echo "Stopping dhcpcd..."
+-		start-stop-daemon -K -x "/sbin/$DAEMON" -p "$PIDFILE" -o
+-		;;
+-	reload|force-reload)
+-		echo "Reloading dhcpcd configuration..."
+-		"$DAEMON" -s reload
+-		;;
+-	restart)
+-		"$0" stop
+-		sleep 1 # Prevent race condition: ensure dhcpcd stops before start.
+-		"$0" start
+-		;;
++	start|stop)
++		"$1";;
++	restart|reload)
++		stop
++		sleep 1
++		start;;
+ 	*)
+-		echo "Usage: $0 {start|stop|restart|reload|force-reload}"
++		echo "Usage: $0 {start|stop|restart|reload}"
+ 		exit 1
+ esac

@@ -1,0 +1,35 @@
+diff --git a/package/dhcpcd/dhcpcd.mk b/package/dhcpcd/dhcpcd.mk
+index 3a4b0e10d7..1b8db64e42 100644
+--- a/package/dhcpcd/dhcpcd.mk
++++ b/package/dhcpcd/dhcpcd.mk
+@@ -4,7 +4,7 @@
+ #
+ ################################################################################
+ 
+-DHCPCD_VERSION = 10.1.0
++DHCPCD_VERSION = 10.5.2
+ DHCPCD_SOURCE = dhcpcd-$(DHCPCD_VERSION).tar.xz
+ DHCPCD_SITE = https://github.com/NetworkConfiguration/dhcpcd/releases/download/v$(DHCPCD_VERSION)
+ DHCPCD_DEPENDENCIES = host-pkgconf
+@@ -53,13 +53,20 @@ define DHCPCD_INSTALL_TARGET_CMDS
+ 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) $(DHCPCD_MAKE_OPTS) install DESTDIR=$(TARGET_DIR)
+ endef
+ 
++# reglinux - wired links only (iwd configures Wi-Fi); replaces the sample config
++define DHCPCD_INSTALL_REG_CONF
++	$(INSTALL) -m 644 -D package/dhcpcd/dhcpcd.conf $(TARGET_DIR)/etc/dhcpcd.conf
++endef
++DHCPCD_POST_INSTALL_TARGET_HOOKS += DHCPCD_INSTALL_REG_CONF
++
+ # When network-manager is enabled together with dhcpcd, it will use
+ # dhcpcd as a DHCP client, and will be in charge of running, so we
+ # don't want the init script or service file to be installed.
+ ifeq ($(BR2_PACKAGE_NETWORK_MANAGER),)
++# reglinux - S08: before S11share so network shares can mount
+ define DHCPCD_INSTALL_INIT_SYSV
+ 	$(INSTALL) -m 755 -D package/dhcpcd/S41dhcpcd \
+-		$(TARGET_DIR)/etc/init.d/S41dhcpcd
++		$(TARGET_DIR)/etc/init.d/S08dhcpcd
+ endef
+ 
+ define DHCPCD_INSTALL_INIT_SYSTEMD

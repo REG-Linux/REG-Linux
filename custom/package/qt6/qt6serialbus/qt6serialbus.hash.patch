@@ -1,10 +1,10 @@
 diff --git a/package/qt6/qt6serialbus/qt6serialbus.hash b/package/qt6/qt6serialbus/qt6serialbus.hash
-index 9777633b85..2d7f6d4f89 100644
+index 79ab60f9d9..2d7f6d4f89 100644
 --- a/package/qt6/qt6serialbus/qt6serialbus.hash
 +++ b/package/qt6/qt6serialbus/qt6serialbus.hash
 @@ -1,5 +1,5 @@
--# Hash from: https://download.qt.io/official_releases/qt/6.8/6.8.1/submodules/qtserialbus-everywhere-src-6.8.1.tar.xz.sha256
--sha256  40788d92ec5c3ae297818e9f9eea9d21e398a54fa3fd8ddd530d324548ed15da  qtserialbus-everywhere-src-6.8.1.tar.xz
+-# Hash from: https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qtserialbus-everywhere-opensource-src-6.8.5.tar.xz.sha256
+-sha256  cfc5d5bacffcce2af35530d818331b9763661891db3d2bff9fcf7a99ef9a9fb3  qtserialbus-everywhere-opensource-src-6.8.5.tar.xz
 +# Hash from: https://download.qt.io/official_releases/qt/6.10/6.10.3/submodules/qtserialbus-everywhere-src-6.10.3.tar.xz.sha256
 +sha256  02d9612254085f2f0e8514edf75199aa24f0a1dc5f1a93e41361150ad822e1e7  qtserialbus-everywhere-src-6.10.3.tar.xz
  

@@ -1,0 +1,13 @@
+diff --git a/package/qt6/qt6mqtt/qt6mqtt.mk b/package/qt6/qt6mqtt/qt6mqtt.mk
+index 9bec4d3d28..00c6705cc8 100644
+--- a/package/qt6/qt6mqtt/qt6mqtt.mk
++++ b/package/qt6/qt6mqtt/qt6mqtt.mk
+@@ -4,7 +4,7 @@
+ #
+ ################################################################################
+ 
+-QT6MQTT_VERSION = v$(QT6_VERSION)-lts-lgpl
++QT6MQTT_VERSION = $(QT6_VERSION)
+ QT6MQTT_SITE = $(QT6_GIT)/qt/qtmqtt.git
+ 
+ QT6MQTT_INSTALL_STAGING = YES

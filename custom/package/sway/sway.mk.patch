@@ -1,5 +1,5 @@
 diff --git a/package/sway/sway.mk b/package/sway/sway.mk
-index 74614b0c7f..d72f5922ef 100644
+index 65fb856db2..7a2a97bca2 100644
 --- a/package/sway/sway.mk
 +++ b/package/sway/sway.mk
 @@ -4,17 +4,20 @@
@@ -11,8 +11,8 @@ index 74614b0c7f..d72f5922ef 100644
  SWAY_SITE = https://github.com/swaywm/sway/releases/download/$(SWAY_VERSION)
  SWAY_LICENSE = MIT
  SWAY_LICENSE_FILES = LICENSE
--SWAY_DEPENDENCIES = systemd host-pkgconf wlroots json-c pcre cairo pango
-+SWAY_DEPENDENCIES = host-pkgconf wlroots json-c pcre cairo pango basu
+-SWAY_DEPENDENCIES = systemd host-pkgconf wlroots json-c pcre2 cairo pango
++SWAY_DEPENDENCIES = host-pkgconf wlroots json-c pcre2 cairo pango basu
  SWAY_CONF_OPTS = \
 +	--buildtype=release \
 +	-Dtray=disabled \

@@ -1,5 +1,5 @@
 diff --git a/package/linux-tools/linux-tool-perf.mk.in b/package/linux-tools/linux-tool-perf.mk.in
-index 3238948d76..4397742525 100644
+index a21e6190d5..4bd0a0e31b 100644
 --- a/package/linux-tools/linux-tool-perf.mk.in
 +++ b/package/linux-tools/linux-tool-perf.mk.in
 @@ -28,6 +28,7 @@ PERF_MAKE_FLAGS = \
@@ -8,5 +8,5 @@ index 3238948d76..4397742525 100644
  	NO_LIBPYTHON=1 \
 +	NO_JEVENTS=1 \
  	NO_LIBBIONIC=1 \
- 	NO_SHELLCHECK=1
- 
+ 	NO_SHELLCHECK=1 \
+ 	BUILD_BPF_SKEL=0

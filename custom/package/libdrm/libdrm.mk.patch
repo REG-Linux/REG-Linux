@@ -1,5 +1,5 @@
 diff --git a/package/libdrm/libdrm.mk b/package/libdrm/libdrm.mk
-index 9d463ca01e..411f0433c8 100644
+index 65f04ace26..1fea57e172 100644
 --- a/package/libdrm/libdrm.mk
 +++ b/package/libdrm/libdrm.mk
 @@ -4,7 +4,7 @@
@@ -11,7 +11,7 @@ index 9d463ca01e..411f0433c8 100644
  LIBDRM_SOURCE = libdrm-$(LIBDRM_VERSION).tar.xz
  LIBDRM_SITE = https://dri.freedesktop.org/libdrm
  LIBDRM_LICENSE = MIT
-@@ -117,3 +117,8 @@ LIBDRM_CONF_OPTS += -Dtests=false
+@@ -124,3 +124,8 @@ LIBDRM_CONF_OPTS += -Dtests=false
  endif
  
  $(eval $(meson-package))

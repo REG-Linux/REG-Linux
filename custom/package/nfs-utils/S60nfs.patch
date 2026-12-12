@@ -1,8 +1,8 @@
 diff --git a/package/nfs-utils/S60nfs b/package/nfs-utils/S60nfs
-index 4183ff6268..7cb7923bb6 100644
+index 4183ff6268..166dcb29b4 100644
 --- a/package/nfs-utils/S60nfs
 +++ b/package/nfs-utils/S60nfs
-@@ -1,72 +1,45 @@
+@@ -1,72 +1,50 @@
 -#!/bin/sh
 +#!/bin/dash
  #
@@ -27,6 +27,9 @@ index 4183ff6268..7cb7923bb6 100644
  start() {
 +	mkdir -p /var/lock/subsys /run/nfs/sm /run/nfs/sm.bak
 +	touch /run/nfs/rmtab
++	# rpcbind has no boot script of its own: only NFS needs it
++	echo -n "Starting rpcbind: "
++	{ /etc/init.d/rpcbind start >/dev/null && echo "OK"; } || echo "FAIL"
  	# Start daemons.
 -	printf "Starting NFS statd: "
 -	rpc.statd
@@ -84,6 +87,8 @@ index 4183ff6268..7cb7923bb6 100644
 +	echo -n "Stopping NFS statd: "
 +	{ killall -q rpc.statd 2>/dev/null && echo "OK"; } || echo "FAIL"
 +	rm -f /var/lock/subsys/nfs /var/run/rpc.statd.pid /var/lock/subsys/nfslock
++	echo -n "Stopping rpcbind: "
++	{ /etc/init.d/rpcbind stop >/dev/null && echo "OK"; } || echo "FAIL"
  }
  
 -# See how we were called.
@@ -99,7 +104,7 @@ index 4183ff6268..7cb7923bb6 100644
  	restart)
  		stop
  		start
-@@ -79,5 +52,3 @@ case "$1" in
+@@ -79,5 +57,3 @@ case "$1" in
  		echo "Usage: $0 {start|stop|restart|reload}"
  		exit 1
  esac

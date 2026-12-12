@@ -214,6 +214,16 @@ config BR2_TOOLCHAIN_HAS_GCC_BUG_104028
 	bool
 	default y if BR2_m68k
 
+# https://gcc.gnu.org/bugzilla/show_bug.cgi?id=104820
+# ICE: on MIPS: in int_mode_for_mode, at stor-layout.cc:408 during
+# RTL pass: zero_call_used_regs. MIPS before R6 also rejects
+# -fzero-call-used-regs=used in functions using the hi/lo registers.
+# This bug still exists in gcc = 15.3.0
+config BR2_TOOLCHAIN_HAS_GCC_BUG_104820
+	bool
+	default y if (BR2_mips || BR2_mipsel || BR2_mips64 || BR2_mips64el) \
+		&& !BR2_MIPS_CPU_MIPS32R6 && !BR2_MIPS_CPU_MIPS64R6
+
 # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=107728
 # https://sourceware.org/bugzilla/show_bug.cgi?id=29621
 config BR2_TOOLCHAIN_HAS_GCC_BUG_107728
@@ -686,6 +696,10 @@ config BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_1
 config BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_2
 	bool
 	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_1
+
+config BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_3
+	bool
+	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_2
 	select BR2_TOOLCHAIN_HEADERS_LATEST
 
 # This should be selected by the latest version, above, to indicate that
@@ -699,6 +713,7 @@ config BR2_TOOLCHAIN_HEADERS_LATEST
 # stops affecting a value on the first matching default.
 config BR2_TOOLCHAIN_HEADERS_AT_LEAST
 	string
+	default "7.3"  if BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_3
 	default "7.2"  if BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_2
 	default "7.1"  if BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_1
 	default "7.0"  if BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_0
@@ -992,12 +1007,12 @@ config BR2_TOOLCHAIN_HAS_ATOMIC
 # - At least, libquadmath is available on:
 #   - i*86
 #   - x86_64
-#   - PowerPC with vector scalar (VSX) instruction set
+#   - PowerPC64 with vector scalar (VSX) instruction set
 # - When available, libquadmath requires wchar support.
 config BR2_TOOLCHAIN_HAS_LIBQUADMATH
 	bool
 	default y if BR2_i386 || BR2_x86_64
-	default y if BR2_POWERPC_CPU_HAS_VSX
+	default y if (BR2_powerpc64 || BR2_powerpc64le) && BR2_POWERPC_CPU_HAS_VSX
 
 comment "Bare metal toolchain"
 

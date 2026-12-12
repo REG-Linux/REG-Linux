@@ -344,15 +344,15 @@ else
 # install-target along: ~40 MB of libLLVM.so into the rootfs of boards that
 # never link it (kconfig has BR2_PACKAGE_LLVM=n there, but a make-level
 # dependency builds the package anyway).
-LLVM_SITE = https://github.com/REG-Linux/REG-llvm-binaries/releases/download/llvm-$(LLVM_VERSION)
-LLVM_SOURCE = reglinux-llvm-target-$(LLVM_VERSION)-$(REGLINUX_LLVM_CPU).tar.xz
+LLVM_SITE = https://github.com/REG-Linux/REG-llvm-binaries/releases/download/llvm-$(REGLINUX_LLVM_PREBUILT_VERSION)
+LLVM_SOURCE = reglinux-llvm-target-$(REGLINUX_LLVM_PREBUILT_VERSION)-$(REGLINUX_LLVM_CPU).tar.xz
 LLVM_DEPENDENCIES = host-llvm
 
 # Set explicitly: pkg-generic.mk only inherits _SITE/_SOURCE into the host
 # namespace when they are undefined there (ifndef $(2)_SOURCE), so naming them
 # here is what keeps the two variants on different tarballs.
 HOST_LLVM_SITE = $(LLVM_SITE)
-HOST_LLVM_SOURCE = reglinux-llvm-host-$(LLVM_VERSION)-$(REGLINUX_LLVM_CPU).tar.xz
+HOST_LLVM_SOURCE = reglinux-llvm-host-$(REGLINUX_LLVM_PREBUILT_VERSION)-$(REGLINUX_LLVM_CPU).tar.xz
 HOST_LLVM_DEPENDENCIES = host-python3
 
 # The prebuilt path must still populate STAGING_DIR: cross-compiled packages
@@ -399,6 +399,23 @@ LLVM_PATCH_DEPENDENCIES = host-llvm
 # unable to find it.
 BR_NO_CHECK_HASH_FOR += $(LLVM_SOURCE) $(HOST_LLVM_SOURCE)
 
+# legal-info: the bundles are binaries, so record the sources tar published
+# beside them (upstream archive plus every patch, as built) and take the
+# licence texts from it. clang, lld and libclc ship inside these bundles and
+# have no download of their own, so they are covered here. See
+# package/system/prebuilt-legal-info.inc.
+LLVM_LICENSE = Apache-2.0 with exceptions (llvm, clang, lld), Apache-2.0 with exceptions or MIT (libclc)
+LLVM_PREBUILT_LICENSE_PKGS = llvm clang lld libclc
+LLVM_LICENSE_FILES = $(addsuffix /LICENSE.TXT,$(LLVM_PREBUILT_LICENSE_PKGS))
+LLVM_ACTUAL_SOURCE_SITE = $(LLVM_SITE)
+LLVM_ACTUAL_SOURCE_TARBALL = reglinux-llvm-sources-$(REGLINUX_LLVM_PREBUILT_VERSION).tar
+LLVM_PRE_LEGAL_INFO_HOOKS += REGLINUX_PREBUILT_LICENSES
+HOST_LLVM_PREBUILT_LICENSE_PKGS = $(LLVM_PREBUILT_LICENSE_PKGS)
+HOST_LLVM_ACTUAL_SOURCE_SITE = $(LLVM_ACTUAL_SOURCE_SITE)
+HOST_LLVM_ACTUAL_SOURCE_TARBALL = $(LLVM_ACTUAL_SOURCE_TARBALL)
+HOST_LLVM_PRE_LEGAL_INFO_HOOKS += REGLINUX_PREBUILT_LICENSES
+BR_NO_CHECK_HASH_FOR += $(LLVM_ACTUAL_SOURCE_TARBALL)
+
 # Both variants leave $(@D) empty and untar straight where the files belong -
 # unpacking a ~600 MB bundle into the build directory only to copy it across
 # would cost that much disk for nothing.
@@ -442,7 +459,14 @@ define LLVM_INSTALL_STAGING_CMDS
 	tar -C $(STAGING_DIR) --strip-components=1 -xf $(LLVM_DL_DIR)/$(LLVM_SOURCE) target/usr
 endef
 
+# Stop with a clear error, not a 404, on a CPU with no bundle; refuse a target
+# bundle this board cannot load (package/system/prebuilt-cpu.inc). Only the
+# target half is checked: the host half runs on the build machine.
+LLVM_PRE_DOWNLOAD_HOOKS += REGLINUX_PREBUILT_REQUIRE
+HOST_LLVM_PRE_DOWNLOAD_HOOKS += REGLINUX_PREBUILT_REQUIRE
+
 define LLVM_INSTALL_TARGET_CMDS
+	$(call REGLINUX_PREBUILT_ABI_CHECK,$(LLVM_DL_DIR)/$(LLVM_SOURCE))
 	mkdir -p $(TARGET_DIR)
 	tar -C $(TARGET_DIR)/../ -xf $(LLVM_DL_DIR)/$(LLVM_SOURCE) target
 endef

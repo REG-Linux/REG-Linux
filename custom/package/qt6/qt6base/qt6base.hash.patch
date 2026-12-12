@@ -1,10 +1,10 @@
 diff --git a/package/qt6/qt6base/qt6base.hash b/package/qt6/qt6base/qt6base.hash
-index 94269047c5..1e477e68e5 100644
+index 1dc9335e54..1e477e68e5 100644
 --- a/package/qt6/qt6base/qt6base.hash
 +++ b/package/qt6/qt6base/qt6base.hash
 @@ -1,5 +1,5 @@
--# Hash from: https://download.qt.io/official_releases/qt/6.8/6.8.1/submodules/qtbase-everywhere-src-6.8.1.tar.xz.sha256
--sha256  40b14562ef3bd779bc0e0418ea2ae08fa28235f8ea6e8c0cb3bce1d6ad58dcaf  qtbase-everywhere-src-6.8.1.tar.xz
+-# Hash from: https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qtbase-everywhere-opensource-src-6.8.5.tar.xz.sha256
+-sha256  fc95010e94d8b1ec342eda9281fd278d5f096cf9ad8f1a0adfba9575438b0abc  qtbase-everywhere-opensource-src-6.8.5.tar.xz
 +# Hash from: https://download.qt.io/official_releases/qt/6.10/6.10.3/submodules/qtbase-everywhere-src-6.10.3.tar.xz.sha256
 +sha256  383dc907816338f0cba72088a524c07458dfc69ce684ca9132fcc4fe91c24b0b  qtbase-everywhere-src-6.10.3.tar.xz
  

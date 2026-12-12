@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-MESA3D_VERSION = 26.2.4
+MESA3D_VERSION = 26.3.1
 MESA3D_SOURCE = mesa-$(MESA3D_VERSION).tar.xz
 MESA3D_SITE = https://archive.mesa3d.org
 
@@ -83,9 +83,12 @@ ifeq ($(BR2_x86_64),y)
 MESA3D_DEPENDENCIES += clang libclc host-python-ply
 endif
 
-# panvk needs libclc, llvm and spirv-llvm-translator
+# panfrost and panvk take their CL kernels from host-mesa3d's compilers
+# (mesa-clc/precomp-compiler=system): no target LLVM, clang or libclc. A
+# target libLLVM in libgallium's NEEDED gets loaded by every GBM/EGL user and
+# breaks programs carrying their own LLVM (PortMaster's mono).
 ifeq ($(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_PANFROST),y)
-MESA3D_DEPENDENCIES += libclc spirv-llvm-translator spirv-tools
+MESA3D_DEPENDENCIES += spirv-tools
 endif
 
 # imagination needs libclc, llvm and spirv-llvm-translator
@@ -167,6 +170,7 @@ MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_FREEDRENO) += freedreno
 MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_ASAHI)     += asahi
 MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_LAVAPIPE)      += swrast
 MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_IMAGINATION)  += imagination
+MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_DOZEN)     += microsoft-experimental
 MESA3D_VIDEO_CODECS-$(BR2_PACKAGE_MESA3D_VIDEO_CODEC_VC1DEC)        += vc1dec
 MESA3D_VIDEO_CODECS-$(BR2_PACKAGE_MESA3D_VIDEO_CODEC_H264DEC)       += h264dec
 MESA3D_VIDEO_CODECS-$(BR2_PACKAGE_MESA3D_VIDEO_CODEC_H264ENC)       += h264enc

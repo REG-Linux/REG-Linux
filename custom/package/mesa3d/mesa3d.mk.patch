@@ -1,5 +1,5 @@
 diff --git a/package/mesa3d/mesa3d.mk b/package/mesa3d/mesa3d.mk
-index 202fc5cc74..df8ac43458 100644
+index d23c63876f..eef0f967e2 100644
 --- a/package/mesa3d/mesa3d.mk
 +++ b/package/mesa3d/mesa3d.mk
 @@ -4,10 +4,10 @@
@@ -8,7 +8,7 @@ index 202fc5cc74..df8ac43458 100644
  
 -# When updating the version, please also update mesa3d-headers
 -MESA3D_VERSION = 24.0.9
-+MESA3D_VERSION = 26.2.4
++MESA3D_VERSION = 26.3.1
  MESA3D_SOURCE = mesa-$(MESA3D_VERSION).tar.xz
  MESA3D_SITE = https://archive.mesa3d.org
 +
@@ -58,7 +58,7 @@ index 202fc5cc74..df8ac43458 100644
  MESA3D_MESON_EXTRA_BINARIES += llvm-config='$(STAGING_DIR)/usr/bin/llvm-config'
  MESA3D_CONF_OPTS += -Dllvm=enabled
  ifeq ($(BR2_PACKAGE_LLVM_RTTI),y)
-@@ -55,9 +67,52 @@ endif
+@@ -55,9 +67,55 @@ endif
  ifeq ($(BR2_PACKAGE_MESA3D_OPENCL),y)
  MESA3D_PROVIDES += libopencl
  MESA3D_DEPENDENCIES += clang libclc
@@ -79,9 +79,12 @@ index 202fc5cc74..df8ac43458 100644
 +MESA3D_DEPENDENCIES += clang libclc host-python-ply
 +endif
 +
-+# panvk needs libclc, llvm and spirv-llvm-translator
++# panfrost and panvk take their CL kernels from host-mesa3d's compilers
++# (mesa-clc/precomp-compiler=system): no target LLVM, clang or libclc. A
++# target libLLVM in libgallium's NEEDED gets loaded by every GBM/EGL user and
++# breaks programs carrying their own LLVM (PortMaster's mono).
 +ifeq ($(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_PANFROST),y)
-+MESA3D_DEPENDENCIES += libclc spirv-llvm-translator spirv-tools
++MESA3D_DEPENDENCIES += spirv-tools
 +endif
 +
 +# imagination needs libclc, llvm and spirv-llvm-translator
@@ -113,7 +116,7 @@ index 202fc5cc74..df8ac43458 100644
  endif
  
  ifeq ($(BR2_PACKAGE_MESA3D_NEEDS_ELFUTILS),y)
-@@ -67,27 +122,15 @@ endif
+@@ -67,27 +125,15 @@ endif
  ifeq ($(BR2_PACKAGE_MESA3D_OPENGL_GLX),y)
  # Disable-mangling not yet supported by meson build system.
  # glx:
@@ -143,7 +146,7 @@ index 202fc5cc74..df8ac43458 100644
  endif
  
  # Drivers
-@@ -99,24 +142,44 @@ MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_FREEDRENO) += freedre
+@@ -99,24 +145,45 @@ MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_FREEDRENO) += freedre
  MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_I915)     += i915
  MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_IRIS)     += iris
  MESA3D_GALLIUM_DRIVERS-$(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_LIMA)     += lima
@@ -178,6 +181,7 @@ index 202fc5cc74..df8ac43458 100644
 +MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_ASAHI)     += asahi
 +MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_LAVAPIPE)      += swrast
 +MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_IMAGINATION)  += imagination
++MESA3D_VULKAN_DRIVERS-$(BR2_PACKAGE_MESA3D_VULKAN_DRIVER_DOZEN)     += microsoft-experimental
 +MESA3D_VIDEO_CODECS-$(BR2_PACKAGE_MESA3D_VIDEO_CODEC_VC1DEC)        += vc1dec
 +MESA3D_VIDEO_CODECS-$(BR2_PACKAGE_MESA3D_VIDEO_CODEC_H264DEC)       += h264dec
 +MESA3D_VIDEO_CODECS-$(BR2_PACKAGE_MESA3D_VIDEO_CODEC_H264ENC)       += h264enc
@@ -194,7 +198,7 @@ index 202fc5cc74..df8ac43458 100644
  
  ifeq ($(BR2_PACKAGE_MESA3D_GALLIUM_DRIVER),)
  MESA3D_CONF_OPTS += \
-@@ -124,7 +187,6 @@ MESA3D_CONF_OPTS += \
+@@ -124,7 +191,6 @@ MESA3D_CONF_OPTS += \
  	-Dgallium-extra-hud=false
  else
  MESA3D_CONF_OPTS += \
@@ -202,7 +206,7 @@ index 202fc5cc74..df8ac43458 100644
  	-Dgallium-drivers=$(subst $(space),$(comma),$(MESA3D_GALLIUM_DRIVERS-y)) \
  	-Dgallium-extra-hud=true
  endif
-@@ -133,17 +195,18 @@ ifeq ($(BR2_PACKAGE_MESA3D_VULKAN_DRIVER),)
+@@ -133,17 +199,18 @@ ifeq ($(BR2_PACKAGE_MESA3D_VULKAN_DRIVER),)
  MESA3D_CONF_OPTS += \
  	-Dvulkan-drivers=
  else
@@ -227,7 +231,7 @@ index 202fc5cc74..df8ac43458 100644
  endif
  
  # Always enable OpenGL:
-@@ -152,7 +215,26 @@ MESA3D_CONF_OPTS += -Dopengl=true
+@@ -152,7 +219,26 @@ MESA3D_CONF_OPTS += -Dopengl=true
  
  # libva and mesa3d have a circular dependency
  # we do not need libva support in mesa3d, therefore disable this option
@@ -246,15 +250,15 @@ index 202fc5cc74..df8ac43458 100644
 +
 +MESA3D_POST_INSTALL_TARGET_HOOKS += MESA3D_ADD_VA_LINKS
 +else
- MESA3D_CONF_OPTS += -Dgallium-va=disabled
++MESA3D_CONF_OPTS += -Dgallium-va=disabled
 +endif
 +else
-+MESA3D_CONF_OPTS += -Dgallium-va=disabled
+ MESA3D_CONF_OPTS += -Dgallium-va=disabled
 +endif
  
  # libGL is only provided for a full xorg stack, without libglvnd
  ifeq ($(BR2_PACKAGE_MESA3D_OPENGL_GLX),y)
-@@ -223,13 +305,6 @@ else
+@@ -223,13 +309,6 @@ else
  MESA3D_CONF_OPTS += -Dlibunwind=disabled
  endif
  
@@ -268,7 +272,7 @@ index 202fc5cc74..df8ac43458 100644
  ifeq ($(BR2_PACKAGE_LM_SENSORS),y)
  MESA3D_CONF_OPTS += -Dlmsensors=enabled
  MESA3D_DEPENDENCIES += lm-sensors
-@@ -244,6 +319,24 @@ else
+@@ -244,6 +323,24 @@ else
  MESA3D_CONF_OPTS += -Dzstd=disabled
  endif
  
@@ -293,7 +297,7 @@ index 202fc5cc74..df8ac43458 100644
  MESA3D_CFLAGS = $(TARGET_CFLAGS)
  
  # m68k needs 32-bit offsets in switch tables to build
-@@ -254,12 +347,58 @@ endif
+@@ -254,16 +351,58 @@ endif
  ifeq ($(BR2_PACKAGE_LIBGLVND),y)
  ifneq ($(BR2_PACKAGE_MESA3D_OPENGL_GLX)$(BR2_PACKAGE_MESA3D_OPENGL_EGL),)
  MESA3D_DEPENDENCIES += libglvnd
@@ -308,6 +312,10 @@ index 202fc5cc74..df8ac43458 100644
 +MESA3D_CONF_OPTS += -Dglvnd=disabled
  endif
  
+-# 0009-spirv-Use-STACK_ARRAY-instead-of-NIR_VLA.patch
+-# 0010-nir-Use-STACK_ARRAY-instead-of-NIR_VLA.patch
+-MESA3D_IGNORE_CVES += CVE-2026-40393
+-
  $(eval $(meson-package))
 +
 +# "just" need various clc compilers / host tools

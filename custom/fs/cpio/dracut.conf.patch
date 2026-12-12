@@ -1,5 +1,5 @@
 diff --git a/fs/cpio/dracut.conf b/fs/cpio/dracut.conf
-index 2337736c4e..762240f7cf 100644
+index 2337736c4e..bf334101fe 100644
 --- a/fs/cpio/dracut.conf
 +++ b/fs/cpio/dracut.conf
 @@ -1,3 +1,4 @@
@@ -26,12 +26,13 @@ index 2337736c4e..762240f7cf 100644
  bash \
  biosdevname \
  btrfs \
-@@ -29,26 +30,33 @@ caps \
+@@ -29,26 +30,34 @@ caps \
  cifs \
  crypt \
  crypt-gpg \
 +crypt-loop \
  dash \
++shell-interpreter \
 +dbus \
  dbus-broker \
  dbus-daemon \
@@ -61,7 +62,7 @@ index 2337736c4e..762240f7cf 100644
  multipath \
  nbd \
  network-legacy \
-@@ -57,36 +65,49 @@ nfs \
+@@ -57,36 +66,49 @@ nfs \
  nvdimm \
  nvmf \
  parse-lunmask \

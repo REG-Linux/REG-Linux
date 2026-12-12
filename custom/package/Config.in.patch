@@ -1,5 +1,5 @@
 diff --git a/package/Config.in b/package/Config.in
-index 38da39033b..9ce333b4ed 100644
+index d9551c56d0..d124e7e842 100644
 --- a/package/Config.in
 +++ b/package/Config.in
 @@ -328,6 +328,7 @@ comment "Graphic applications"

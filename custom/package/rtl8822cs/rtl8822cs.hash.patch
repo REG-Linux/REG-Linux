@@ -1,0 +1,8 @@
+diff --git a/package/rtl8822cs/rtl8822cs.hash b/package/rtl8822cs/rtl8822cs.hash
+index 53fc06cca5..e62ecdfbfe 100644
+--- a/package/rtl8822cs/rtl8822cs.hash
++++ b/package/rtl8822cs/rtl8822cs.hash
+@@ -1,2 +1,2 @@
+ # Locally calculated
+-sha256  9aea86233848e9edb497b27614c78680f7bb1962579d4b05333d9c1a189c62fe  rtl8822cs-40450f759c8a930d271b5f0a663685f412debc72.tar.gz
++sha256  31985c1180b337bc0e89c73dccc37c86d9bec08e983eabbfa2d5bf464d1a8557  rtl8822cs-f4263fc6ecd11465bf60ce142aa76e2e85e2cbf3.tar.gz

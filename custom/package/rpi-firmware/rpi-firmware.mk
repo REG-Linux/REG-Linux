@@ -7,6 +7,10 @@
 # Please keep in sync with configs/raspberrypi*_deconfig
 ifeq ($(BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_6),y)
 RPI_FIRMWARE_VERSION = 9995946dce284505d3dd46c7563d74a691f38a70
+else ifeq ($(BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_18),y)
+# "kernel: Bump to 6.18.65": built from raspberrypi/linux 41c8a7b8, the base
+# of the stable_20261127 kernel tag, so the overlays match that kernel
+RPI_FIRMWARE_VERSION = 79fd4c011356223ae4f50f3c714690d29a429ce3
 else
 RPI_FIRMWARE_VERSION = 83c9f48ad4b43c038e237936540179d20970d6b7
 endif

@@ -1,5 +1,5 @@
 diff --git a/package/seatd/seatd.mk b/package/seatd/seatd.mk
-index 69be691cf6..b9989a660e 100644
+index c317d50016..09bdeff453 100644
 --- a/package/seatd/seatd.mk
 +++ b/package/seatd/seatd.mk
 @@ -4,7 +4,7 @@

@@ -1,8 +1,7 @@
 diff --git a/package/llvm-project/compiler-rt/compiler-rt.mk b/package/llvm-project/compiler-rt/compiler-rt.mk
-index cbd2e6cb8b..449e417dc5 100644
 --- a/package/llvm-project/compiler-rt/compiler-rt.mk
 +++ b/package/llvm-project/compiler-rt/compiler-rt.mk
-@@ -5,8 +5,11 @@
+@@ -5,10 +5,13 @@
  ################################################################################
  
  COMPILER_RT_VERSION = $(LLVM_PROJECT_VERSION)
@@ -13,5 +12,8 @@ index cbd2e6cb8b..449e417dc5 100644
 +COMPILER_RT_DL_SUBDIR = llvm-project
 +COMPILER_RT_SUBDIR = compiler-rt
  COMPILER_RT_LICENSE = NCSA MIT
- COMPILER_RT_LICENSE_FILES = LICENSE.TXT
+-COMPILER_RT_LICENSE_FILES = LICENSE.TXT
++COMPILER_RT_LICENSE_FILES = compiler-rt/LICENSE.TXT
  COMPILER_RT_CPE_ID_VENDOR = llvm
+ COMPILER_RT_DEPENDENCIES = host-clang libxcrypt llvm
+ COMPILER_RT_SUPPORTS_IN_SOURCE_BUILD = NO

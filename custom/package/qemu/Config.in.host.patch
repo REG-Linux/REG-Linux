@@ -1,5 +1,5 @@
 diff --git a/package/qemu/Config.in.host b/package/qemu/Config.in.host
-index 4db114490a..c7dd5876e5 100644
+index 76fb22c557..0efb48ecfa 100644
 --- a/package/qemu/Config.in.host
 +++ b/package/qemu/Config.in.host
 @@ -3,7 +3,9 @@ config BR2_PACKAGE_HOST_QEMU_ARCH_SUPPORTS

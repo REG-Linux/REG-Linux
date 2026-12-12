@@ -1,0 +1,15 @@
+diff --git a/package/qt6/qt6quick3d/qt6quick3d.mk b/package/qt6/qt6quick3d/qt6quick3d.mk
+index fdd0804dca..246bd2d82d 100644
+--- a/package/qt6/qt6quick3d/qt6quick3d.mk
++++ b/package/qt6/qt6quick3d/qt6quick3d.mk
+@@ -21,8 +21,8 @@ QT6QUICK3D_LICENSE_FILES = \
+ 	src/3rdparty/meshoptimizer/LICENSE.md \
+ 	src/3rdparty/tinyexr/LICENSE \
+ 	src/3rdparty/xatlas/LICENSE \
+-	src/helpers/LICENSE.GODOT.txt \
+-	src/runtimerender/LICENSE.GODOT.txt
++	src/helpers/GODOT_LICENSE.txt \
++	src/runtimerender/GODOT_LICENSE.txt
+ 
+ QT6QUICK3D_CONF_OPTS = \
+ 	-DQT_HOST_PATH=$(HOST_DIR) \

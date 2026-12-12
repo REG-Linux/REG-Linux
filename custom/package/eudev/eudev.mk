@@ -53,6 +53,7 @@ endif
 
 define EUDEV_INSTALL_INIT_SYSV
 	$(INSTALL) -D -m 0755 package/eudev/S10udev $(TARGET_DIR)/etc/init.d/S001udev
+	$(INSTALL) -D -m 0755 package/eudev/S003udevsettle $(TARGET_DIR)/etc/init.d/S003udevsettle
 endef
 
 # Avoid installing S10udev with openrc, as the service is started by a unit

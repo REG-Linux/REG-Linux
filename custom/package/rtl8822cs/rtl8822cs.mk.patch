@@ -1,0 +1,15 @@
+diff --git a/package/rtl8822cs/rtl8822cs.mk b/package/rtl8822cs/rtl8822cs.mk
+index 223d232c8d..348b208a19 100644
+--- a/package/rtl8822cs/rtl8822cs.mk
++++ b/package/rtl8822cs/rtl8822cs.mk
+@@ -4,8 +4,8 @@
+ #
+ ################################################################################
+ 
+-RTL8822CS_VERSION = 40450f759c8a930d271b5f0a663685f412debc72
+-RTL8822CS_SITE = $(call github,jethome-ru,rtl88x2cs,$(RTL8822CS_VERSION))
++RTL8822CS_VERSION = f4263fc6ecd11465bf60ce142aa76e2e85e2cbf3
++RTL8822CS_SITE = $(call github,jethome-iot,rtl88x2cs,$(RTL8822CS_VERSION))
+ RTL8822CS_LICENSE = GPL-2.0
+ 
+ RTL8822CS_MODULE_MAKE_OPTS = \

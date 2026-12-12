@@ -4,9 +4,15 @@
 #
 ################################################################################
 
-# reglinux -  bump to 22.1.7
+# reglinux -  bump to 22.1.8
 LLVM_PROJECT_VERSION_MAJOR = 22
-LLVM_PROJECT_VERSION = $(LLVM_PROJECT_VERSION_MAJOR).1.7
+LLVM_PROJECT_VERSION = $(LLVM_PROJECT_VERSION_MAJOR).1.8
+
+# Release of the REG-llvm-binaries bundles the prebuilt branch downloads
+# (llvm-<ver>, spirv-llvm-translator-<ver>-<spirv-headers>). Bumped separately
+# from the source version above, once scripts/linux/prebuild/prebuild.sh llvm
+# has built and published bundles for the new one.
+REGLINUX_LLVM_PREBUILT_VERSION = 22.1.8
 LLVM_PROJECT_SITE = https://github.com/llvm/llvm-project/releases/download/llvmorg-$(LLVM_PROJECT_VERSION)
 
 # reglinux - LLVM stopped publishing per-component source tarballs after 21.x:
@@ -20,58 +26,19 @@ LLVM_PROJECT_SOURCE = llvm-project-$(LLVM_PROJECT_VERSION).src.tar.xz
 # BUILD_FROM_SOURCE branches, because four families are published side by side
 # under the same REG-llvm-binaries release tag and must agree on the name:
 # reglinux-llvm-{host,target}, reglinux-spirv-tools-{host,target} and
-# reglinux-spirv-llvm-translator-{host,target}. It used to be copy-pasted,
-# byte-identical, into llvm.mk, clang.mk and libclc.mk.
-REGLINUX_LLVM_CPU = unknown
-ifeq ($(BR2_arm1176jzf_s),y)
-	REGLINUX_LLVM_CPU = arm1176jzf_s
-else ifeq ($(BR2_cortex_a7),y)
-	REGLINUX_LLVM_CPU = cortex_a7
-else ifeq ($(BR2_cortex_a9),y)
-	REGLINUX_LLVM_CPU = cortex_a9
-else ifeq ($(BR2_cortex_a15_a7),y)
-	REGLINUX_LLVM_CPU = cortex_a15_a7
-else ifeq ($(BR2_cortex_a17),y)
-	REGLINUX_LLVM_CPU = cortex_a17
-else ifeq ($(BR2_cortex_a35),y)
-	REGLINUX_LLVM_CPU = cortex_a35
-else ifeq ($(BR2_cortex_a53),y)
-	REGLINUX_LLVM_CPU = cortex_a53
-else ifeq ($(BR2_mips_xburst),y)
-	REGLINUX_LLVM_CPU = xburst
-else ifeq ($(BR2_cortex_a55),y)
-	REGLINUX_LLVM_CPU = cortex_a55
-# Cortex A57 (l4t)
-else ifeq ($(BR2_cortex_a57),y)
-	REGLINUX_LLVM_CPU = cortex_a57
-else ifeq ($(BR2_cortex_a72),y)
-	REGLINUX_LLVM_CPU = cortex_a72
-else ifeq ($(BR2_cortex_a72_a53),y)
-	REGLINUX_LLVM_CPU = cortex_a72_a53
-else ifeq ($(BR2_cortex_a73_a53),y)
-	REGLINUX_LLVM_CPU = cortex_a73_a53
-else ifeq ($(BR2_cortex_a75_a55),y)
-	REGLINUX_LLVM_CPU = cortex_a75_a55
-else ifeq ($(BR2_cortex_a76),y)
-	REGLINUX_LLVM_CPU = cortex_a76
-else ifeq ($(BR2_cortex_a76_a55),y)
-	REGLINUX_LLVM_CPU = cortex_a76_a55
-else ifeq ($(BR2_ARM_CPU_ARMV9A),y) # TODO
-	REGLINUX_LLVM_CPU = cortex_a76_a55
-else ifeq ($(BR2_riscv),y)
-	REGLINUX_LLVM_CPU = riscv64
-else ifeq ($(BR2_saphira),y)
-	REGLINUX_LLVM_CPU = saphira
-else ifeq ($(BR2_x86_x86_64_v3),y)
-	REGLINUX_LLVM_CPU = x86_64_v3
-else ifeq ($(BR2_x86_64),y)
-	REGLINUX_LLVM_CPU = x86_64
-endif
+# reglinux-spirv-llvm-translator-{host,target}.
+#
+# The flavour table is shared with the other prebuilts (Qt6, MAME, ScummVM):
+# package/system/prebuilt-cpus.txt and prebuilt-builders.txt in the REG-Linux
+# tree. This file is parsed before the external tree, hence the direct include.
+# The LLVM bundles call plain RISC-V "riscv64".
+include $(call qstrip,$(BR2_EXTERNAL_REGLINUX_PATH))/package/system/prebuilt-cpu.inc
+REGLINUX_LLVM_CPU = $(patsubst riscv,riscv64,$(call reglinux-prebuilt-cpu,llvm))
 
 # Rewrite the RUNPATHs of a prebuilt host bundle to be $ORIGIN-relative.
 #
-# The bundles are harvested from one representative board per CPU (the table at
-# the bottom of scripts/linux/prebuild/prebuild-llvm.sh), and every ELF in them
+# The bundles are harvested from one builder board per CPU flavour
+# (package/system/prebuilt-builders.txt), and every ELF in them
 # carries the RUNPATH cmake baked in at link time on *that* board -
 # /h3/per-package/host-spirv-tools/host/lib and the like. Consumed on any other
 # board sharing the CPU - cha is cortex_a7 just as h3 is - that path does not

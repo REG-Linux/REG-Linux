@@ -1,14 +1,18 @@
 diff --git a/package/rpi-firmware/rpi-firmware.mk b/package/rpi-firmware/rpi-firmware.mk
-index 0debb89091..bcf16efa32 100644
+index 0debb89091..902c0a5bd3 100644
 --- a/package/rpi-firmware/rpi-firmware.mk
 +++ b/package/rpi-firmware/rpi-firmware.mk
-@@ -5,7 +5,12 @@
+@@ -5,7 +5,16 @@
  ################################################################################
  
  # Please keep in sync with configs/raspberrypi*_deconfig
 -RPI_FIRMWARE_VERSION = 5476720d52cf579dc1627715262b30ba1242525e
 +ifeq ($(BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_6),y)
 +RPI_FIRMWARE_VERSION = 9995946dce284505d3dd46c7563d74a691f38a70
++else ifeq ($(BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_18),y)
++# "kernel: Bump to 6.18.65": built from raspberrypi/linux 41c8a7b8, the base
++# of the stable_20261127 kernel tag, so the overlays match that kernel
++RPI_FIRMWARE_VERSION = 79fd4c011356223ae4f50f3c714690d29a429ce3
 +else
 +RPI_FIRMWARE_VERSION = 83c9f48ad4b43c038e237936540179d20970d6b7
 +endif

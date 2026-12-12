@@ -1,5 +1,5 @@
 diff --git a/package/rtl8188eu/rtl8188eu.mk b/package/rtl8188eu/rtl8188eu.mk
-index 9c60929d62..5efa5aefec 100644
+index d6824ffc1f..f694fc47a6 100644
 --- a/package/rtl8188eu/rtl8188eu.mk
 +++ b/package/rtl8188eu/rtl8188eu.mk
 @@ -4,7 +4,7 @@

@@ -1,0 +1,11 @@
+diff --git a/package/iwd/main.conf b/package/iwd/main.conf
+index 22c1cd7339..3ad8479c24 100644
+--- a/package/iwd/main.conf
++++ b/package/iwd/main.conf
+@@ -3,3 +3,6 @@
+ EnableNetworkConfiguration=true
+ [Network]
+ NameResolvingService=__RESOLV_SERVICE__
++[Rank]
++# lockstep netplay (melonDS LAN) needs the 5 GHz radio when both are in range
++BandModifier5GHz=2.0
