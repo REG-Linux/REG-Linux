@@ -1,5 +1,5 @@
 diff --git a/package/eudev/S10udev b/package/eudev/S10udev
-index 6f20fc51f5..bb655c8844 100644
+index 6f20fc51f5..54d3ecb76d 100644
 --- a/package/eudev/S10udev
 +++ b/package/eudev/S10udev
 @@ -1,28 +1,5 @@
@@ -33,7 +33,7 @@ index 6f20fc51f5..bb655c8844 100644
  
  # Check for config file and read it
  UDEV_CONFIG=/etc/udev/udev.conf
-@@ -33,10 +10,10 @@ case "$1" in
+@@ -33,10 +10,11 @@ case "$1" in
      start)
          printf "Populating %s using udev: " "${udev_root:-/dev}"
          [ -e /proc/sys/kernel/hotplug ] && printf '\000\000\000\000' > /proc/sys/kernel/hotplug
@@ -42,11 +42,12 @@ index 6f20fc51f5..bb655c8844 100644
          udevadm trigger --type=subsystems --action=add
          udevadm trigger --type=devices --action=add
 -        udevadm settle --timeout=$SETTLE_TIMEOUT || echo "udevadm settle failed"
-+        udevadm settle --timeout=30 || echo "udevadm settle failed"
++        # no settle here: S002plymouth starts the splash while the drivers
++        # load, then S003udevsettle waits for every device
          echo "done"
          ;;
      stop)
-@@ -49,6 +26,3 @@ case "$1" in
+@@ -49,6 +27,3 @@ case "$1" in
          exit 1
          ;;
  esac

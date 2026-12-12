@@ -14,7 +14,7 @@ LIBCLC_SOURCE = $(LLVM_PROJECT_SOURCE)
 LIBCLC_DL_SUBDIR = llvm-project
 LIBCLC_SUBDIR = libclc
 LIBCLC_LICENSE = Apache-2.0 with exceptions or MIT
-LIBCLC_LICENSE_FILES = LICENSE.TXT
+LIBCLC_LICENSE_FILES = libclc/LICENSE.TXT
 LIBCLC_SUPPORTS_IN_SOURCE_BUILD = NO
 HOST_LIBCLC_SUPPORTS_IN_SOURCE_BUILD = NO
 
@@ -49,13 +49,38 @@ LIBCLC_CONF_OPTS = \
 	-DCMAKE_MODULE_LINKER_FLAGS="$(HOST_LDFLAGS)" \
 	-DCMAKE_C_COMPILER="$(CMAKE_HOST_C_COMPILER)" \
 	-DCMAKE_CXX_COMPILER="$(CMAKE_HOST_CXX_COMPILER)" \
-	-DLLVM_CMAKE_DIR="$(HOST_DIR)/lib/cmake/llvm" \
-	-DLIBCLC_CUSTOM_LLVM_TOOLS_BINARY_DIR="$(HOST_DIR)/bin"
+	-DLLVM_CMAKE_DIR="$(HOST_DIR)/lib/cmake/llvm"
 
 ifeq ($(BR2_arm)$(BR2_aarch64),y)
 HOST_LIBCLC_CONF_OPTS = \
 	-DLIBCLC_TARGETS_TO_BUILD=""
 LIBCLC_CONF_OPTS += -DLIBCLC_TARGETS_TO_BUILD=""
+endif
+
+# REG - libclc only compiles GPU bitcode, so its clang must not be buildroot's
+# toolchain wrapper ($(HOST_DIR)/bin/clang): the wrapper appends the target ABI
+# (-mabi=lp64d on riscv64), which clang rejects for the GPU targets
+#   clang: error: unsupported option '-mabi=' for target 'amdgcn--'
+# Give both variants a tools directory whose clang is the unwrapped binary.
+# llvm-as, llvm-link and opt are not wrapped; llvm-spirv is found separately
+# through LLVM_TOOLS_BINARY_DIR.
+define LIBCLC_REG_UNWRAPPED_TOOLS
+	mkdir -p $(@D)/reg-llvm-tools
+	ln -sf $(HOST_DIR)/bin/clang-$(CLANG_VERSION_MAJOR).br_real $(@D)/reg-llvm-tools/clang
+	ln -sf $(HOST_DIR)/bin/llvm-as $(@D)/reg-llvm-tools/llvm-as
+	ln -sf $(HOST_DIR)/bin/llvm-link $(@D)/reg-llvm-tools/llvm-link
+	ln -sf $(HOST_DIR)/bin/opt $(@D)/reg-llvm-tools/opt
+endef
+LIBCLC_PRE_CONFIGURE_HOOKS += LIBCLC_REG_UNWRAPPED_TOOLS
+HOST_LIBCLC_PRE_CONFIGURE_HOOKS += LIBCLC_REG_UNWRAPPED_TOOLS
+LIBCLC_CONF_OPTS += -DLIBCLC_CUSTOM_LLVM_TOOLS_BINARY_DIR="$(@D)/reg-llvm-tools"
+HOST_LIBCLC_CONF_OPTS += -DLIBCLC_CUSTOM_LLVM_TOOLS_BINARY_DIR="$(@D)/reg-llvm-tools"
+
+# REG - mesa only loads spirv-mesa3d-.spv and spirv64-mesa3d-.spv
+# (src/compiler/clc), so skip the amdgcn/r600/nvptx/clspv libraries.
+ifneq ($(BR2_arm)$(BR2_aarch64),y)
+LIBCLC_CONF_OPTS += -DLIBCLC_TARGETS_TO_BUILD="spirv-mesa3d-;spirv64-mesa3d-"
+HOST_LIBCLC_CONF_OPTS += -DLIBCLC_TARGETS_TO_BUILD="spirv-mesa3d-;spirv64-mesa3d-"
 endif
 
 $(eval $(cmake-package))

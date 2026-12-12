@@ -1,8 +1,8 @@
 diff --git a/package/linux-headers/Config.in.host b/package/linux-headers/Config.in.host
-index 12e68b5edd..7d41a67cd5 100644
+index 61a41497cb..52848aa40e 100644
 --- a/package/linux-headers/Config.in.host
 +++ b/package/linux-headers/Config.in.host
-@@ -49,6 +49,19 @@ config BR2_KERNEL_HEADERS_6_12
+@@ -49,6 +49,23 @@ config BR2_KERNEL_HEADERS_6_12
  	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_6_12
  	select BR2_KERNEL_HEADERS_LATEST
  
@@ -17,18 +17,30 @@ index 12e68b5edd..7d41a67cd5 100644
 +config BR2_KERNEL_HEADERS_7_2
 +	bool "Linux 7.2.x kernel headers"
 +	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_2
++
++config BR2_KERNEL_HEADERS_7_3
++	bool "Linux 7.3.x kernel headers"
++	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_3
 +	select BR2_KERNEL_HEADERS_LATEST
 +
  config BR2_KERNEL_HEADERS_VERSION
  	bool "Manually specified Linux version"
  	help
-@@ -125,6 +138,18 @@ choice
+@@ -125,6 +142,26 @@ choice
  	  If your kernel headers are more recent than the latest version
  	  in the choice, then select the latest version.
  
++config BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_7_3
++	bool "7.3.x or later"
++	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_3
++
 +config BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_7_2
-+	bool "7.2.x or later"
++	bool "7.2.x"
 +	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_2
++
++config BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_7_1
++	bool "7.1.x"
++	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_1
 +
 +config BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_19
 +	bool "6.19.x or later"
@@ -41,19 +53,14 @@ index 12e68b5edd..7d41a67cd5 100644
  config BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_6_12
  	bool "6.12.x or later"
  	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_6_12
-@@ -431,9 +456,12 @@ config BR2_DEFAULT_KERNEL_HEADERS
- 	default "5.4.302"	if BR2_KERNEL_HEADERS_5_4
- 	default "5.10.250"	if BR2_KERNEL_HEADERS_5_10
- 	default "5.15.200"	if BR2_KERNEL_HEADERS_5_15
--	default "6.1.163"	if BR2_KERNEL_HEADERS_6_1
--	default "6.6.126"	if BR2_KERNEL_HEADERS_6_6
--	default "6.12.73"	if BR2_KERNEL_HEADERS_6_12
-+	default "6.1.167"	if BR2_KERNEL_HEADERS_6_1
-+	default "6.6.130"	if BR2_KERNEL_HEADERS_6_6
-+	default "6.12.111"	if BR2_KERNEL_HEADERS_6_12
-+	default "6.18.54"	if BR2_KERNEL_HEADERS_6_18
+@@ -434,6 +471,10 @@ config BR2_DEFAULT_KERNEL_HEADERS
+ 	default "6.1.192"	if BR2_KERNEL_HEADERS_6_1
+ 	default "6.6.162"	if BR2_KERNEL_HEADERS_6_6
+ 	default "6.12.117"	if BR2_KERNEL_HEADERS_6_12
++	default "6.18.60"	if BR2_KERNEL_HEADERS_6_18
 +	default "6.19.10"	if BR2_KERNEL_HEADERS_6_19
 +	default "7.2.9"	if BR2_KERNEL_HEADERS_7_2
++	default "7.3.6"	if BR2_KERNEL_HEADERS_7_3
  	default BR2_DEFAULT_KERNEL_VERSION if BR2_KERNEL_HEADERS_VERSION
  	default "custom"	if BR2_KERNEL_HEADERS_CUSTOM_TARBALL
  	default BR2_KERNEL_HEADERS_CUSTOM_REPO_VERSION \

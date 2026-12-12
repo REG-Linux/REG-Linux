@@ -1,0 +1,4 @@
+# From https://github.com/NetworkConfiguration/openresolv/releases/tag/v3.17.4
+sha256  901d83a15520b80e117aeca8cb6f5b70ceb205ba050a638d45cebcf304df729b  openresolv-3.17.4.tar.xz
+# Locally calculated
+sha256  384740bf5e19e7628d20f4dcc22925062fdc6020e9a6f074e567d4d797be57a0  LICENSE

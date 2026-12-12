@@ -1,8 +1,8 @@
 diff --git a/package/gcc/Config.in.host b/package/gcc/Config.in.host
-index bdf644f..8577c6f 100644
+index 9bcaa1161b..a9b130f850 100644
 --- a/package/gcc/Config.in.host
 +++ b/package/gcc/Config.in.host
-@@ -48,6 +48,21 @@ config BR2_GCC_VERSION_14_X
+@@ -40,6 +40,21 @@ config BR2_GCC_VERSION_14_X
  	depends on !BR2_POWERPC_CPU_HAS_SPE
  	select BR2_TOOLCHAIN_GCC_AT_LEAST_14
  
@@ -24,14 +24,12 @@ index bdf644f..8577c6f 100644
  endchoice
  
  config BR2_GCC_SUPPORTS_DLANG
-@@ -72,7 +87,9 @@ config BR2_GCC_VERSION
- 	default "8.4.0"     if BR2_GCC_VERSION_POWERPC_SPE
- 	default "12.4.0"    if BR2_GCC_VERSION_12_X
+@@ -65,6 +80,8 @@ config BR2_GCC_VERSION
+ 	default "12.5.0"    if BR2_GCC_VERSION_12_X
  	default "13.4.0"    if BR2_GCC_VERSION_13_X
--	default "14.3.0"    if BR2_GCC_VERSION_14_X
-+	default "14.4.0"    if BR2_GCC_VERSION_14_X
+ 	default "14.4.0"    if BR2_GCC_VERSION_14_X
 +	default "15.3.0"    if BR2_GCC_VERSION_15_X
 +	default "16.2.0"    if BR2_GCC_VERSION_16_X
- 	default "arc-2023.09-release" if BR2_GCC_VERSION_ARC
  
  config BR2_EXTRA_GCC_CONFIG_OPTIONS
+ 	string "Additional gcc options"

@@ -1,10 +1,10 @@
 diff --git a/package/qt6/qt6graphs/qt6graphs.hash b/package/qt6/qt6graphs/qt6graphs.hash
-index 59d35d9e66..721262dc21 100644
+index 39a2018f06..721262dc21 100644
 --- a/package/qt6/qt6graphs/qt6graphs.hash
 +++ b/package/qt6/qt6graphs/qt6graphs.hash
 @@ -1,5 +1,5 @@
--# Hash from: https://download.qt.io/official_releases/qt/6.8/6.8.1/submodules/qtgraphs-everywhere-src-6.8.1.tar.xz.sha256
--sha256  1e46e3de69936835652ab40ef8caf5824ea71e26871274561fb65ec142d54a80  qtgraphs-everywhere-src-6.8.1.tar.xz
+-# Hash from: https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qtgraphs-everywhere-opensource-src-6.8.5.tar.xz.sha256
+-sha256  fbe74644f182c46fb58f073a3987b21e18e200e93fe3632cb93424ae0cd36948  qtgraphs-everywhere-opensource-src-6.8.5.tar.xz
 +# Hash from: https://download.qt.io/official_releases/qt/6.10/6.10.3/submodules/qtgraphs-everywhere-src-6.10.3.tar.xz.sha256
 +sha256  8c573486d1dda961eae10d464d4a592a3b0e9a7ed8bbb8467abe2af8df00916a  qtgraphs-everywhere-src-6.10.3.tar.xz
  

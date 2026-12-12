@@ -1,5 +1,5 @@
 diff --git a/package/qt6/qt6base/qt6base.mk b/package/qt6/qt6base/qt6base.mk
-index 3bf4a1221b..d7284e83f6 100644
+index 01661b7f01..29768288a9 100644
 --- a/package/qt6/qt6base/qt6base.mk
 +++ b/package/qt6/qt6base/qt6base.mk
 @@ -82,7 +82,8 @@ HOST_QT6BASE_DEPENDENCIES = \
@@ -57,3 +57,12 @@ index 3bf4a1221b..d7284e83f6 100644
  
  else
  QT6BASE_CONF_OPTS += -DFEATURE_widgets=OFF
+@@ -427,7 +426,7 @@ QT6BASE_CONF_OPTS += -DFEATURE_zstd=OFF
+ endif
+ 
+ define QT6BASE_RM_USR_MKSPECS
+-	$(RM) -rf $(TARGET_DIR)/usr/mkspecs
++	$(Q)rm -rf $(TARGET_DIR)/usr/mkspecs
+ endef
+ QT6BASE_TARGET_FINALIZE_HOOKS += QT6BASE_RM_USR_MKSPECS
+ 

@@ -1,5 +1,5 @@
 diff --git a/package/Makefile.in b/package/Makefile.in
-index 829636900b..2366fff335 100644
+index 5a1c4fa63c..415feeee18 100644
 --- a/package/Makefile.in
 +++ b/package/Makefile.in
 @@ -466,3 +466,5 @@ include package/pkg-golang.mk

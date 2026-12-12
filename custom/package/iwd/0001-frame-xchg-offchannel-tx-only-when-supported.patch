@@ -1,0 +1,77 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] frame-xchg: off-channel TX only when the wiphy supports it
+
+frame_xchg_tx() always set NL80211_ATTR_OFFCHANNEL_TX_OK, and a duration
+when waiting for a response. nl80211_tx_mgmt() refuses both with -EINVAL
+unless the driver sets WIPHY_FLAG_OFFCHAN_TX, which several full-MAC
+drivers don't (aic8800, mwifiex, wilc1000, ath6kl, qtnfmac). AP mode
+sends every management frame through frame_xchg, so on those drivers the
+AP started but no client could authenticate ("AP Authentication frame 2
+not sent: Invalid argument (22)").
+
+The wiphy dump already reports the capability (offchannel_tx_ok); add the
+accessor and leave both attributes out without it. The frame then goes
+out on the current channel, which is where AP mode sends them anyway.
+
+Signed-off-by: cjom <cjom@reglinux.org>
+---
+--- a/src/wiphy.h
++++ b/src/wiphy.h
+@@ -143,6 +143,7 @@
+ bool wiphy_country_is_unknown(struct wiphy *wiphy);
+ bool wiphy_supports_uapsd(const struct wiphy *wiphy);
+ bool wiphy_supports_cmd_offchannel(const struct wiphy *wiphy);
++bool wiphy_supports_offchannel_tx(const struct wiphy *wiphy);
+ bool wiphy_supports_multicast_rx(const struct wiphy *wiphy);
+ bool wiphy_supports_colocated_flag(const struct wiphy *wiphy);
+ 
+--- a/src/wiphy.c
++++ b/src/wiphy.c
+@@ -971,6 +971,11 @@
+ 	return wiphy->supports_cmd_offchannel;
+ }
+ 
++bool wiphy_supports_offchannel_tx(const struct wiphy *wiphy)
++{
++	return wiphy->offchannel_tx_ok;
++}
++
+ bool wiphy_supports_multicast_rx(const struct wiphy *wiphy)
+ {
+ 	return wiphy_has_ext_feature(wiphy,
+--- a/src/frame-xchg.c
++++ b/src/frame-xchg.c
+@@ -949,6 +949,13 @@
+ 						struct frame_xchg_data, work);
+ 	struct l_genl_msg *msg;
+ 	uint32_t duration = fx->resp_timeout;
++	struct wiphy *wiphy = wiphy_find_by_wdev(fx->wdev_id);
++	/*
++	 * Without WIPHY_FLAG_OFFCHAN_TX the kernel refuses both the flag and a
++	 * duration (-EINVAL), e.g. the AIC8800 driver: every AP mode frame
++	 * failed, so no client could authenticate. On channel they still go.
++	 */
++	bool offchannel = !wiphy || wiphy_supports_offchannel_tx(wiphy);
+ 
+ 	/*
+ 	 * TODO: in Station, AP, P2P-Client, GO or Ad-Hoc modes if we're
+@@ -963,7 +970,9 @@
+ 	msg = l_genl_msg_new_sized(NL80211_CMD_FRAME, 128 + fx->tx_mpdu_len);
+ 	l_genl_msg_append_attr(msg, NL80211_ATTR_WDEV, 8, &fx->wdev_id);
+ 	l_genl_msg_append_attr(msg, NL80211_ATTR_WIPHY_FREQ, 4, &fx->freq);
+-	l_genl_msg_append_attr(msg, NL80211_ATTR_OFFCHANNEL_TX_OK, 0, NULL);
++	if (offchannel)
++		l_genl_msg_append_attr(msg, NL80211_ATTR_OFFCHANNEL_TX_OK, 0,
++					NULL);
+ 	l_genl_msg_append_attr(msg, NL80211_ATTR_FRAME,
+ 				fx->tx_mpdu_len, fx->tx_mpdu);
+ 
+@@ -971,7 +980,7 @@
+ 		l_genl_msg_append_attr(msg, NL80211_ATTR_TX_NO_CCK_RATE, 0,
+ 					NULL);
+ 
+-	if (duration)
++	if (duration && offchannel)
+ 		l_genl_msg_append_attr(msg, NL80211_ATTR_DURATION, 4,
+ 					&duration);
+ 

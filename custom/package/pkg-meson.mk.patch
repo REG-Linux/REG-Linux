@@ -1,0 +1,26 @@
+diff --git a/package/pkg-meson.mk b/package/pkg-meson.mk
+index 30271e35e5..c08819ee28 100644
+--- a/package/pkg-meson.mk
++++ b/package/pkg-meson.mk
+@@ -90,6 +90,12 @@ else ifeq ($(BR2_SHARED_STATIC_LIBS),y)
+ PKG_MESON_DEFAULT_LIBRARY=both
+ endif
+ 
++# reglinux: meson's cpu falls back to the architecture (riscv64, x86_64,
++# ...), which is what a native meson reports, when the toolchain has no
++# BR2_GCC_TARGET_CPU (RISC-V, x86). An empty cpu makes e.g. Mesa name its
++# Vulkan manifests <driver>_icd..json.
++PKG_MESON_TARGET_CPU = $(or $(GCC_TARGET_CPU),$(call qstrip,$(BR2_ARCH)))
++
+ # Generates sed patterns for patching the cross-compilation.conf template,
+ # since Flags might contain commas the arguments are passed indirectly by
+ # variable name (stripped to deal with whitespaces).
+@@ -101,7 +107,7 @@ define PKG_MESON_CROSSCONFIG_SED
+         -e "s%@TARGET_FC@%$(PKG_MESON_TARGET_FC)%g" \
+         -e "s%@TARGET_STRIP@%$(TARGET_STRIP)%g" \
+         -e "s%@TARGET_ARCH@%$(PKG_MESON_TARGET_CPU_FAMILY)%g" \
+-        -e "s%@TARGET_CPU@%$(GCC_TARGET_CPU)%g" \
++        -e "s%@TARGET_CPU@%$(PKG_MESON_TARGET_CPU)%g" \
+         -e "s%@TARGET_ENDIAN@%$(call qstrip,$(call LOWERCASE,$(BR2_ENDIAN)))%g" \
+         -e "s%@TARGET_FCFLAGS@%$(call make-sq-comma-list,$($(strip $(4))))%g" \
+         -e "s%@TARGET_CFLAGS@%$(call make-sq-comma-list,$($(strip $(1))))%g" \

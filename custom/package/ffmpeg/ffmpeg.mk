@@ -21,7 +21,6 @@ FFMPEG_CPE_ID_VENDOR = ffmpeg
 FFMPEG_CONF_OPTS = \
 	--prefix=/usr \
 	--enable-avfilter \
-	--disable-version3 \
 	--enable-logging \
 	--enable-optimizations \
 	--disable-extra-warnings \
@@ -44,8 +43,6 @@ FFMPEG_CONF_OPTS = \
 	--disable-nvenc \
 	--disable-avisynth \
 	--disable-frei0r \
-	--disable-libopencore-amrnb \
-	--disable-libopencore-amrwb \
 	--disable-libdc1394 \
 	--disable-libgsm \
 	--disable-libilbc \
@@ -79,6 +76,18 @@ FFMPEG_CONF_OPTS += --enable-ffplay
 FFMPEG_CONF_ENV += SDL_CONFIG=$(STAGING_DIR)/usr/bin/sdl2-config
 else
 FFMPEG_CONF_OPTS += --disable-ffplay
+endif
+
+# opencore AMR (EKA2L1 records AMR-NB). Its FFmpeg wrapper is only
+# available under the (L)GPL version 3 terms: this FFmpeg is then LGPL-3.0
+# (rs-ffmpeg, which REG-Station links, is a separate build and stays 2.1).
+ifeq ($(BR2_PACKAGE_OPENCORE_AMR),y)
+FFMPEG_CONF_OPTS += --enable-version3 --enable-libopencore-amrnb --enable-libopencore-amrwb
+FFMPEG_DEPENDENCIES += opencore-amr
+FFMPEG_LICENSE += and LGPL-3.0+ (version3, for opencore-amr)
+FFMPEG_LICENSE_FILES += COPYING.LGPLv3
+else
+FFMPEG_CONF_OPTS += --disable-version3 --disable-libopencore-amrnb --disable-libopencore-amrwb
 endif
 
 ifeq ($(BR2_PACKAGE_JACK1),y)
@@ -593,6 +602,7 @@ FFMPEG_CONF_OPTS += --cpu="$(GCC_TARGET_ARCH)"
 endif
 
 FFMPEG_CFLAGS = $(TARGET_CFLAGS)
+FFMPEG_LDFLAGS = $(TARGET_LDFLAGS)
 
 ifeq ($(BR2_TOOLCHAIN_HAS_GCC_BUG_85180),y)
 FFMPEG_CONF_OPTS += --disable-optimizations
@@ -608,7 +618,11 @@ ifeq ($(BR2_ARM_INSTRUCTIONS_THUMB),y)
 FFMPEG_CFLAGS += -marm
 endif
 
-FFMPEG_CONF_ENV += CFLAGS="$(FFMPEG_CFLAGS)"
+ifeq ($(BR2_i386),y)
+FFMPEG_LDFLAGS += -Wl,-z,notext
+endif
+
+FFMPEG_CONF_ENV += CFLAGS="$(FFMPEG_CFLAGS)" LDFLAGS="$(FFMPEG_LDFLAGS)"
 FFMPEG_CONF_OPTS += $(call qstrip,$(BR2_PACKAGE_FFMPEG_EXTRACONF))
 
 # Override FFMPEG_CONFIGURE_CMDS: FFmpeg does not support --target and others

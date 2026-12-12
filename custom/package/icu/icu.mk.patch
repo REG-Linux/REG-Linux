@@ -1,8 +1,8 @@
 diff --git a/package/icu/icu.mk b/package/icu/icu.mk
-index 73547a7537..f48961a69a 100644
+index afc0693b7f..eedc7309c9 100644
 --- a/package/icu/icu.mk
 +++ b/package/icu/icu.mk
-@@ -25,6 +25,15 @@ ICU_CONF_OPTS = \
+@@ -28,6 +28,15 @@ ICU_CONF_OPTS = \
  	--disable-samples \
  	--disable-tests
  

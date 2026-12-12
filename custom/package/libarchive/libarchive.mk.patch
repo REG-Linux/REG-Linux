@@ -1,7 +1,16 @@
 diff --git a/package/libarchive/libarchive.mk b/package/libarchive/libarchive.mk
-index f3e90e5910..fbf6e5a9c8 100644
+index 75cc034f6d..4af838d995 100644
 --- a/package/libarchive/libarchive.mk
 +++ b/package/libarchive/libarchive.mk
+@@ -4,7 +4,7 @@
+ #
+ ################################################################################
+ 
+-LIBARCHIVE_VERSION = 3.8.10
++LIBARCHIVE_VERSION = 3.8.11
+ LIBARCHIVE_SOURCE = libarchive-$(LIBARCHIVE_VERSION).tar.xz
+ LIBARCHIVE_SITE = https://www.libarchive.de/downloads
+ LIBARCHIVE_INSTALL_STAGING = YES
 @@ -13,31 +13,34 @@ LIBARCHIVE_LICENSE_FILES = COPYING
  LIBARCHIVE_CPE_ID_VENDOR = libarchive
  
@@ -131,4 +140,4 @@ index f3e90e5910..fbf6e5a9c8 100644
 +
  # The only user of host-libarchive needs zlib support
  HOST_LIBARCHIVE_DEPENDENCIES = host-zlib
- # needed for autoreconf
+ HOST_LIBARCHIVE_CONF_OPTS = \

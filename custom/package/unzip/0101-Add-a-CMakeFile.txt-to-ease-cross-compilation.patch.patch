@@ -1,0 +1,13 @@
+diff --git a/package/unzip/0101-Add-a-CMakeFile.txt-to-ease-cross-compilation.patch b/package/unzip/0101-Add-a-CMakeFile.txt-to-ease-cross-compilation.patch
+index 3ac6f85b40..3c4c60f01d 100644
+--- a/package/unzip/0101-Add-a-CMakeFile.txt-to-ease-cross-compilation.patch
++++ b/package/unzip/0101-Add-a-CMakeFile.txt-to-ease-cross-compilation.patch
+@@ -32,7 +32,7 @@ index 0000000..27951b4
+ --- /dev/null
+ +++ b/CMakeLists.txt
+ @@ -0,0 +1,17 @@
+-+cmake_minimum_required(VERSION 2.8)
+++cmake_minimum_required(VERSION 3.5)
+ +INCLUDE(CheckFunctionExists)
+ +
+ +project(unzip C)

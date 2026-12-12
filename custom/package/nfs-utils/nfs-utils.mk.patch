@@ -1,5 +1,5 @@
 diff --git a/package/nfs-utils/nfs-utils.mk b/package/nfs-utils/nfs-utils.mk
-index 0af0254d3f..42376f1b22 100644
+index 3d391c1804..91955077b2 100644
 --- a/package/nfs-utils/nfs-utils.mk
 +++ b/package/nfs-utils/nfs-utils.mk
 @@ -75,7 +75,7 @@ endif
@@ -11,7 +11,7 @@ index 0af0254d3f..42376f1b22 100644
  	$(INSTALL) -D -m 644 \
  		$(@D)/utils/mount/nfsmount.conf $(TARGET_DIR)/etc/nfsmount.conf
  endef
-@@ -94,8 +94,8 @@ define NFS_UTILS_LINUX_CONFIG_FIXUPS
+@@ -94,10 +94,19 @@ define NFS_UTILS_LINUX_CONFIG_FIXUPS
  endef
  
  define NFS_UTILS_INSTALL_INIT_SYSV
@@ -21,4 +21,15 @@ index 0af0254d3f..42376f1b22 100644
 +	$(INSTALL) -D -m 0755 package/nfs-utils/NFS $(TARGET_DIR)/usr/share/reglinux/services/NFS
  endef
  
++# rpcbind is only needed by the NFS server: S60nfs starts it when
++# system.nfs.enabled=1, so it does not run on every boot.
++define NFS_UTILS_RPCBIND_ON_DEMAND
++	if [ -f $(TARGET_DIR)/etc/init.d/S30rpcbind ]; then \
++		mv -f $(TARGET_DIR)/etc/init.d/S30rpcbind $(TARGET_DIR)/etc/init.d/rpcbind; \
++	fi
++endef
++NFS_UTILS_TARGET_FINALIZE_HOOKS += NFS_UTILS_RPCBIND_ON_DEMAND
++
  endif
+ 
+ define NFS_UTILS_INSTALL_INIT_SYSTEMD

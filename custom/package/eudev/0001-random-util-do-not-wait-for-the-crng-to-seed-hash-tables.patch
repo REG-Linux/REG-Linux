@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Date: Wed, 4 Nov 2026 18:00:00 +0100
+Subject: [PATCH] random-util: do not wait for the crng to seed hash tables
+
+udevd seeds its hash tables with getrandom(GRND_NONBLOCK) and, when the
+kernel pool is not initialized yet, falls back to reading /dev/urandom.
+Since Linux 5.18 that read first waits for the crng to be seeded (jitter
+entropy), which takes about 1.1 s at boot on boards without a hardware
+RNG and delays the whole udev coldplug. Hash seeds do not need that
+quality: try GRND_INSECURE (Linux 5.6+, never blocks) first, and fall
+back to the old path if the kernel does not know it.
+
+Upstream: not sent
+---
+--- a/src/shared/random-util.c
++++ b/src/shared/random-util.c
+@@ -30,6 +30,10 @@
+ #include "missing.h"
+ #include "util.h"
+ 
++#ifndef GRND_INSECURE
++#define GRND_INSECURE 0x0004
++#endif
++
+ int dev_urandom(void *p, size_t n) {
+         static int have_syscall = -1;
+ 
+@@ -52,6 +56,21 @@
+                         return 0;
+                 }
+ 
++                if (r < 0 && errno == EAGAIN) {
++                        /* Pool not initialized yet. Hash seeds do not need
++                         * it, and reading /dev/urandom now would wait for the
++                         * kernel to seed itself (about 1 s on boards without
++                         * a hardware RNG). GRND_INSECURE (Linux 5.6+) never
++                         * blocks; on older kernels fall back as before. */
++                        r = getrandom(p, n, GRND_INSECURE);
++                        if (r == (int) n) {
++                                have_syscall = true;
++                                return 0;
++                        }
++                        r = -1;
++                        errno = EAGAIN;
++                }
++
+                 if (r < 0) {
+                         if (errno == ENOSYS)
+                                 /* we lack the syscall, continue with
+-- 
+2.43.0

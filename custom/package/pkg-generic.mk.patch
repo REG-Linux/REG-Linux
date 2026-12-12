@@ -1,5 +1,5 @@
 diff --git a/package/pkg-generic.mk b/package/pkg-generic.mk
-index 0a1e29a04e..3ed8b0130c 100644
+index e6116df..a717966 100644
 --- a/package/pkg-generic.mk
 +++ b/package/pkg-generic.mk
 @@ -166,6 +166,28 @@ define REMOVE_CONFLICTING_USELESS_FILES_IN_TARGET
@@ -216,7 +216,20 @@ index 0a1e29a04e..3ed8b0130c 100644
  		$(RM) -f $(addprefix $(TARGET_DIR)/usr/bin/,$($(PKG)_CONFIG_SCRIPTS)) ; \
  	fi
  	@$(call step_end,install-target)
-@@ -935,6 +957,24 @@ $$($(2)_TARGET_CONFIGURE):	| $$($(2)_FINAL_DEPENDENCIES)
+@@ -379,6 +401,12 @@ $(BUILD_DIR)/%/.stamp_target_installed:
+ # Final installation step, completed when all installation steps
+ # (host, images, staging, target) have completed
+ $(BUILD_DIR)/%/.stamp_installed:
++	$(Q)if test -e $(@D)/.brcached && test -d $(@D)/.brcache-own ; then \
++		for d in host:$(HOST_DIR) target:$(TARGET_DIR) images:$(BINARIES_DIR) ; do \
++			src=$(@D)/.brcache-own/$${d%%:*} ; dst=$${d#*:} ; \
++			if test -d $$src ; then mkdir -p $$dst && cp -a --remove-destination $$src/. $$dst/ ; fi ; \
++		done ; \
++	fi
+ 	@$(call pkg_size_after,$(TARGET_DIR))
+ 	@$(call pkg_size_after,$(STAGING_DIR),-staging)
+ 	@$(call pkg_size_after,$(BINARIES_DIR),-images)
+@@ -942,6 +970,24 @@ $$($(2)_TARGET_CONFIGURE):	| $$($(2)_FINAL_DEPENDENCIES)
  $$($(2)_TARGET_SOURCE) $$($(2)_TARGET_RSYNC): | prepare
  $$($(2)_TARGET_SOURCE) $$($(2)_TARGET_RSYNC): | dependencies
  

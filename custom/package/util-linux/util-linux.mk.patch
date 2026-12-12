@@ -1,8 +1,8 @@
 diff --git a/package/util-linux/util-linux.mk b/package/util-linux/util-linux.mk
-index 5d761e01c9..427c9f4e4b 100644
+index d7cb265700..28b87905dd 100644
 --- a/package/util-linux/util-linux.mk
 +++ b/package/util-linux/util-linux.mk
-@@ -228,6 +228,11 @@ HOST_UTIL_LINUX_CONF_OPTS += \
+@@ -250,6 +250,11 @@ HOST_UTIL_LINUX_CONF_OPTS += \
  	--without-ncursesw \
  	--without-tinfo
  
@@ -14,7 +14,7 @@ index 5d761e01c9..427c9f4e4b 100644
  # Disable raw command since starting from version 2.37 needs a
  # work-around to build but in the end we don't need at all.
  HOST_UTIL_LINUX_CONF_OPTS += \
-@@ -321,14 +326,12 @@ endef
+@@ -343,14 +348,12 @@ endef
  UTIL_LINUX_POST_INSTALL_TARGET_HOOKS += UTIL_LINUX_INSTALL_PAMFILES
  endif
  

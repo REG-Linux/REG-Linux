@@ -1,0 +1,19 @@
+diff --git a/support/scripts/fix-rpath b/support/scripts/fix-rpath
+index afca7074c8..57b16d541d 100755
+--- a/support/scripts/fix-rpath
++++ b/support/scripts/fix-rpath
+@@ -172,8 +172,13 @@ main() {
+ 
+     work=$(mktemp --tmpdir -d fix-rpath.XXXXXXXX)
+ 
+-    find_args+=( "-type" "f" "-print0" )
++    # One path per inode: hard links (binutils' ld and ld.bfd) split into
++    # different parts were patched by two concurrent patchelf runs, which
++    # corrupted the file (a lost PT_INTERP: "Permission denied" on exec).
++    find_args+=( "-type" "f" "-printf" "%i\t%p\0" )
+     find "${rootdir}" "${find_args[@]}" \
++    | sort -z -t $'\t' -k1,1 -u \
++    | cut -z -f2- \
+     | split -t '\0' -a4 -d -n "r/${PARALLEL_JOBS:-1}" "-" "${work}/part"
+ 
+     for part in "${work}/part"*; do

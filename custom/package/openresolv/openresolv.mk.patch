@@ -1,0 +1,15 @@
+diff --git a/package/openresolv/openresolv.mk b/package/openresolv/openresolv.mk
+index 8a8b578781..fb3d7828fa 100644
+--- a/package/openresolv/openresolv.mk
++++ b/package/openresolv/openresolv.mk
+@@ -4,8 +4,8 @@
+ #
+ ################################################################################
+ 
+-OPENRESOLV_VERSION = 3.13.2
+-OPENRESOLV_SITE = https://github.com/rsmarples/openresolv/releases/download/v$(OPENRESOLV_VERSION)
++OPENRESOLV_VERSION = 3.17.4
++OPENRESOLV_SITE = https://github.com/NetworkConfiguration/openresolv/releases/download/v$(OPENRESOLV_VERSION)
+ OPENRESOLV_SOURCE = openresolv-$(OPENRESOLV_VERSION).tar.xz
+ OPENRESOLV_LICENSE = BSD-2-Clause
+ OPENRESOLV_LICENSE_FILES = LICENSE

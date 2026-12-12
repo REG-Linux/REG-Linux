@@ -1,0 +1,17 @@
+#!/bin/dash
+# Wait for the udev coldplug started by S001udev. It is split out so the
+# boot splash (S002plymouth) can start while the drivers are still loading;
+# every later script still runs with all devices present.
+case "$1" in
+    start)
+        printf "Waiting for udev: "
+        udevadm settle --timeout=30 || echo "udevadm settle failed"
+        echo "done"
+        ;;
+    stop)
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+        ;;
+esac

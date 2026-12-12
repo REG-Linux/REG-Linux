@@ -1,5 +1,5 @@
 diff --git a/package/spirv-tools/spirv-tools.mk b/package/spirv-tools/spirv-tools.mk
-index e863911b03..898e4a8c7e 100644
+index e863911b03..5c7d81095b 100644
 --- a/package/spirv-tools/spirv-tools.mk
 +++ b/package/spirv-tools/spirv-tools.mk
 @@ -3,10 +3,12 @@
@@ -18,7 +18,7 @@ index e863911b03..898e4a8c7e 100644
  SPIRV_TOOLS_LICENSE = Apache-2.0
  SPIRV_TOOLS_LICENSE_FILES = LICENSE
  SPIRV_TOOLS_DEPENDENCIES = spirv-headers
-@@ -19,3 +21,84 @@ SPIRV_TOOLS_CONF_OPTS = \
+@@ -19,3 +21,98 @@ SPIRV_TOOLS_CONF_OPTS = \
  	-DSPIRV_WERROR=OFF
  
  $(eval $(cmake-package))
@@ -61,6 +61,20 @@ index e863911b03..898e4a8c7e 100644
 +# between the two, leaving the .hash renamed to .hash.bak and the next build
 +# unable to find it.
 +BR_NO_CHECK_HASH_FOR += $(SPIRV_TOOLS_SOURCE) $(HOST_SPIRV_TOOLS_SOURCE)
++
++# legal-info: record the sources tar published beside the bundles, and take
++# the licence text from it. See package/system/prebuilt-legal-info.inc.
++SPIRV_TOOLS_LICENSE = Apache-2.0
++SPIRV_TOOLS_PREBUILT_LICENSE_PKGS = spirv-tools
++SPIRV_TOOLS_LICENSE_FILES = spirv-tools/LICENSE
++SPIRV_TOOLS_ACTUAL_SOURCE_SITE = $(SPIRV_TOOLS_SITE)
++SPIRV_TOOLS_ACTUAL_SOURCE_TARBALL = reglinux-spirv-tools-sources-$(SPIRV_TOOLS_VERSION).tar
++SPIRV_TOOLS_PRE_LEGAL_INFO_HOOKS += REGLINUX_PREBUILT_LICENSES
++HOST_SPIRV_TOOLS_PREBUILT_LICENSE_PKGS = $(SPIRV_TOOLS_PREBUILT_LICENSE_PKGS)
++HOST_SPIRV_TOOLS_ACTUAL_SOURCE_SITE = $(SPIRV_TOOLS_ACTUAL_SOURCE_SITE)
++HOST_SPIRV_TOOLS_ACTUAL_SOURCE_TARBALL = $(SPIRV_TOOLS_ACTUAL_SOURCE_TARBALL)
++HOST_SPIRV_TOOLS_PRE_LEGAL_INFO_HOOKS += REGLINUX_PREBUILT_LICENSES
++BR_NO_CHECK_HASH_FOR += $(SPIRV_TOOLS_ACTUAL_SOURCE_TARBALL)
 +
 +define HOST_SPIRV_TOOLS_EXTRACT_CMDS
 +endef

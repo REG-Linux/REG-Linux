@@ -158,12 +158,24 @@ PKG_RUST_ENV += \
 endif
 
 #
+# reglinux - rustflags every target crate of the board must share. A package
+# that sets CARGO_TARGET_<triple>_RUSTFLAGS itself must include them.
+#
 # This is a workaround for https://github.com/rust-lang/compiler-builtins/issues/420
 # and should be removed when fixed upstream
-#
 ifeq ($(NORMALIZED_ARCH),arm)
-	PKG_RUST_ENV += \
-		CARGO_TARGET_$(call UPPERCASE,$(RUSTC_TARGET_NAME))_RUSTFLAGS="-Clink-arg=-Wl,--allow-multiple-definition"
+RUSTC_TARGET_RUSTFLAGS += -Clink-arg=-Wl,--allow-multiple-definition
+endif
+# mipsel musl (jz4770): Rust's target is soft-float, the board's C side is
+# hard-float fpxx; a mismatch passes every f32/f64 to C in the wrong
+# registers. The prebuilt std (REG-rust-std) is built with the same flags.
+# rustc warns that these features are unstable, and still applies them.
+ifeq ($(BR2_mipsel)$(BR2_TOOLCHAIN_USES_MUSL)$(BR2_MIPS_FP32_MODE_XX),yyy)
+RUSTC_TARGET_RUSTFLAGS += -Ctarget-feature=-soft-float,+fpxx,+nooddspreg
+endif
+ifneq ($(RUSTC_TARGET_RUSTFLAGS),)
+PKG_RUST_ENV += \
+	CARGO_TARGET_$(call UPPERCASE,$(RUSTC_TARGET_NAME))_RUSTFLAGS="$(strip $(RUSTC_TARGET_RUSTFLAGS))"
 endif
 
 HOST_PKG_RUST_ENV = \
@@ -289,6 +301,7 @@ define $(2)_INSTALL_CMDS
 		cargo install \
 			--root $$(HOST_DIR) \
 			--bins \
+			--path ./ \
 			--no-track \
 			--force \
 			$$($(2)_CARGO_INSTALL_OPTS)

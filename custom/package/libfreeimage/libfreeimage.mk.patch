@@ -1,5 +1,5 @@
 diff --git a/package/libfreeimage/libfreeimage.mk b/package/libfreeimage/libfreeimage.mk
-index 86362bc1c4..05e169c87f 100644
+index f8273d2b64..4173a320c5 100644
 --- a/package/libfreeimage/libfreeimage.mk
 +++ b/package/libfreeimage/libfreeimage.mk
 @@ -46,8 +46,22 @@ define LIBFREEIMAGE_EXTRACT_CMDS

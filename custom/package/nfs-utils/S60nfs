@@ -11,6 +11,9 @@ NR_THREADS=2
 start() {
 	mkdir -p /var/lock/subsys /run/nfs/sm /run/nfs/sm.bak
 	touch /run/nfs/rmtab
+	# rpcbind has no boot script of its own: only NFS needs it
+	echo -n "Starting rpcbind: "
+	{ /etc/init.d/rpcbind start >/dev/null && echo "OK"; } || echo "FAIL"
 	# Start daemons.
 	echo -n "Starting NFS statd: "
 	{ rpc.statd && echo "OK"; } || echo "FAIL"
@@ -35,6 +38,8 @@ stop() {
 	echo -n "Stopping NFS statd: "
 	{ killall -q rpc.statd 2>/dev/null && echo "OK"; } || echo "FAIL"
 	rm -f /var/lock/subsys/nfs /var/run/rpc.statd.pid /var/lock/subsys/nfslock
+	echo -n "Stopping rpcbind: "
+	{ /etc/init.d/rpcbind stop >/dev/null && echo "OK"; } || echo "FAIL"
 }
 
 case "$1" in

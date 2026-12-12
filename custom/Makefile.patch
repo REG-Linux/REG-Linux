@@ -1,8 +1,8 @@
 diff --git a/Makefile b/Makefile
-index b92d5ade10..25a63ddcea 100644
+index dbd3ea03a0..547dcf8714 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -777,10 +777,14 @@ endif
+@@ -784,10 +784,14 @@ endif
  		{ echo "ERROR: we shouldn't have a /etc/ld.so.conf.d directory"; exit 1; } || true
  	mkdir -p $(TARGET_DIR)/etc
  	( \

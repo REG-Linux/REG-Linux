@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-NFS_UTILS_VERSION = 2.8.3
+NFS_UTILS_VERSION = 2.8.7
 NFS_UTILS_SOURCE = nfs-utils-$(NFS_UTILS_VERSION).tar.xz
 NFS_UTILS_SITE = https://www.kernel.org/pub/linux/utils/nfs-utils/$(NFS_UTILS_VERSION)
 NFS_UTILS_LICENSE = GPL-2.0+
@@ -28,7 +28,7 @@ HOST_NFS_UTILS_DEPENDENCIES = host-pkgconf host-libtirpc host-libevent host-sqli
 HOST_NFS_UTILS_CONF_OPTS = \
 	--enable-tirpc \
 	--disable-nfsv4 \
-	--disable-nfsv41 \
+	--disable-blkmapd \
 	--disable-gss \
 	--disable-uuid \
 	--disable-ipv6 \
@@ -50,10 +50,10 @@ NFS_UTILS_TARGETS_$(BR2_PACKAGE_NFS_UTILS_RPC_NFSD) += usr/sbin/exportfs \
 	usr/sbin/fsidd usr/lib/systemd/system/fsidd.service
 
 ifeq ($(BR2_PACKAGE_NFS_UTILS_NFSV4),y)
-NFS_UTILS_CONF_OPTS += --enable-nfsv4 --enable-nfsv41
+NFS_UTILS_CONF_OPTS += --enable-nfsv4 --enable-blkmapd
 NFS_UTILS_DEPENDENCIES += keyutils lvm2
 else
-NFS_UTILS_CONF_OPTS += --disable-nfsv4 --disable-nfsv41
+NFS_UTILS_CONF_OPTS += --disable-nfsv4 --disable-blkmapd
 endif
 
 ifeq ($(BR2_PACKAGE_NFS_UTILS_GSS),y)
@@ -97,6 +97,15 @@ define NFS_UTILS_INSTALL_INIT_SYSV
 	$(INSTALL) -D -m 0755 package/nfs-utils/S60nfs $(TARGET_DIR)/etc/init.d/S60nfs
 	$(INSTALL) -D -m 0755 package/nfs-utils/NFS $(TARGET_DIR)/usr/share/reglinux/services/NFS
 endef
+
+# rpcbind is only needed by the NFS server: S60nfs starts it when
+# system.nfs.enabled=1, so it does not run on every boot.
+define NFS_UTILS_RPCBIND_ON_DEMAND
+	if [ -f $(TARGET_DIR)/etc/init.d/S30rpcbind ]; then \
+		mv -f $(TARGET_DIR)/etc/init.d/S30rpcbind $(TARGET_DIR)/etc/init.d/rpcbind; \
+	fi
+endef
+NFS_UTILS_TARGET_FINALIZE_HOOKS += NFS_UTILS_RPCBIND_ON_DEMAND
 
 endif
 

@@ -1,5 +1,5 @@
 diff --git a/package/x11r7/xwayland/xwayland.mk b/package/x11r7/xwayland/xwayland.mk
-index 59d607fb5b..f7827e101b 100644
+index 9def78677a..9fa3739353 100644
 --- a/package/x11r7/xwayland/xwayland.mk
 +++ b/package/x11r7/xwayland/xwayland.mk
 @@ -30,6 +30,14 @@ XWAYLAND_CONF_OPTS = \
@@ -14,6 +14,6 @@ index 59d607fb5b..f7827e101b 100644
 +XWAYLAND_DEPENDENCIES += img-mesa3d
 +endif
 +
- ifeq ($(BR2_PACKAGE_LIBEPOXY),y)
+ ifeq ($(BR2_PACKAGE_HAS_LIBEGL)$(BR2_PACKAGE_LIBEPOXY),yy)
  XWAYLAND_CONF_OPTS += -Dglamor=true
  XWAYLAND_DEPENDENCIES += libepoxy

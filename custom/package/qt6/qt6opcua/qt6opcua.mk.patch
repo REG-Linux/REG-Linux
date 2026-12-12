@@ -1,0 +1,13 @@
+diff --git a/package/qt6/qt6opcua/qt6opcua.mk b/package/qt6/qt6opcua/qt6opcua.mk
+index b4e1d0908e..28771ba8a5 100644
+--- a/package/qt6/qt6opcua/qt6opcua.mk
++++ b/package/qt6/qt6opcua/qt6opcua.mk
+@@ -4,7 +4,7 @@
+ #
+ ################################################################################
+ 
+-QT6OPCUA_VERSION = v$(QT6_VERSION)-lts-lgpl
++QT6OPCUA_VERSION = $(QT6_VERSION)
+ QT6OPCUA_SITE = $(QT6_GIT)/qt/qtopcua.git
+ QT6OPCUA_SITE_METHOD = git
+ QT6OPCUA_INSTALL_STAGING = YES

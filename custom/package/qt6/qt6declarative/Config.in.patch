@@ -1,0 +1,25 @@
+diff --git a/package/qt6/qt6declarative/Config.in b/package/qt6/qt6declarative/Config.in
+index e24133c3e5..0a977ed808 100644
+--- a/package/qt6/qt6declarative/Config.in
++++ b/package/qt6/qt6declarative/Config.in
+@@ -1,9 +1,6 @@
+ config BR2_PACKAGE_QT6DECLARATIVE
+ 	bool "qt6declarative"
+-	# When target qt6base has network support, qt6declarative
+-	# assumes that qmlprofiler is available, but that requires
+-	# network support in host-qt6base.
+-	select BR2_PACKAGE_HOST_QT6BASE_NETWORK if BR2_PACKAGE_QT6BASE_NETWORK # qmlprofiler
++	# Enable host test module to ensure that qmltestrunner is built
+ 	help
+ 	  Qt is a cross-platform application and UI framework for
+ 	  developers using C++.
+@@ -16,8 +13,8 @@ if BR2_PACKAGE_QT6DECLARATIVE
+ 
+ config BR2_PACKAGE_QT6DECLARATIVE_QUICK
+ 	bool "quick module"
+-	# Enable host test module to ensure that qmltestrunner is built
+ 	select BR2_PACKAGE_HOST_QT6BASE_TEST if BR2_PACKAGE_QT6BASE_TEST # qmltestrunner
++	select BR2_PACKAGE_HOST_QT6BASE_NETWORK if BR2_PACKAGE_QT6BASE_NETWORK # qmlprofiler
+ 	select BR2_PACKAGE_QT6BASE_GUI
+ 	select BR2_PACKAGE_QT6BASE_OPENGL if BR2_PACKAGE_QT6_GL_SUPPORTS
+ 	select BR2_PACKAGE_QT6SHADERTOOLS
