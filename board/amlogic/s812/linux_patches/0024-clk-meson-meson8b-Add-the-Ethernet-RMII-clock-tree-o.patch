@@ -18,6 +18,9 @@ Add these clocks only for Meson8 because they're only known to be used
 there.
 
 Signed-off-by: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
+[romain.tisserand@gmail.com: rebased on Linux 6.18 (REG commit d6dc79becd):
+ define MESON_GATE() on top of MESON_PCLK() with clk81 as parent]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
  drivers/clk/meson/Kconfig   |  1 +
  drivers/clk/meson/meson8b.c | 81 +++++++++++++++++++++++++++++++++++++

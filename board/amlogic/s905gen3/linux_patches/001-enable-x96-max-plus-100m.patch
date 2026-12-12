@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] enable x96 max plus 100m
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG history commit 57d6674c61 (2023-10-19), which added it. The
+ X96 Max+ device tree carries the copyright of flippy <uniqfreq@gmail.com>
+ (2021), on top of BayLibre's and Christian Hewitt's]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/arch/arm64/boot/dts/amlogic/meson-sm1-x96-max-plus.dts b/arch/arm64/boot/dts/amlogic/meson-sm1-x96-max-plus.dts
 new file mode 100644
 index 0000000000..91cf63ec26

@@ -4,6 +4,10 @@ Date: Sun, 18 Feb 2024 18:14:39 +0100
 Subject: [PATCH] WiP: Enable the ARM Global Timer
 
 Signed-off-by: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
+[romain.tisserand@gmail.com: rebased on Linux 6.18 (REG commit d6dc79becd):
+ the Meson8/8b/8m2 3 MHz target rate now goes through the per-SoC config
+ table, and gt_get_initial_prescaler_value() takes the clock rate]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
  arch/arm/boot/dts/amlogic/meson8.dtsi  | 15 ++++++++++---
  arch/arm/boot/dts/amlogic/meson8b.dtsi | 15 ++++++++++---

@@ -1,0 +1,19 @@
+From: Sam Yeda <samyeda@gmail.com>
+Subject: [PATCH] fbv: fbv fix black screen
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/c7a8c01e4e35
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit c7a8c01e4e (2024-12-30), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/fb_display.c
++++ b/fb_display.c
+@@ -367,7 +367,7 @@
+ 		for(i = 0; i < count ; i++)
+ 		i_fbbuff[i] = ((rgbbuff[i*3] << 16) & 0xFF0000) |
+ 				((rgbbuff[i*3+1] << 8) & 0xFF00) |
+-				(rgbbuff[i*3+2] & 0xFF);
++				(rgbbuff[i*3+2] & 0xFF) | 0xFF000000;
+ 		fbbuff = (void *) i_fbbuff;
+ 		break;
+ 	default:

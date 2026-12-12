@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] ARM: dts: meson8m2: add the ACEMAX M8S+
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 111a015aa8 (2025-03-05), which added it. The device
+ tree builds on Martin Blumenstingl's Meson8m2 work (his 2017 copyright
+ line)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- /dev/null	2025-02-12 16:09:47.449308358 +0100
 +++ b/arch/arm/boot/dts/amlogic/meson8m2-m8s-plus.dts	2025-03-05 16:49:15.057855545 +0100
 @@ -0,0 +1,437 @@

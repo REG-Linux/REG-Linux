@@ -35,34 +35,13 @@ readonly TARBALL="${CACHE_DIR}/u-boot-${UBOOT_VERSION}.tar.bz2"
 readonly SOURCE_CACHE="${CACHE_DIR}/u-boot-${UBOOT_VERSION}"
 readonly FIP_CACHE="${CACHE_DIR}/amlogic-boot-fip"
 
-apply_patch_dir() {
-    local dir="$1"
-    if [ ! -d "${dir}" ]; then
-        return
-    fi
-
-    for patch in "${dir}"/*.patch; do
-        [ -e "${patch}" ] || continue
-        echo "Applying patch: ${patch}"
-
-        local log
-        log="$(mktemp)"
-        if ! patch -p1 < "${patch}" >"${log}" 2>&1; then
-            echo "Patch ${patch} failed; log follows:"
-            cat "${log}"
-            rm -f "${log}"
-            git status -sb || true
-            exit 1
-        fi
-        rm -f "${log}"
-    done
-}
+UBOOT_APPLY_PATCHES="${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/uboot-apply-patches.sh"
 
 mkdir -p "${CACHE_DIR}"
 
 if [ ! -f "${TARBALL}" ]; then
     echo "Downloading U-Boot ${UBOOT_VERSION}"
-    wget -q -O "${TARBALL}" "https://ftp.denx.de/pub/u-boot/u-boot-${UBOOT_VERSION}.tar.bz2"
+    "${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/fetch-uboot-tarball.sh" "${UBOOT_VERSION}" "${TARBALL}"
 fi
 
 if [ ! -d "${SOURCE_CACHE}" ]; then
@@ -84,12 +63,15 @@ ln -s "${FIP_CACHE}" "${UBOOT_SRC}/amlogic-boot-fip"
 echo "Building ${BOARD_NAME} with ${UBOOT_DEFCONFIG}"
 
 pushd "${UBOOT_SRC}" >/dev/null
-apply_patch_dir "${BR2_EXTERNAL_REGLINUX_PATH}/board/amlogic/s905/patches/uboot"
-apply_patch_dir "${BOARD_DIR}/patches/uboot"
+"${UBOOT_APPLY_PATCHES}" "${UBOOT_SRC}" "${BR2_EXTERNAL_REGLINUX_PATH}/board/reglinux/uboot_patches/meson64-common" "${BR2_EXTERNAL_REGLINUX_PATH}/board/amlogic/s905/patches/uboot"
+"${UBOOT_APPLY_PATCHES}" "${UBOOT_SRC}" "${BOARD_DIR}/patches/uboot"
 
 export CROSS_COMPILE="${HOST_DIR}/bin/aarch64-buildroot-linux-musl-"
 echo "Running ARCH=aarch64 make ${UBOOT_DEFCONFIG}"
 ARCH=aarch64 make "${UBOOT_DEFCONFIG}"
+# boot at once (a key already held still stops it)
+./scripts/config --set-val BOOTDELAY 0
+ARCH=aarch64 make olddefconfig
 echo "Running ARCH=aarch64 make -j$(nproc)"
 ARCH=aarch64 make -j"$(nproc)"
 popd >/dev/null

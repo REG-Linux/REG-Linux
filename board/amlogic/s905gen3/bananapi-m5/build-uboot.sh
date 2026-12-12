@@ -5,7 +5,7 @@ BOARD_DIR=$2
 IMAGES_DIR=$3
 
 # Download U-Boot mainline
-wget "https://ftp.denx.de/pub/u-boot/u-boot-2025.01.tar.bz2"
+"${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/fetch-uboot-tarball.sh" "2025.01" "u-boot-2025.01.tar.bz2"
 tar xf u-boot-2025.01.tar.bz2
 cd u-boot-2025.01
 
@@ -19,6 +19,9 @@ done
 
 # Make config
 make bananapi-m5_defconfig
+# boot at once (a key already held still stops it)
+./scripts/config --set-val BOOTDELAY 0
+make olddefconfig
 
 # Build it
 ARCH=aarch64 CROSS_COMPILE="${HOST_DIR}/bin/aarch64-buildroot-linux-gnu-" make -j$(nproc)

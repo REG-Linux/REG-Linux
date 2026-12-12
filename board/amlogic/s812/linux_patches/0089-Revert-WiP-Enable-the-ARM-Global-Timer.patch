@@ -4,6 +4,9 @@ Date: Sun, 12 Oct 2025 23:39:20 +0200
 Subject: [PATCH] Revert "WiP: Enable the ARM Global Timer"
 
 This reverts commit 622ef5b590cfece4bcf3a766c44dd3e3413a12bd.
+[romain.tisserand@gmail.com: rebased on Linux 6.18 together with 0088 (REG
+ commit d6dc79becd)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
  arch/arm/boot/dts/amlogic/meson8.dtsi  | 15 +++----------
  arch/arm/boot/dts/amlogic/meson8b.dtsi | 15 +++----------

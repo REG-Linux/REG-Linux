@@ -1,0 +1,17 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] meson hdmitx force content type
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit c684e0a20d (2025-03-13), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/common_drivers/drivers/drm/meson_hdmi.c	2025-03-12 22:57:54.169391130 +0100
++++ b/common_drivers/drivers/drm/meson_hdmi.c	2025-03-12 22:57:59.254510995 +0100
+@@ -870,6 +870,7 @@
+ 	}
+ 
+ 	/*check content type.*/
++	hdmitx_content_type = (1 <<new_hdmitx_state->base.content_type);
+ 	if (((1 << new_hdmitx_state->base.content_type) &
+ 		hdmitx_content_type) == 0) {
+ 		DRM_ERROR("[%s] check content type[%d-%u] fail\n",
