@@ -9,7 +9,7 @@ BR2_PACKAGE_SYSTEM_TARGET_S905GEN2=y
 BR2_TARGET_OPTIMIZATION="-pipe -fsigned-char -march=armv8-a+crypto+crc -mtune=cortex-a53"
 #BR2_TARGET_GENERIC_GETTY_PORT="tty1"
 BR2_TARGET_GENERIC_GETTY_BAUDRATE_115200=y
-BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_REGLINUX_PATH)/board/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/aarch64 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/musl $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/gles $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/s905gen2/patches"
+BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_REGLINUX_PATH)/board/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/aarch64 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/musl $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/cgenius-unaligned $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/gles $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/alsa-amlogic-cards $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/switchres-kmsdrm $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/glide64-aarch64-render"
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_REGLINUX_PATH)/board/fsoverlay $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/fsoverlay $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/s905gen2/fsoverlay"
 
 # Kernel headers
@@ -18,8 +18,8 @@ BR2_KERNEL_HEADERS_6_18=y
 # Kernel
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_VERSION=y
-BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="6.18.8"
-BR2_LINUX_KERNEL_PATCH="$(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/linux_patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/aarch64"
+BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="6.18.60"
+BR2_LINUX_KERNEL_PATCH="$(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/linux_patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/kodi-cpuinfo $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/sinden $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/aarch64 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/limit-1080p"
 BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
 BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/linux-meson64-current.config"
 BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux-defconfig-reglinux.config $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/s905gen2/linux-defconfig-fragment.config"
@@ -28,8 +28,6 @@ BR2_LINUX_KERNEL_DTS_SUPPORT=y
 BR2_LINUX_KERNEL_INTREE_DTS_NAME="amlogic/meson-g12a-radxa-zero amlogic/meson-gxm-khadas-vim2 amlogic/meson-gxm-nexbox-a1 amlogic/meson-gxm-q200 amlogic/meson-gxm-q201 amlogic/meson-gxm-s912-libretech-pc amlogic/meson-gxm-vega-s96"
 
 # System
-BR2_PACKAGE_HOST_AML_DTBTOOLS=y
-BR2_PACKAGE_HOST_PYTHON_MKBOOTIMG=y
 BR2_TARGET_ROOTFS_SQUASHFS4_ZSTD=y
 
 # U-Boot Firmware

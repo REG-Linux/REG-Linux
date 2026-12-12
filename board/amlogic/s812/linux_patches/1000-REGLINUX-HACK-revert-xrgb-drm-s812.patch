@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] REGLINUX HACK revert xrgb drm s812
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 111a015aa8 (2025-03-05), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- b/drivers/gpu/drm/meson/meson_plane.c
 +++ a/drivers/gpu/drm/meson/meson_plane.c
 @@ -471,20 +471,7 @@

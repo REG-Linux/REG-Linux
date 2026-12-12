@@ -1,0 +1,19 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] sdl2: sdl2 fix kmsdrm
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/0e911aca6ee8
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 0e911aca6e (2023-07-19), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/src/video/kmsdrm/SDL_kmsdrmvideo.c	2023-07-19 21:17:00.668327884 +0200
++++ b/src/video/kmsdrm/SDL_kmsdrmvideo.c	2023-07-19 21:14:18.124601452 +0200
+@@ -1187,7 +1187,7 @@
+     SDL_VideoDisplay *display = SDL_GetDisplayForWindow(window);
+     SDL_DisplayData *dispdata = (SDL_DisplayData *)display->driverdata;
+ 
+-    uint32_t surface_fmt = GBM_FORMAT_ARGB8888;
++    uint32_t surface_fmt = GBM_FORMAT_XRGB8888;
+     uint32_t surface_flags = GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING;
+ 
+     EGLContext egl_context;

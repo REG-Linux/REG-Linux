@@ -42,8 +42,8 @@ variety of S812 boxes by editing `uEnv.txt` or renaming DTBs.
 
 ## Filesystem Overlay
 
-- `etc/asound.conf` and `usr/share/alsa/cards/HDMI.conf` pick sane HDMI
-  defaults while leaving the analog codec available as `sysdefault`.
+- `usr/share/alsa/cards/HDMI.conf` picks sane HDMI defaults while leaving the
+  analog codec available as `sysdefault`.
 - `usr/bin/cputemp` / `usr/bin/gputemp` mirror the helpers found on Arm
   SBC targets so the frontend can surface SoC temperatures on these TV
   boxes as well.

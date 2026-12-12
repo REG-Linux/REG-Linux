@@ -1,0 +1,19 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] drm meson fbdev remove drm wait one vblank
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 4483923340 (2025-03-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/common_drivers/drivers/drm/meson_fbdev.c b/common_drivers/drivers/drm/meson_fbdev.c
+index 3d1cb62aab44..3718a39888f2 100644
+--- a/common_drivers/drivers/drm/meson_fbdev.c
++++ b/common_drivers/drivers/drm/meson_fbdev.c
+@@ -447,7 +447,6 @@ int am_meson_drm_fb_helper_set_par(struct fb_info *info)
+ 			MESON_DRM_FBDEV("%s reallocate success.\n", __func__);
+ 		}
+ 	}
+-	drm_wait_one_vblank(fb_helper->dev, 0);
+ 	DRM_INFO("fb_set_par: %s OUT\n", __func__);
+ 
+ 	return 0;

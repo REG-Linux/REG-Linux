@@ -11,6 +11,9 @@ Add support for that mux add it to the CLK81 clock tree for a better
 representation of how the hardware is actually designed.
 
 Signed-off-by: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
+[romain.tisserand@gmail.com: rebased on Linux 6.18 (REG commit d6dc79becd),
+ where mux_table_clk81 is now meson8b_clk81_parents_val_table]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
  drivers/clk/meson/meson8b.c              | 25 ++++++++++++++++++++++--
  include/dt-bindings/clock/meson8b-clkc.h |  1 +

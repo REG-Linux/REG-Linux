@@ -10,7 +10,7 @@ BR2_TARGET_OPTIMIZATION="-pipe -fsigned-char"
 # -mcpu=cortex-a73.cortex-a53 -mtune=cortex-a73.cortex-a53"
 BR2_TARGET_GENERIC_GETTY_PORT="ttyS0"
 BR2_TARGET_GENERIC_GETTY_BAUDRATE_KEEP=y
-BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_REGLINUX_PATH)/board/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/aarch64 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/gles $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/a3gen2/patches"
+BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_REGLINUX_PATH)/board/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/aarch64 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/gles $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/alsa-amlogic-cards $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/switchres-kmsdrm $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/amlogic-vendor $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/patches/rtl-driver-compat"
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_REGLINUX_PATH)/board/fsoverlay $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/fsoverlay $(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/a3gen2/fsoverlay"
 
 # Linux headers same as kernel, a 5.15 series
@@ -22,7 +22,7 @@ BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_TARBALL=y
 # Tag: khadas-vims-linux-5.15-v1.7.5-release
 BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="https://github.com/khadas/linux/archive/refs/tags/khadas-vims-linux-5.15-v1.7.5-release.tar.gz"
-BR2_LINUX_KERNEL_PATCH="$(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/a3gen2/linux_patches"
+BR2_LINUX_KERNEL_PATCH="$(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/a3gen2/linux_patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/amlogic-vendor-kernel $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/sinden"
 BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
 BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/a3gen2/linux-kvim4-5.15.137.config"
 BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_REGLINUX_PATH)/board/amlogic/a3gen2/linux-defconfig-fragment.config $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux-defconfig-reglinux.config"

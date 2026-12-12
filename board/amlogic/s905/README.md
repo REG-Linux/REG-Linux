@@ -43,8 +43,9 @@ Board dir | Device tree(s) | Notes
 
 ## Shared Overlay & Patches
 
-- `fsoverlay/etc/asound.conf` points ALSA `default` at HDMI, keeping the
-  analog codec unmuted as `sysdefault`.
+- `fsoverlay/usr/share/alsa/cards/HDMI.conf` holds the card-scoped HDMI
+  definitions that `sysdefault:CARD=` and PipeWire's ALSA backend resolve
+  through; the global default belongs to PipeWire.
 - `fsoverlay/usr/bin/cputemp` and `gputemp` expose SoC thermals to the
   frontend UI.
 - `patches/uboot/*.patch` is applied by every board’s shared

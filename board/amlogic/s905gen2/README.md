@@ -59,8 +59,7 @@ Highlights from `configs/reglinux-s905gen2.board`:
 - Applies the shared AMlogic kernel patches plus the REG Linux
   aarch64 fixes; additional options enter through
   `linux-defconfig-fragment.config`.
-- Enables `BR2_PACKAGE_HOST_AML_DTBTOOLS`, `BR2_PACKAGE_HOST_PYTHON_MKBOOTIMG`,
-  and `BR2_PACKAGE_HOST_MESON_TOOLS` so the post-image scripts can
+- Enables `BR2_PACKAGE_HOST_MESON_TOOLS` so the post-image scripts can
   repack AMlogic boot headers when needed.
 - Adds `BR2_PACKAGE_RZERO_UBOOT` so Radxa’s vendor boot blob is available
   even if you do not run `build-uboot.sh`.

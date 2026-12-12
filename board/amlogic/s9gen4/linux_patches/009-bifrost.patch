@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] bifrost
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit dedc3880a2 (2025-03-12), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/common_drivers/arch/arm64/boot/dts/amlogic/mesong12a-bifrost.dtsi	2024-11-21 03:54:47.000000000 +0100
 +++ b/common_drivers/arch/arm64/boot/dts/amlogic/mesong12a-bifrost.dtsi	2025-03-11 11:42:10.671638729 +0100
 @@ -6,7 +6,10 @@
