@@ -1,0 +1,377 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Date: Wed, 9 Dec 2026 00:57:26 +0100
+Subject: [PATCH] Input: adc-gamepad - read the axes from an IIO buffer
+
+Some ADCs only sample some channels on their own, through an IIO
+buffer: the Ingenic SADC samples its touchscreen inputs, which the
+sticks of the RG350 family are wired to, in buffered mode only, and
+cannot read them one by one.
+
+With the new adc-buffered property, the gamepad starts the buffer of
+its channels while the input device is open and keeps the latest value
+of each channel from the scans the ADC pushes; the poll reports them
+like the values it reads otherwise. Where each channel sits in a scan
+is worked out once, at probe, from the scan indexes and sizes of the
+channels. The axes are centred on the first scan after the device is
+opened, waiting up to 200 ms for it, or on the first poll after it.
+
+Nothing changes for the gamepads without adc-buffered.
+
+The callback buffer comes from IIO_BUFFER_CB: select it, and
+IIO_BUFFER, as adc-joystick does, or a built-in driver fails to link.
+---
+ .../bindings/input/adc-gamepad.yaml           |  10 +
+ drivers/input/joystick/adc-gamepad.c          | 202 +++++++++++++++++-
+ 2 files changed, 207 insertions(+), 5 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/input/adc-gamepad.yaml b/Documentation/devicetree/bindings/input/adc-gamepad.yaml
+index f06e00e..fbb5d7e 100644
+--- a/Documentation/devicetree/bindings/input/adc-gamepad.yaml
++++ b/Documentation/devicetree/bindings/input/adc-gamepad.yaml
+@@ -102,6 +102,16 @@ properties:
+     type: boolean
+     description: Read processed values (millivolts) instead of raw samples.
+ 
++  adc-buffered:
++    type: boolean
++    description:
++      Take the axes from the ADC's own sampling (an IIO buffer started while
++      the device is open) instead of reading each channel. For ADCs whose
++      channels can only be sampled that way, such as the Ingenic SADC
++      touchscreen inputs the sticks of the RG350 family are wired to. The
++      axes are centred on the first scan. Not with adc-processed or
++      amux-select-gpios.
++
+   abs-range:
+     $ref: /schemas/types.yaml#/definitions/int32-array
+     description: Reported minimum and maximum, default -900 * adc-scale to 900 * adc-scale.
+diff --git a/drivers/input/joystick/adc-gamepad.c b/drivers/input/joystick/adc-gamepad.c
+index deab161..bf7a06a 100644
+--- a/drivers/input/joystick/adc-gamepad.c
++++ b/drivers/input/joystick/adc-gamepad.c
+@@ -17,10 +17,12 @@
+  * Copyright (c) 2026 REG-Linux
+  */
+ 
++#include <linux/completion.h>
+ #include <linux/delay.h>
+ #include <linux/device.h>
+ #include <linux/gpio/consumer.h>
+ #include <linux/iio/consumer.h>
++#include <linux/iio/iio.h>
+ #include <linux/iio/types.h>
+ #include <linux/input.h>
+ #include <linux/kernel.h>
+@@ -40,6 +42,7 @@
+ 
+ #define ADC_GAMEPAD_DEFAULT_POLL_MS	10
+ #define ADC_GAMEPAD_DEFAULT_SETTLE_US	10
++#define ADC_GAMEPAD_FIRST_SCAN_MS	200
+ #define ADC_GAMEPAD_HALF_RANGE		900	/* half of a 1.8 V ADC, in mV */
+ 
+ struct adc_gamepad_axis {
+@@ -77,6 +80,17 @@ struct adc_gamepad {
+ 	bool processed;
+ 	u32 scale;
+ 
++	/*
++	 * buffered ADC: the channels are sampled by the ADC itself while the
++	 * device is open, each scan is pushed to adc_gamepad_scan()
++	 */
++	struct iio_cb_buffer *cb;
++	unsigned int *scan_off;		/* byte offset of each channel in a scan */
++	int *sample;			/* last value read for each channel */
++	bool have_sample;		/* a scan arrived since the device opened */
++	bool cal_pending;		/* centre the axes on the first scan */
++	struct completion first_scan;
++
+ 	struct gpio_descs *mux_select;
+ 	struct gpio_desc *mux_enable;
+ 	unsigned int settle_us;
+@@ -143,6 +157,17 @@ static int adc_gamepad_read(struct adc_gamepad *gp,
+ 	struct iio_channel *chan;
+ 	int ret, raw;
+ 
++	if (gp->cb) {
++		/*
++		 * nothing to read before the first scan; pairs with the
++		 * release in adc_gamepad_scan()
++		 */
++		if (!smp_load_acquire(&gp->have_sample))
++			return -EAGAIN;
++		*val = READ_ONCE(gp->sample[axis->input]) * (int)gp->scale;
++		return 0;
++	}
++
+ 	if (gp->mux_select) {
+ 		adc_gamepad_mux_select(gp, axis->input);
+ 		chan = &gp->chans[0];
+@@ -380,6 +405,55 @@ static void adc_gamepad_calibrate(struct adc_gamepad *gp)
+ 			gp->axes[i].cal = val;
+ }
+ 
++/* called by the IIO core for each scan, from the ADC interrupt */
++static int adc_gamepad_scan(const void *data, void *private)
++{
++	struct adc_gamepad *gp = private;
++	unsigned int i;
++
++	for (i = 0; i < gp->num_chans; i++) {
++		const struct iio_chan_spec *spec = gp->chans[i].channel;
++		const void *p = data + gp->scan_off[i];
++		u32 v;
++
++		switch (spec->scan_type.storagebits) {
++		case 8:
++			v = *(const u8 *)p;
++			break;
++		case 16:
++			if (spec->scan_type.endianness == IIO_BE)
++				v = be16_to_cpup(p);
++			else if (spec->scan_type.endianness == IIO_LE)
++				v = le16_to_cpup(p);
++			else
++				v = *(const u16 *)p;
++			break;
++		default:
++			if (spec->scan_type.endianness == IIO_BE)
++				v = be32_to_cpup(p);
++			else if (spec->scan_type.endianness == IIO_LE)
++				v = le32_to_cpup(p);
++			else
++				v = *(const u32 *)p;
++			break;
++		}
++
++		v >>= spec->scan_type.shift;
++		if (spec->scan_type.sign == 's' || spec->scan_type.sign == 'S')
++			WRITE_ONCE(gp->sample[i], sign_extend32(v, spec->scan_type.realbits - 1));
++		else
++			WRITE_ONCE(gp->sample[i], v & GENMASK(spec->scan_type.realbits - 1, 0));
++	}
++
++	if (!gp->have_sample) {
++		/* pairs with the acquire in adc_gamepad_read(): samples first */
++		smp_store_release(&gp->have_sample, true);
++		complete(&gp->first_scan);
++	}
++
++	return 0;
++}
++
+ /* ------------------------------------------------------------ input core */
+ 
+ static void adc_gamepad_poll(struct input_dev *input)
+@@ -388,6 +462,11 @@ static void adc_gamepad_poll(struct input_dev *input)
+ 
+ 	mutex_lock(&gp->lock);
+ 	if (gp->enabled) {
++		/* pairs with the release in adc_gamepad_scan() */
++		if (gp->cal_pending && smp_load_acquire(&gp->have_sample)) {
++			adc_gamepad_calibrate(gp);
++			gp->cal_pending = false;
++		}
+ 		adc_gamepad_report_axes(gp);
+ 		adc_gamepad_report_buttons(gp, false);
+ 		input_sync(input);
+@@ -399,12 +478,29 @@ static void adc_gamepad_poll(struct input_dev *input)
+ static int adc_gamepad_open(struct input_dev *input)
+ {
+ 	struct adc_gamepad *gp = input_get_drvdata(input);
++	int ret;
+ 
+ 	mutex_lock(&gp->lock);
+ 	if (gp->enable) {
+ 		gpiod_set_value_cansleep(gp->enable, 1);
+ 		msleep(gp->enable_delay_ms);
+ 	}
++
++	if (gp->cb) {
++		gp->have_sample = false;
++		reinit_completion(&gp->first_scan);
++		ret = iio_channel_start_all_cb(gp->cb);
++		if (ret) {
++			if (gp->enable)
++				gpiod_set_value_cansleep(gp->enable, 0);
++			mutex_unlock(&gp->lock);
++			return ret;
++		}
++		/* without a first scan yet, the axes get centred on it */
++		gp->cal_pending = !wait_for_completion_timeout(&gp->first_scan,
++				msecs_to_jiffies(ADC_GAMEPAD_FIRST_SCAN_MS));
++	}
++
+ 	/* sticks rest at their centre when the device gets opened */
+ 	adc_gamepad_calibrate(gp);
+ 	adc_gamepad_report_axes(gp);
+@@ -462,10 +558,14 @@ static void adc_gamepad_close(struct input_dev *input)
+ 
+ 	mutex_lock(&gp->lock);
+ 	gp->enabled = false;
++	gp->cal_pending = false;
+ 	if (gp->enable)
+ 		gpiod_set_value_cansleep(gp->enable, 0);
+ 	mutex_unlock(&gp->lock);
+ 
++	if (gp->cb)
++		iio_channel_stop_all_cb(gp->cb);
++
+ 	adc_gamepad_rumble_stop(gp);
+ }
+ 
+@@ -787,8 +887,11 @@ static ssize_t adc_cal_store(struct device *dev, struct device_attribute *attr,
+ 
+ 	if (calibrate) {
+ 		mutex_lock(&gp->lock);
+-		/* with a power switch the sticks only read while the device is open */
+-		if (!gp->enable || gp->enabled)
++		/*
++		 * with a power switch or a buffered ADC the sticks only read
++		 * while the device is open
++		 */
++		if ((!gp->enable && !gp->cb) || gp->enabled)
+ 			adc_gamepad_calibrate(gp);
+ 		mutex_unlock(&gp->lock);
+ 	}
+@@ -823,6 +926,69 @@ static int adc_gamepad_read_u32_array(struct device *dev, const char *prop,
+ 	return device_property_read_u32_array(dev, prop, vals, n);
+ }
+ 
++static void adc_gamepad_release_cb(void *cb)
++{
++	iio_channel_release_all_cb(cb);
++}
++
++/*
++ * A scan holds the enabled channels by increasing scan index, each aligned
++ * to its own size: find where each of ours is.
++ */
++static int adc_gamepad_setup_scan(struct adc_gamepad *gp)
++{
++	struct device *dev = gp->dev;
++	unsigned int i, n, off = 0;
++	int prev = -1;
++
++	gp->scan_off = devm_kcalloc(dev, gp->num_chans, sizeof(*gp->scan_off),
++				    GFP_KERNEL);
++	gp->sample = devm_kcalloc(dev, gp->num_chans, sizeof(*gp->sample),
++				  GFP_KERNEL);
++	if (!gp->scan_off || !gp->sample)
++		return -ENOMEM;
++
++	for (i = 0; i < gp->num_chans; i++) {
++		const struct iio_chan_spec *spec = gp->chans[i].channel;
++		unsigned int bits = spec->scan_type.storagebits;
++
++		if (spec->scan_index < 0)
++			return dev_err_probe(dev, -EINVAL,
++					     "ADC channel %u cannot be buffered\n", i);
++		if (bits != 8 && bits != 16 && bits != 32)
++			return dev_err_probe(dev, -EINVAL,
++					     "ADC channel %u: %u bit samples\n", i, bits);
++		if (!spec->scan_type.realbits ||
++		    spec->scan_type.realbits + spec->scan_type.shift > bits)
++			return dev_err_probe(dev, -EINVAL,
++					     "ADC channel %u: bad scan type\n", i);
++	}
++
++	for (n = 0; n < gp->num_chans; n++) {
++		int next = -1;
++		unsigned int bytes;
++
++		for (i = 0; i < gp->num_chans; i++) {
++			int idx = gp->chans[i].channel->scan_index;
++
++			if (idx > prev &&
++			    (next < 0 || idx < gp->chans[next].channel->scan_index))
++				next = i;
++		}
++		if (next < 0)
++			return dev_err_probe(dev, -EINVAL,
++					     "an ADC channel is listed twice\n");
++
++		bytes = gp->chans[next].channel->scan_type.storagebits / 8;
++		off = ALIGN(off, bytes);
++		gp->scan_off[next] = off;
++		off += bytes;
++		prev = gp->chans[next].channel->scan_index;
++	}
++
++	return 0;
++}
++
+ static int adc_gamepad_setup_adc(struct adc_gamepad *gp)
+ {
+ 	struct device *dev = gp->dev;
+@@ -830,9 +996,25 @@ static int adc_gamepad_setup_adc(struct adc_gamepad *gp)
+ 	unsigned int i;
+ 	int ret;
+ 
+-	gp->chans = devm_iio_channel_get_all(dev);
+-	if (IS_ERR(gp->chans))
+-		return dev_err_probe(dev, PTR_ERR(gp->chans), "failed to get ADC channels\n");
++	if (device_property_read_bool(dev, "adc-buffered")) {
++		if (gp->processed)
++			return dev_err_probe(dev, -EINVAL,
++					     "adc-processed needs an unbuffered ADC\n");
++
++		gp->cb = iio_channel_get_all_cb(dev, adc_gamepad_scan, gp);
++		if (IS_ERR(gp->cb))
++			return dev_err_probe(dev, PTR_ERR(gp->cb),
++					     "failed to get the ADC buffer\n");
++		ret = devm_add_action_or_reset(dev, adc_gamepad_release_cb, gp->cb);
++		if (ret)
++			return ret;
++		gp->chans = iio_channel_cb_get_channels(gp->cb);
++	} else {
++		gp->chans = devm_iio_channel_get_all(dev);
++		if (IS_ERR(gp->chans))
++			return dev_err_probe(dev, PTR_ERR(gp->chans),
++					     "failed to get ADC channels\n");
++	}
+ 
+ 	while (gp->chans[gp->num_chans].indio_dev)
+ 		gp->num_chans++;
+@@ -846,10 +1028,19 @@ static int adc_gamepad_setup_adc(struct adc_gamepad *gp)
+ 					     "ADC channel %u is not a voltage\n", i);
+ 	}
+ 
++	if (gp->cb) {
++		ret = adc_gamepad_setup_scan(gp);
++		if (ret)
++			return ret;
++	}
++
+ 	gp->mux_select = devm_gpiod_get_array_optional(dev, "amux-select", GPIOD_OUT_LOW);
+ 	if (IS_ERR(gp->mux_select))
+ 		return dev_err_probe(dev, PTR_ERR(gp->mux_select),
+ 				     "failed to get mux select GPIOs\n");
++	if (gp->mux_select && gp->cb)
++		return dev_err_probe(dev, -EINVAL,
++				     "a multiplexed gamepad cannot use a buffered ADC\n");
+ 
+ 	gp->mux_enable = devm_gpiod_get_optional(dev, "amux-enable", GPIOD_OUT_HIGH);
+ 	if (IS_ERR(gp->mux_enable))
+@@ -1171,6 +1362,7 @@ static int adc_gamepad_probe(struct platform_device *pdev)
+ 	ret = devm_mutex_init(dev, &gp->lock);
+ 	if (ret)
+ 		return ret;
++	init_completion(&gp->first_scan);
+ 
+ 	gp->scale = 1;
+ 	device_property_read_u32(dev, "adc-scale", &gp->scale);
+diff --git a/drivers/input/joystick/Kconfig b/drivers/input/joystick/Kconfig
+--- a/drivers/input/joystick/Kconfig
++++ b/drivers/input/joystick/Kconfig
+@@ -57,6 +57,8 @@
+ config JOYSTICK_ADC_GAMEPAD
+ 	tristate "ADC gamepad for handheld game consoles"
+ 	depends on IIO && GPIOLIB
++	select IIO_BUFFER
++	select IIO_BUFFER_CB
+ 	select INPUT_FF_MEMLESS
+ 	help
+ 	  Say Y here to support the built-in gamepad of handheld game consoles
+-- 
+2.43.0
+

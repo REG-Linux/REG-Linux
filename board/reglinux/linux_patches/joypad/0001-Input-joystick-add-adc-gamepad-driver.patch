@@ -1,0 +1,1578 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Input: joystick: add adc-gamepad driver for handhelds
+
+One input device for the built-in gamepad of ADC based handhelds: analog
+sticks read through IIO (one channel per axis, or one channel behind a
+GPIO driven analog multiplexer) with optional analog triggers, GPIO or
+ADC buttons and optional rumble: PWM motors (one, or a strong and a weak
+one, with an optional supply), or the force feedback of another input
+device, such as a PMIC haptics block, the effects are forwarded to.
+
+Replaces the per-vendor singleadc/multiadc/odroidgo2/odroidgo3/odroidgou,
+GameForce Chi and AYN Odin joypad drivers. Uses input_setup_polling() and
+GPIO descriptors only, so it needs neither the removed input-polldev nor
+of_gpio.h, and builds unchanged on 6.12, 6.18 and 7.2.
+
+Based on the Hardkernel ODROID-GO SARADC joystick & GPIO button driver
+and on the Anbernic single SARADC dual-joystick gamepad driver.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/Documentation/devicetree/bindings/input/adc-gamepad.yaml b/Documentation/devicetree/bindings/input/adc-gamepad.yaml
+new file mode 100644
+index 0000000..f06e00e
+--- /dev/null
++++ b/Documentation/devicetree/bindings/input/adc-gamepad.yaml
+@@ -0,0 +1,275 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/input/adc-gamepad.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: ADC gamepad for handheld game consoles
++
++maintainers:
++  - REG-Linux <https://github.com/REG-Linux>
++
++description: |
++  A single input device made of analog sticks and triggers read through IIO,
++  GPIO or ADC buttons and optional rumble: PWM motors, or the force feedback
++  of another input device the effects are forwarded to.
++
++  The sticks are either wired to one ADC channel per axis (one io-channels
++  entry per axis-codes entry, in the same order) or share one ADC channel
++  behind an analog multiplexer: then io-channels has a single entry,
++  amux-select-gpios drive the multiplexer address (most significant bit
++  first) and the n-th axis-codes entry is read from multiplexer address n.
++
++  Each reading is multiplied by adc-scale, offset by the value read when the
++  device is opened (sticks rest at their centre), passed through the deadzone,
++  multiplied by the per-axis tuning percentage, clamped to abs-range (or to
++  the axis-abs-max of that axis) and negated for the axes listed in
++  axis-inverted. A trigger (axis-trigger) rests at its minimum: it is negated
++  first, then clamped to 0..max.
++
++allOf:
++  - $ref: input.yaml#
++
++properties:
++  compatible:
++    const: adc-gamepad
++
++  io-channels:
++    minItems: 1
++    maxItems: 8
++
++  io-channel-names:
++    minItems: 1
++    maxItems: 8
++
++  amux-select-gpios:
++    description: Multiplexer address lines, most significant bit first.
++    minItems: 1
++    maxItems: 3
++
++  amux-enable-gpios:
++    description: Multiplexer enable line, asserted while reading.
++    maxItems: 1
++
++  amux-settle-time-us:
++    description: Wait after switching the multiplexer, in microseconds.
++    default: 10
++
++  axis-codes:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description: ABS_* code reported for each ADC input.
++    minItems: 1
++    maxItems: 8
++
++  axis-inverted:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description: ABS_* codes whose value is negated.
++
++  axis-trigger:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description:
++      ABS_* codes of analog triggers, read as resting when the device is
++      opened and reported from 0 to their maximum.
++
++  axis-abs-max:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description:
++      Per axis range, overriding abs-range - the axis reports -max..max, or
++      0..max for a trigger. One entry per axis-codes entry.
++
++  axis-abs-fuzz:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description: Per axis fuzz, overriding abs-fuzz. One entry per axis.
++
++  axis-abs-flat:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description: Per axis flat, overriding abs-flat. One entry per axis.
++
++  axis-tuning-positive:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description: Per axis gain in percent for positive values.
++
++  axis-tuning-negative:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description: Per axis gain in percent for negative values.
++
++  adc-scale:
++    $ref: /schemas/types.yaml#/definitions/uint32
++    minimum: 1
++    default: 1
++
++  adc-processed:
++    type: boolean
++    description: Read processed values (millivolts) instead of raw samples.
++
++  abs-range:
++    $ref: /schemas/types.yaml#/definitions/int32-array
++    description: Reported minimum and maximum, default -900 * adc-scale to 900 * adc-scale.
++    minItems: 2
++    maxItems: 2
++
++  abs-fuzz:
++    $ref: /schemas/types.yaml#/definitions/uint32
++
++  abs-flat:
++    $ref: /schemas/types.yaml#/definitions/uint32
++
++  deadzone:
++    $ref: /schemas/types.yaml#/definitions/uint32
++    description: Values closer to the centre than this are reported as 0.
++
++  deadzone-radial:
++    type: boolean
++    description:
++      Apply the deadzone to each stick (consecutive axis-codes pairs) as a
++      scaled radial deadzone instead of to each axis.
++
++  poll-interval:
++    default: 10
++
++  enable-gpios:
++    description:
++      Powers the sticks and buttons. Asserted while the input device is open;
++      the axes are calibrated enable-delay-ms after it.
++    maxItems: 1
++
++  enable-delay-ms:
++    description: Wait after asserting enable-gpios, in milliseconds.
++    default: 0
++
++  calibrate-keys:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description:
++      Key codes that re-centre the axes when held together, as writing 1 to
++      the adc_cal sysfs attribute does.
++
++  autorepeat: true
++
++  gamepad-name:
++    $ref: /schemas/types.yaml#/definitions/string
++
++  gamepad-bustype:
++    $ref: /schemas/types.yaml#/definitions/uint32
++    default: 0x19
++
++  gamepad-vendor:
++    $ref: /schemas/types.yaml#/definitions/uint32
++
++  gamepad-product:
++    $ref: /schemas/types.yaml#/definitions/uint32
++
++  gamepad-version:
++    $ref: /schemas/types.yaml#/definitions/uint32
++
++  pwms:
++    description:
++      Rumble motors. One motor, or two - a strong (low frequency, left) and a
++      weak (high frequency, right) one, which then must be named.
++    minItems: 1
++    maxItems: 2
++
++  pwm-names:
++    items:
++      - const: strong
++      - const: weak
++
++  rumble-supply:
++    description: Regulator switched on while a rumble motor runs.
++
++  rumble-boost-weak:
++    $ref: /schemas/types.yaml#/definitions/uint32
++
++  rumble-boost-strong:
++    $ref: /schemas/types.yaml#/definitions/uint32
++
++  rumble-device:
++    $ref: /schemas/types.yaml#/definitions/phandle
++    description:
++      Node of a device whose input device has FF_RUMBLE (for example a PMIC
++      haptics block). The gamepad reports FF_RUMBLE itself and forwards its
++      rumble effects there. Exclusive with pwms.
++
++patternProperties:
++  "^(button|sw)[-_0-9a-z]*$":
++    description:
++      One button, either a GPIO or an ADC channel. An ADC button follows the
++      adc-keys rule - it is pressed when its press threshold is the closest
++      to the reading, among the press thresholds of the buttons on the same
++      channel and its own key-up threshold. Buttons may share a code; the code
++      is reported pressed when any of them is.
++    type: object
++    $ref: input.yaml#
++    properties:
++      gpios:
++        maxItems: 1
++      io-channels:
++        maxItems: 1
++      press-threshold-microvolt:
++        description: Voltage the ADC channel reads while the button is held.
++      keyup-threshold-microvolt:
++        description: Voltage the ADC channel reads while no button is held.
++      press-range-microvolt:
++        description:
++          For noisy resistor ladders - the button is pressed only while the
++          reading is inside this range, released at or above
++          keyup-min-microvolt or inside the range of another button of the
++          channel, and keeps its state for any other reading.
++        minItems: 2
++        maxItems: 2
++      keyup-min-microvolt:
++        description:
++          With press-range-microvolt, lowest reading taken as all buttons
++          released. Defaults to keyup-threshold-microvolt.
++      label: true
++      linux,code: true
++      linux,input-type: true
++    required:
++      - linux,code
++    oneOf:
++      - required:
++          - gpios
++      - required:
++          - io-channels
++          - press-threshold-microvolt
++          - keyup-threshold-microvolt
++    unevaluatedProperties: false
++
++required:
++  - compatible
++
++unevaluatedProperties: false
++
++examples:
++  - |
++    #include <dt-bindings/gpio/gpio.h>
++    #include <dt-bindings/input/linux-event-codes.h>
++
++    gamepad {
++        compatible = "adc-gamepad";
++        io-channels = <&saradc 3>;
++        amux-select-gpios = <&gpio0 14 GPIO_ACTIVE_HIGH>, <&gpio0 15 GPIO_ACTIVE_HIGH>;
++        amux-enable-gpios = <&gpio0 13 GPIO_ACTIVE_LOW>;
++        axis-codes = <ABS_RY ABS_RX ABS_Y ABS_X>;
++        axis-inverted = <ABS_Y ABS_X>;
++        adc-scale = <2>;
++        deadzone = <64>;
++        poll-interval = <10>;
++        gamepad-name = "retrogame_joypad";
++        gamepad-vendor = <0x484b>;
++        gamepad-product = <0x1101>;
++        gamepad-version = <0x0100>;
++
++        button-a {
++            gpios = <&gpio3 2 GPIO_ACTIVE_LOW>;
++            label = "EAST";
++            linux,code = <BTN_EAST>;
++        };
++
++        button-mode {
++            label = "MODE";
++            io-channels = <&saradc 0>;
++            press-threshold-microvolt = <1750>;
++            keyup-threshold-microvolt = <1800000>;
++            linux,code = <BTN_MODE>;
++        };
++    };
+diff --git a/drivers/input/joystick/Kconfig b/drivers/input/joystick/Kconfig
+index 7755e5b..f7fb8d4 100644
+--- a/drivers/input/joystick/Kconfig
++++ b/drivers/input/joystick/Kconfig
+@@ -54,6 +54,18 @@ config JOYSTICK_ADC
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called adc-joystick.
+ 
++config JOYSTICK_ADC_GAMEPAD
++	tristate "ADC gamepad for handheld game consoles"
++	depends on IIO && GPIOLIB
++	select INPUT_FF_MEMLESS
++	help
++	  Say Y here to support the built-in gamepad of handheld game consoles
++	  whose analog sticks are wired to an ADC, directly or through an
++	  analog multiplexer, and whose buttons are GPIOs.
++
++	  To compile this driver as a module, choose M here: the
++	  module will be called adc-gamepad.
++
+ config JOYSTICK_ADI
+ 	tristate "Logitech ADI digital joysticks and gamepads"
+ 	select GAMEPORT
+diff --git a/drivers/input/joystick/Makefile b/drivers/input/joystick/Makefile
+index 9976f59..af31061 100644
+--- a/drivers/input/joystick/Makefile
++++ b/drivers/input/joystick/Makefile
+@@ -7,6 +7,7 @@
+ 
+ obj-$(CONFIG_JOYSTICK_A3D)		+= a3d.o
+ obj-$(CONFIG_JOYSTICK_ADC)		+= adc-joystick.o
++obj-$(CONFIG_JOYSTICK_ADC_GAMEPAD)	+= adc-gamepad.o
+ obj-$(CONFIG_JOYSTICK_ADI)		+= adi.o
+ obj-$(CONFIG_JOYSTICK_AMIGA)		+= amijoy.o
+ obj-$(CONFIG_JOYSTICK_AS5011)		+= as5011.o
+diff --git a/drivers/input/joystick/adc-gamepad.c b/drivers/input/joystick/adc-gamepad.c
+new file mode 100644
+index 0000000..4840066
+--- /dev/null
++++ b/drivers/input/joystick/adc-gamepad.c
+@@ -0,0 +1,1236 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++/*
++ * ADC gamepad driver for handheld game consoles
++ *
++ * Exposes one input device carrying the analog sticks and triggers, the
++ * buttons and optional rumble: one or two PWM motors, or the force feedback
++ * of another input device (a PMIC haptics block) the effects are forwarded
++ * to.  Axes are read through IIO, either one ADC channel per axis or a single
++ * ADC channel behind an analog multiplexer whose address lines are GPIOs.
++ * Buttons are GPIOs, or ADC channels compared against adc-keys style press /
++ * key-up thresholds.
++ *
++ * Based on the Hardkernel ODROID-GO SARADC joystick & GPIO button driver and
++ * on the Anbernic single SARADC dual-joystick gamepad driver.
++ *
++ * Copyright (c) 2008-2021 Anbernic
++ * Copyright (c) 2026 REG-Linux
++ */
++
++#include <linux/delay.h>
++#include <linux/device.h>
++#include <linux/gpio/consumer.h>
++#include <linux/iio/consumer.h>
++#include <linux/iio/types.h>
++#include <linux/input.h>
++#include <linux/kernel.h>
++#include <linux/math.h>
++#include <linux/math64.h>
++#include <linux/minmax.h>
++#include <linux/mod_devicetable.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/platform_device.h>
++#include <linux/pm.h>
++#include <linux/property.h>
++#include <linux/pwm.h>
++#include <linux/regulator/consumer.h>
++#include <linux/slab.h>
++#include <linux/workqueue.h>
++
++#define ADC_GAMEPAD_DEFAULT_POLL_MS	10
++#define ADC_GAMEPAD_DEFAULT_SETTLE_US	10
++#define ADC_GAMEPAD_HALF_RANGE		900	/* half of a 1.8 V ADC, in mV */
++
++struct adc_gamepad_axis {
++	unsigned int code;
++	unsigned int input;	/* IIO channel index, or mux address */
++	bool invert;
++	bool trigger;		/* rests at its minimum, reports 0..max */
++	unsigned int tuning_pos;	/* percent applied to positive values */
++	unsigned int tuning_neg;	/* percent applied to negative values */
++	int min, max;
++	u32 fuzz, flat;
++	int cal;
++};
++
++#define ADC_GAMEPAD_MOTORS	2
++
++struct adc_gamepad_button {
++	struct gpio_desc *gpiod;	/* GPIO button, or */
++	struct iio_channel *chan;	/* ADC button, with thresholds in mV */
++	int press_mv, keyup_mv;
++	bool windowed;			/* press-range-microvolt given */
++	int range_lo_mv, range_hi_mv, keyup_min_mv;
++	unsigned int type;
++	unsigned int code;
++	int val;	/* state read in this poll */
++	int last;	/* last state reported for this code */
++};
++
++struct adc_gamepad {
++	struct device *dev;
++	struct input_dev *input;
++
++	struct iio_channel *chans;
++	unsigned int num_chans;
++	bool processed;
++	u32 scale;
++
++	struct gpio_descs *mux_select;
++	struct gpio_desc *mux_enable;
++	unsigned int settle_us;
++
++	struct adc_gamepad_axis *axes;
++	unsigned int num_axes;
++	u32 deadzone;
++	bool radial;
++
++	/* power of the sticks and buttons, on while the device is open */
++	struct gpio_desc *enable;
++	u32 enable_delay_ms;
++
++	/* holding all these keys re-centres the axes */
++	u32 *cal_codes;
++	unsigned int num_cal_codes;
++	bool cal_held;
++
++	struct adc_gamepad_button *buttons;
++	unsigned int num_buttons;
++
++	struct mutex lock;	/* protects enabled and the calibration */
++	bool enabled;
++
++	/* rumble: one motor, or a strong (left) and a weak (right) one */
++	struct pwm_device *pwm[ADC_GAMEPAD_MOTORS];
++	unsigned int num_motors;
++	struct regulator *rumble_supply;
++	bool rumble_supply_on;
++	struct work_struct rumble_work;
++	u16 rumble_level[ADC_GAMEPAD_MOTORS];
++	u16 boost_weak, boost_strong;
++
++	/* rumble forwarded to the force feedback of another input device */
++	struct fwnode_handle *ff_fwnode;
++	struct input_handler ff_handler;
++	struct input_handle *ff_handle;	/* protected by ff_lock */
++	int ff_id;			/* slot of our effect there, or -1 */
++	struct mutex ff_lock;
++	bool ff_forward;
++};
++
++/* ------------------------------------------------------------ ADC access */
++
++static void adc_gamepad_mux_select(struct adc_gamepad *gp, unsigned int addr)
++{
++	unsigned int n = gp->mux_select->ndescs;
++	unsigned int i;
++
++	if (gp->mux_enable)
++		gpiod_set_value_cansleep(gp->mux_enable, 1);
++
++	/* address lines are listed most significant bit first */
++	for (i = 0; i < n; i++)
++		gpiod_set_value_cansleep(gp->mux_select->desc[i],
++					 (addr >> (n - 1 - i)) & 1);
++
++	usleep_range(gp->settle_us, gp->settle_us * 2);
++}
++
++static int adc_gamepad_read(struct adc_gamepad *gp,
++			    const struct adc_gamepad_axis *axis, int *val)
++{
++	struct iio_channel *chan;
++	int ret, raw;
++
++	if (gp->mux_select) {
++		adc_gamepad_mux_select(gp, axis->input);
++		chan = &gp->chans[0];
++	} else {
++		chan = &gp->chans[axis->input];
++	}
++
++	if (gp->processed)
++		ret = iio_read_channel_processed(chan, &raw);
++	else
++		ret = iio_read_channel_raw(chan, &raw);
++	if (ret < 0)
++		return ret;
++
++	*val = raw * (int)gp->scale;
++	return 0;
++}
++
++static int adc_gamepad_shape(struct adc_gamepad *gp,
++			     const struct adc_gamepad_axis *axis, int val)
++{
++	if (val > 0)
++		val = val * (int)axis->tuning_pos / 100;
++	else if (val < 0)
++		val = val * (int)axis->tuning_neg / 100;
++
++	/* a trigger only travels one way from its rest position */
++	if (axis->trigger)
++		return clamp(axis->invert ? -val : val, 0, axis->max);
++
++	val = clamp(val, axis->min, axis->max);
++
++	return axis->invert ? -val : val;
++}
++
++/*
++ * Scaled radial deadzone over a stick (two consecutive axes): inside the
++ * deadzone both axes are zero, outside it the magnitude is rescaled so the
++ * output still starts at zero and reaches the full range.
++ */
++static void adc_gamepad_radial(struct adc_gamepad *gp, int max_x, int *x, int *y)
++{
++	s64 max = max_x, dz = gp->deadzone;
++	s64 mag = int_sqrt((unsigned long)((s64)*x * *x + (s64)*y * *y));
++
++	if (mag <= dz) {
++		*x = 0;
++		*y = 0;
++		return;
++	}
++	if (max <= dz)
++		return;
++
++	*x = div64_s64(div64_s64(max * *x, mag) * (mag - dz), max - dz);
++	*y = div64_s64(div64_s64(max * *y, mag) * (mag - dz), max - dz);
++}
++
++static void adc_gamepad_report_axes(struct adc_gamepad *gp)
++{
++	struct input_dev *input = gp->input;
++	unsigned int i;
++	int x, y;
++
++	if (gp->radial) {
++		for (i = 0; i + 1 < gp->num_axes; i += 2) {
++			struct adc_gamepad_axis *ax = &gp->axes[i];
++			struct adc_gamepad_axis *ay = &gp->axes[i + 1];
++
++			if (adc_gamepad_read(gp, ax, &x) ||
++			    adc_gamepad_read(gp, ay, &y))
++				continue;
++
++			x -= ax->cal;
++			y -= ay->cal;
++			if (gp->deadzone)
++				adc_gamepad_radial(gp, ax->max, &x, &y);
++
++			input_report_abs(input, ax->code, adc_gamepad_shape(gp, ax, x));
++			input_report_abs(input, ay->code, adc_gamepad_shape(gp, ay, y));
++		}
++		return;
++	}
++
++	for (i = 0; i < gp->num_axes; i++) {
++		struct adc_gamepad_axis *axis = &gp->axes[i];
++
++		if (adc_gamepad_read(gp, axis, &x))
++			continue;
++
++		x -= axis->cal;
++		if (gp->deadzone && abs(x) < (int)gp->deadzone)
++			x = 0;
++
++		input_report_abs(input, axis->code, adc_gamepad_shape(gp, axis, x));
++	}
++}
++
++static bool adc_gamepad_same_chan(const struct iio_channel *a,
++				  const struct iio_channel *b)
++{
++	return a->indio_dev == b->indio_dev && a->channel == b->channel;
++}
++
++/*
++ * ADC buttons follow adc-keys: a button is pressed when its press threshold
++ * is the closest to the reading among the press thresholds of the buttons on
++ * the same channel and its key-up threshold.  A failed read releases it.
++ */
++static int adc_gamepad_read_adc_button(struct adc_gamepad *gp, unsigned int i)
++{
++	struct adc_gamepad_button *btn = &gp->buttons[i];
++	u32 diff, closest = U32_MAX;
++	unsigned int j, nearest = i;
++	int value;
++
++	if (iio_read_channel_processed(btn->chan, &value) < 0)
++		return 0;
++
++	/*
++	 * Windowed button (noisy resistor ladders): pressed inside its press
++	 * range, released at or above keyup-min, released when the reading
++	 * is inside the range of another button of the channel, and left as
++	 * it was for any other (transitional) reading.
++	 */
++	if (btn->windowed) {
++		if (value >= btn->range_lo_mv && value <= btn->range_hi_mv)
++			return 1;
++		if (value >= btn->keyup_min_mv)
++			return 0;
++		for (j = 0; j < gp->num_buttons; j++) {
++			struct adc_gamepad_button *other = &gp->buttons[j];
++
++			if (j != i && other->chan && other->windowed &&
++			    adc_gamepad_same_chan(other->chan, btn->chan) &&
++			    value >= other->range_lo_mv && value <= other->range_hi_mv)
++				return 0;
++		}
++		return btn->val > 0;
++	}
++
++	for (j = 0; j < gp->num_buttons; j++) {
++		struct adc_gamepad_button *other = &gp->buttons[j];
++
++		if (!other->chan || !adc_gamepad_same_chan(other->chan, btn->chan))
++			continue;
++		diff = abs(other->press_mv - value);
++		if (diff < closest) {
++			closest = diff;
++			nearest = j;
++		}
++	}
++
++	return nearest == i && abs(btn->keyup_mv - value) >= closest;
++}
++
++static void adc_gamepad_report_buttons(struct adc_gamepad *gp, bool force)
++{
++	unsigned int i, j;
++
++	for (i = 0; i < gp->num_buttons; i++) {
++		struct adc_gamepad_button *btn = &gp->buttons[i];
++
++		if (btn->chan)
++			btn->val = adc_gamepad_read_adc_button(gp, i);
++		else
++			btn->val = gpiod_get_value_cansleep(btn->gpiod);
++	}
++
++	/*
++	 * Several buttons may share a code (a GPIO and an ADC button wired to
++	 * the same function): report each code once, pressed if any is.
++	 */
++	for (i = 0; i < gp->num_buttons; i++) {
++		struct adc_gamepad_button *btn = &gp->buttons[i];
++		bool first = true, any_ok = false;
++		int val = 0;
++
++		for (j = 0; j < gp->num_buttons; j++) {
++			struct adc_gamepad_button *other = &gp->buttons[j];
++
++			if (other->type != btn->type || other->code != btn->code)
++				continue;
++			if (j < i) {
++				first = false;
++				break;
++			}
++			if (other->val >= 0) {
++				any_ok = true;
++				val |= other->val;
++			}
++		}
++		if (!first || !any_ok || (!force && val == btn->last))
++			continue;
++
++		input_event(gp->input, btn->type, btn->code, val);
++		btn->last = val;
++	}
++}
++
++static void adc_gamepad_calibrate(struct adc_gamepad *gp);
++
++/* re-centre the axes when all calibrate-keys are held, once per press */
++static void adc_gamepad_check_cal_keys(struct adc_gamepad *gp)
++{
++	bool all = gp->num_cal_codes > 0;
++	unsigned int i, j;
++
++	for (i = 0; all && i < gp->num_cal_codes; i++) {
++		bool held = false;
++
++		for (j = 0; j < gp->num_buttons; j++) {
++			struct adc_gamepad_button *btn = &gp->buttons[j];
++
++			if (btn->type == EV_KEY && btn->code == gp->cal_codes[i] &&
++			    btn->val > 0)
++				held = true;
++		}
++		all = held;
++	}
++
++	if (all && !gp->cal_held) {
++		adc_gamepad_calibrate(gp);
++		dev_info(gp->dev, "axes re-centred\n");
++	}
++	gp->cal_held = all;
++}
++
++static void adc_gamepad_calibrate(struct adc_gamepad *gp)
++{
++	unsigned int i;
++	int val;
++
++	for (i = 0; i < gp->num_axes; i++)
++		if (!adc_gamepad_read(gp, &gp->axes[i], &val))
++			gp->axes[i].cal = val;
++}
++
++/* ------------------------------------------------------------ input core */
++
++static void adc_gamepad_poll(struct input_dev *input)
++{
++	struct adc_gamepad *gp = input_get_drvdata(input);
++
++	mutex_lock(&gp->lock);
++	if (gp->enabled) {
++		adc_gamepad_report_axes(gp);
++		adc_gamepad_report_buttons(gp, false);
++		input_sync(input);
++		adc_gamepad_check_cal_keys(gp);
++	}
++	mutex_unlock(&gp->lock);
++}
++
++static int adc_gamepad_open(struct input_dev *input)
++{
++	struct adc_gamepad *gp = input_get_drvdata(input);
++
++	mutex_lock(&gp->lock);
++	if (gp->enable) {
++		gpiod_set_value_cansleep(gp->enable, 1);
++		msleep(gp->enable_delay_ms);
++	}
++	/* sticks rest at their centre when the device gets opened */
++	adc_gamepad_calibrate(gp);
++	adc_gamepad_report_axes(gp);
++	adc_gamepad_report_buttons(gp, true);
++	input_sync(input);
++	gp->enabled = true;
++	mutex_unlock(&gp->lock);
++
++	return 0;
++}
++
++static void adc_gamepad_rumble_supply(struct adc_gamepad *gp, bool on)
++{
++	int err;
++
++	if (!gp->rumble_supply || gp->rumble_supply_on == on)
++		return;
++
++	if (on) {
++		err = regulator_enable(gp->rumble_supply);
++		if (err) {
++			dev_err(gp->dev, "failed to enable rumble supply: %d\n", err);
++			return;
++		}
++	} else {
++		regulator_disable(gp->rumble_supply);
++	}
++	gp->rumble_supply_on = on;
++}
++
++static void adc_gamepad_ff_forward(struct adc_gamepad *gp, u16 strong, u16 weak);
++
++static void adc_gamepad_rumble_stop(struct adc_gamepad *gp)
++{
++	unsigned int i;
++
++	if (gp->ff_forward) {
++		cancel_work_sync(&gp->rumble_work);
++		adc_gamepad_ff_forward(gp, 0, 0);
++		return;
++	}
++
++	if (!gp->num_motors)
++		return;
++
++	cancel_work_sync(&gp->rumble_work);
++	for (i = 0; i < gp->num_motors; i++)
++		pwm_disable(gp->pwm[i]);
++	adc_gamepad_rumble_supply(gp, false);
++}
++
++static void adc_gamepad_close(struct input_dev *input)
++{
++	struct adc_gamepad *gp = input_get_drvdata(input);
++
++	mutex_lock(&gp->lock);
++	gp->enabled = false;
++	if (gp->enable)
++		gpiod_set_value_cansleep(gp->enable, 0);
++	mutex_unlock(&gp->lock);
++
++	adc_gamepad_rumble_stop(gp);
++}
++
++/* ---------------------------------------------------------------- rumble */
++
++/*
++ * Forwarded rumble: one FF_RUMBLE effect of infinite length, uploaded again
++ * with the new magnitudes and started, or stopped.  The effect has no owner
++ * file, so it is not tied to any userspace client of that device, and its
++ * slot counts as free: each upload takes the first free slot again.
++ */
++static void adc_gamepad_ff_forward(struct adc_gamepad *gp, u16 strong, u16 weak)
++{
++	struct ff_effect effect = {
++		.type = FF_RUMBLE,
++		.id = -1,
++		.u.rumble = { .strong_magnitude = strong, .weak_magnitude = weak },
++	};
++	struct input_handle *handle;
++	int err;
++
++	guard(mutex)(&gp->ff_lock);
++	handle = gp->ff_handle;
++	if (!handle)
++		return;
++
++	if (strong || weak) {
++		err = input_ff_upload(handle->dev, &effect, NULL);
++		if (err) {
++			dev_err(gp->dev, "failed to upload rumble effect: %d\n", err);
++			return;
++		}
++		gp->ff_id = effect.id;
++		input_inject_event(handle, EV_FF, effect.id, 1);
++	} else if (gp->ff_id >= 0) {
++		input_inject_event(handle, EV_FF, gp->ff_id, 0);
++	}
++}
++
++static bool adc_gamepad_ff_match(struct input_handler *handler,
++				 struct input_dev *dev)
++{
++	struct adc_gamepad *gp = container_of(handler, struct adc_gamepad, ff_handler);
++
++	return dev != gp->input && dev->dev.parent &&
++	       dev_fwnode(dev->dev.parent) == gp->ff_fwnode &&
++	       test_bit(FF_RUMBLE, dev->ffbit);
++}
++
++static int adc_gamepad_ff_connect(struct input_handler *handler,
++				  struct input_dev *dev,
++				  const struct input_device_id *id)
++{
++	struct adc_gamepad *gp = container_of(handler, struct adc_gamepad, ff_handler);
++	struct input_handle *handle;
++	int err;
++
++	scoped_guard(mutex, &gp->ff_lock)
++		if (gp->ff_handle)
++			return -EBUSY;
++
++	handle = kzalloc(sizeof(*handle), GFP_KERNEL);
++	if (!handle)
++		return -ENOMEM;
++
++	handle->dev = dev;
++	handle->handler = handler;
++	handle->name = "adc-gamepad-rumble";
++
++	err = input_register_handle(handle);
++	if (err)
++		goto err_free;
++
++	err = input_open_device(handle);
++	if (err)
++		goto err_unregister;
++
++	scoped_guard(mutex, &gp->ff_lock) {
++		gp->ff_handle = handle;
++		gp->ff_id = -1;
++	}
++	dev_info(gp->dev, "rumble through %s\n", dev_name(&dev->dev));
++	return 0;
++
++err_unregister:
++	input_unregister_handle(handle);
++err_free:
++	kfree(handle);
++	return err;
++}
++
++static void adc_gamepad_ff_disconnect(struct input_handle *handle)
++{
++	struct adc_gamepad *gp = container_of(handle->handler, struct adc_gamepad,
++					      ff_handler);
++
++	scoped_guard(mutex, &gp->ff_lock)
++		if (gp->ff_handle == handle)
++			gp->ff_handle = NULL;
++
++	input_close_device(handle);
++	input_unregister_handle(handle);
++	kfree(handle);
++}
++
++static const struct input_device_id adc_gamepad_ff_ids[] = {
++	{
++		.flags = INPUT_DEVICE_ID_MATCH_EVBIT,
++		.evbit = { BIT_MASK(EV_FF) },
++	},
++	{ }
++};
++
++static void adc_gamepad_ff_unregister(void *data)
++{
++	struct adc_gamepad *gp = data;
++
++	input_unregister_handler(&gp->ff_handler);
++	fwnode_handle_put(gp->ff_fwnode);
++}
++
++static void adc_gamepad_rumble_work(struct work_struct *work)
++{
++	struct adc_gamepad *gp = container_of(work, struct adc_gamepad, rumble_work);
++	bool any = false;
++	unsigned int i;
++	int err;
++
++	if (gp->ff_forward) {
++		adc_gamepad_ff_forward(gp, gp->rumble_level[0], gp->rumble_level[1]);
++		return;
++	}
++
++	for (i = 0; i < gp->num_motors; i++)
++		any |= gp->rumble_level[i];
++
++	if (any)
++		adc_gamepad_rumble_supply(gp, true);
++
++	for (i = 0; i < gp->num_motors; i++) {
++		struct pwm_state state;
++
++		if (!gp->rumble_level[i]) {
++			pwm_disable(gp->pwm[i]);
++			continue;
++		}
++
++		pwm_get_state(gp->pwm[i], &state);
++		pwm_set_relative_duty_cycle(&state, gp->rumble_level[i], 0xffff);
++		state.enabled = true;
++		err = pwm_apply_might_sleep(gp->pwm[i], &state);
++		if (err)
++			dev_err(gp->dev, "failed to apply rumble PWM state: %d\n", err);
++	}
++
++	if (!any)
++		adc_gamepad_rumble_supply(gp, false);
++}
++
++/*
++ * ff-memless kfree()s its data pointer when the input device is released, and
++ * gp is devm-allocated: register with NULL and take gp from the input device.
++ */
++static int adc_gamepad_play_effect(struct input_dev *input, void *data,
++				   struct ff_effect *effect)
++{
++	struct adc_gamepad *gp = input_get_drvdata(input);
++	u16 strong = effect->u.rumble.strong_magnitude;
++	u16 weak = effect->u.rumble.weak_magnitude;
++	u32 level;
++
++	if (effect->type != FF_RUMBLE)
++		return 0;
++
++	if (gp->ff_forward) {
++		/* the other device mixes its motors itself */
++		gp->rumble_level[0] = strong;
++		gp->rumble_level[1] = weak;
++	} else if (gp->num_motors == ADC_GAMEPAD_MOTORS) {
++		/* strong (low frequency) motor and weak (high frequency) one */
++		gp->rumble_level[0] = strong ? min_t(u32, strong + gp->boost_strong, 0xffff) : 0;
++		gp->rumble_level[1] = weak ? min_t(u32, weak + gp->boost_weak, 0xffff) : 0;
++	} else {
++		/* one motor: the strong magnitude wins over the weak one */
++		if (strong)
++			level = strong + gp->boost_strong;
++		else if (weak)
++			level = weak + gp->boost_weak;
++		else
++			level = 0;
++		gp->rumble_level[0] = min_t(u32, level, 0xffff);
++	}
++
++	schedule_work(&gp->rumble_work);
++	return 0;
++}
++
++static int adc_gamepad_setup_rumble(struct adc_gamepad *gp)
++{
++	static const char * const names[ADC_GAMEPAD_MOTORS] = { "strong", "weak" };
++	struct device *dev = gp->dev;
++	u32 boost = 0;
++	unsigned int i;
++	int err;
++
++	gp->ff_fwnode = fwnode_find_reference(dev_fwnode(dev), "rumble-device", 0);
++	if (!IS_ERR(gp->ff_fwnode)) {
++		if (device_property_present(dev, "pwms")) {
++			fwnode_handle_put(gp->ff_fwnode);
++			return dev_err_probe(dev, -EINVAL,
++					     "rumble-device and pwms are exclusive\n");
++		}
++
++		gp->ff_forward = true;
++		INIT_WORK(&gp->rumble_work, adc_gamepad_rumble_work);
++
++		err = devm_mutex_init(dev, &gp->ff_lock);
++		if (err) {
++			fwnode_handle_put(gp->ff_fwnode);
++			return err;
++		}
++
++		gp->ff_handler.match = adc_gamepad_ff_match;
++		gp->ff_handler.connect = adc_gamepad_ff_connect;
++		gp->ff_handler.disconnect = adc_gamepad_ff_disconnect;
++		gp->ff_handler.name = "adc-gamepad-rumble";
++		gp->ff_handler.id_table = adc_gamepad_ff_ids;
++
++		input_set_capability(gp->input, EV_FF, FF_RUMBLE);
++		err = input_ff_create_memless(gp->input, NULL, adc_gamepad_play_effect);
++		if (err) {
++			fwnode_handle_put(gp->ff_fwnode);
++			return err;
++		}
++
++		/* the target may come later (a module): it is bound when it shows up */
++		err = input_register_handler(&gp->ff_handler);
++		if (err) {
++			fwnode_handle_put(gp->ff_fwnode);
++			return err;
++		}
++		return devm_add_action_or_reset(dev, adc_gamepad_ff_unregister, gp);
++	}
++	gp->ff_fwnode = NULL;
++
++	if (!device_property_present(dev, "pwms"))
++		return 0;
++
++	/* two motors are named "strong" and "weak"; one motor needs no name */
++	if (device_property_match_string(dev, "pwm-names", "weak") >= 0)
++		gp->num_motors = ADC_GAMEPAD_MOTORS;
++	else
++		gp->num_motors = 1;
++
++	for (i = 0; i < gp->num_motors; i++) {
++		struct pwm_state state;
++
++		gp->pwm[i] = devm_pwm_get(dev, gp->num_motors > 1 ? names[i] : NULL);
++		if (IS_ERR(gp->pwm[i]))
++			return dev_err_probe(dev, PTR_ERR(gp->pwm[i]),
++					     "failed to get rumble PWM\n");
++
++		pwm_init_state(gp->pwm[i], &state);
++		state.enabled = false;
++		err = pwm_apply_might_sleep(gp->pwm[i], &state);
++		if (err)
++			return dev_err_probe(dev, err, "failed to apply initial PWM state\n");
++	}
++
++	gp->rumble_supply = devm_regulator_get_optional(dev, "rumble");
++	if (IS_ERR(gp->rumble_supply)) {
++		if (PTR_ERR(gp->rumble_supply) != -ENODEV)
++			return dev_err_probe(dev, PTR_ERR(gp->rumble_supply),
++					     "failed to get rumble supply\n");
++		gp->rumble_supply = NULL;
++	}
++
++	INIT_WORK(&gp->rumble_work, adc_gamepad_rumble_work);
++
++	device_property_read_u32(dev, "rumble-boost-weak", &boost);
++	gp->boost_weak = min_t(u32, boost, 0xffff);
++	boost = 0;
++	device_property_read_u32(dev, "rumble-boost-strong", &boost);
++	gp->boost_strong = min_t(u32, boost, 0xffff);
++
++	input_set_capability(gp->input, EV_FF, FF_RUMBLE);
++	return input_ff_create_memless(gp->input, NULL, adc_gamepad_play_effect);
++}
++
++/* ----------------------------------------------------------------- sysfs */
++
++static ssize_t adc_cal_show(struct device *dev, struct device_attribute *attr,
++			    char *buf)
++{
++	struct adc_gamepad *gp = dev_get_drvdata(dev);
++	unsigned int i;
++	int len = 0;
++
++	mutex_lock(&gp->lock);
++	for (i = 0; i < gp->num_axes; i++)
++		len += sysfs_emit_at(buf, len, "%u %d\n", gp->axes[i].code,
++				     gp->axes[i].cal);
++	mutex_unlock(&gp->lock);
++
++	return len;
++}
++
++/* writing 1 re-centres the sticks on their current position */
++static ssize_t adc_cal_store(struct device *dev, struct device_attribute *attr,
++			     const char *buf, size_t count)
++{
++	struct adc_gamepad *gp = dev_get_drvdata(dev);
++	bool calibrate;
++	int ret;
++
++	ret = kstrtobool(buf, &calibrate);
++	if (ret)
++		return ret;
++
++	if (calibrate) {
++		mutex_lock(&gp->lock);
++		/* with a power switch the sticks only read while the device is open */
++		if (!gp->enable || gp->enabled)
++			adc_gamepad_calibrate(gp);
++		mutex_unlock(&gp->lock);
++	}
++	return count;
++}
++static DEVICE_ATTR_RW(adc_cal);
++
++static struct attribute *adc_gamepad_attrs[] = {
++	&dev_attr_adc_cal.attr,
++	NULL
++};
++ATTRIBUTE_GROUPS(adc_gamepad);
++
++/* ----------------------------------------------------------------- probe */
++
++static int adc_gamepad_read_u32_array(struct device *dev, const char *prop,
++				      u32 *vals, unsigned int n, u32 def)
++{
++	int count, i;
++
++	if (!device_property_present(dev, prop)) {
++		for (i = 0; i < n; i++)
++			vals[i] = def;
++		return 0;
++	}
++
++	count = device_property_count_u32(dev, prop);
++	if (count != n)
++		return dev_err_probe(dev, -EINVAL,
++				     "%s must have one entry per axis\n", prop);
++
++	return device_property_read_u32_array(dev, prop, vals, n);
++}
++
++static int adc_gamepad_setup_adc(struct adc_gamepad *gp)
++{
++	struct device *dev = gp->dev;
++	enum iio_chan_type type;
++	unsigned int i;
++	int ret;
++
++	gp->chans = devm_iio_channel_get_all(dev);
++	if (IS_ERR(gp->chans))
++		return dev_err_probe(dev, PTR_ERR(gp->chans), "failed to get ADC channels\n");
++
++	while (gp->chans[gp->num_chans].indio_dev)
++		gp->num_chans++;
++
++	for (i = 0; i < gp->num_chans; i++) {
++		ret = iio_get_channel_type(&gp->chans[i], &type);
++		if (ret)
++			return ret;
++		if (type != IIO_VOLTAGE)
++			return dev_err_probe(dev, -EINVAL,
++					     "ADC channel %u is not a voltage\n", i);
++	}
++
++	gp->mux_select = devm_gpiod_get_array_optional(dev, "amux-select", GPIOD_OUT_LOW);
++	if (IS_ERR(gp->mux_select))
++		return dev_err_probe(dev, PTR_ERR(gp->mux_select),
++				     "failed to get mux select GPIOs\n");
++
++	gp->mux_enable = devm_gpiod_get_optional(dev, "amux-enable", GPIOD_OUT_HIGH);
++	if (IS_ERR(gp->mux_enable))
++		return dev_err_probe(dev, PTR_ERR(gp->mux_enable),
++				     "failed to get mux enable GPIO\n");
++
++	if (gp->mux_select) {
++		if (gp->num_chans != 1)
++			return dev_err_probe(dev, -EINVAL,
++					     "a multiplexed gamepad takes exactly one ADC channel\n");
++		for (i = 0; i < gp->num_axes; i++)
++			if (gp->axes[i].input >= 1U << gp->mux_select->ndescs)
++				return dev_err_probe(dev, -EINVAL,
++						     "mux address %u out of range\n",
++						     gp->axes[i].input);
++	} else if (gp->num_chans < gp->num_axes) {
++		return dev_err_probe(dev, -EINVAL, "%u axes but only %u ADC channels\n",
++				     gp->num_axes, gp->num_chans);
++	}
++
++	gp->settle_us = ADC_GAMEPAD_DEFAULT_SETTLE_US;
++	device_property_read_u32(dev, "amux-settle-time-us", &gp->settle_us);
++	gp->settle_us = max(gp->settle_us, 1U);
++
++	return 0;
++}
++
++static int adc_gamepad_setup_axes(struct adc_gamepad *gp)
++{
++	struct device *dev = gp->dev;
++	u32 *codes, *inverted, *tpos, *tneg, *amax, *afuzz, *aflat, *trig, range[2];
++	u32 fuzz = 0, flat = 0;
++	int n, n_inv, n_trig, i, j, ret;
++	int abs_min, abs_max;
++
++	n = device_property_count_u32(dev, "axis-codes");
++	if (n == -EINVAL || n == 0)
++		return 0;	/* buttons only */
++	if (n < 0)
++		return n;
++
++	gp->num_axes = n;
++	gp->axes = devm_kcalloc(dev, n, sizeof(*gp->axes), GFP_KERNEL);
++	codes = devm_kcalloc(dev, 8 * n, sizeof(u32), GFP_KERNEL);
++	if (!gp->axes || !codes)
++		return -ENOMEM;
++	tpos = codes + n;
++	tneg = tpos + n;
++	inverted = tneg + n;
++	amax = inverted + n;
++	afuzz = amax + n;
++	aflat = afuzz + n;
++	trig = aflat + n;
++
++	ret = device_property_read_u32_array(dev, "axis-codes", codes, n);
++	if (ret)
++		return ret;
++
++	ret = adc_gamepad_read_u32_array(dev, "axis-tuning-positive", tpos, n, 100);
++	if (ret)
++		return ret;
++	ret = adc_gamepad_read_u32_array(dev, "axis-tuning-negative", tneg, n, 100);
++	if (ret)
++		return ret;
++
++	n_inv = device_property_count_u32(dev, "axis-inverted");
++	if (n_inv > n)
++		return dev_err_probe(dev, -EINVAL, "too many inverted axes\n");
++	if (n_inv > 0) {
++		ret = device_property_read_u32_array(dev, "axis-inverted", inverted, n_inv);
++		if (ret)
++			return ret;
++	} else {
++		n_inv = 0;
++	}
++
++	n_trig = device_property_count_u32(dev, "axis-trigger");
++	if (n_trig > n)
++		return dev_err_probe(dev, -EINVAL, "too many trigger axes\n");
++	if (n_trig > 0) {
++		ret = device_property_read_u32_array(dev, "axis-trigger", trig, n_trig);
++		if (ret)
++			return ret;
++	} else {
++		n_trig = 0;
++	}
++
++	if (!device_property_read_u32_array(dev, "abs-range", range, 2)) {
++		abs_min = (s32)range[0];
++		abs_max = (s32)range[1];
++	} else {
++		abs_min = -ADC_GAMEPAD_HALF_RANGE * (int)gp->scale;
++		abs_max = ADC_GAMEPAD_HALF_RANGE * (int)gp->scale;
++	}
++	if (abs_min >= abs_max)
++		return dev_err_probe(dev, -EINVAL, "empty abs-range\n");
++
++	/* per axis overrides of abs-range (as +-max), abs-fuzz and abs-flat */
++	device_property_read_u32(dev, "abs-fuzz", &fuzz);
++	device_property_read_u32(dev, "abs-flat", &flat);
++	ret = adc_gamepad_read_u32_array(dev, "axis-abs-max", amax, n, 0);
++	if (ret)
++		return ret;
++	ret = adc_gamepad_read_u32_array(dev, "axis-abs-fuzz", afuzz, n, fuzz);
++	if (ret)
++		return ret;
++	ret = adc_gamepad_read_u32_array(dev, "axis-abs-flat", aflat, n, flat);
++	if (ret)
++		return ret;
++
++	for (i = 0; i < n; i++) {
++		struct adc_gamepad_axis *axis = &gp->axes[i];
++
++		if (codes[i] > ABS_MAX)
++			return dev_err_probe(dev, -EINVAL, "bad axis code %u\n", codes[i]);
++
++		axis->code = codes[i];
++		axis->input = i;
++		axis->tuning_pos = tpos[i];
++		axis->tuning_neg = tneg[i];
++		for (j = 0; j < n_inv; j++)
++			if (inverted[j] == codes[i])
++				axis->invert = true;
++		for (j = 0; j < n_trig; j++)
++			if (trig[j] == codes[i])
++				axis->trigger = true;
++
++		if (amax[i] > INT_MAX)
++			return dev_err_probe(dev, -EINVAL, "axis-abs-max out of range\n");
++		axis->min = amax[i] ? -(int)amax[i] : abs_min;
++		axis->max = amax[i] ? (int)amax[i] : abs_max;
++		if (axis->trigger)
++			axis->min = 0;
++		if (axis->min >= axis->max)
++			return dev_err_probe(dev, -EINVAL, "empty range for axis %u\n",
++					     codes[i]);
++		axis->fuzz = afuzz[i];
++		axis->flat = aflat[i];
++	}
++	devm_kfree(dev, codes);
++
++	device_property_read_u32(dev, "deadzone", &gp->deadzone);
++	gp->radial = device_property_read_bool(dev, "deadzone-radial");
++	if (gp->radial && (n % 2))
++		return dev_err_probe(dev, -EINVAL,
++				     "a radial deadzone needs axes in X/Y pairs\n");
++
++	return 0;
++}
++
++static int adc_gamepad_setup_buttons(struct adc_gamepad *gp)
++{
++	struct device *dev = gp->dev;
++	unsigned int i = 0;
++
++	gp->num_buttons = device_get_child_node_count(dev);
++	if (!gp->num_buttons)
++		return 0;
++
++	gp->buttons = devm_kcalloc(dev, gp->num_buttons, sizeof(*gp->buttons),
++				   GFP_KERNEL);
++	if (!gp->buttons)
++		return -ENOMEM;
++
++	device_for_each_child_node_scoped(dev, child) {
++		struct adc_gamepad_button *btn;
++		const char *label = NULL;
++
++		if (i >= gp->num_buttons)
++			break;
++		btn = &gp->buttons[i++];
++
++		if (fwnode_property_read_u32(child, "linux,code", &btn->code))
++			return dev_err_probe(dev, -EINVAL, "%pfwP: missing linux,code\n",
++					     child);
++
++		btn->type = EV_KEY;
++		fwnode_property_read_u32(child, "linux,input-type", &btn->type);
++
++		fwnode_property_read_string(child, "label", &label);
++		btn->last = -1;
++
++		if (fwnode_property_present(child, "io-channels")) {
++			u32 press, keyup, range[2];
++
++			btn->chan = devm_fwnode_iio_channel_get_by_name(dev, child, NULL);
++			if (IS_ERR(btn->chan))
++				return dev_err_probe(dev, PTR_ERR(btn->chan),
++						     "%pfwP: failed to get ADC channel\n",
++						     child);
++			if (fwnode_property_read_u32(child, "press-threshold-microvolt", &press) ||
++			    fwnode_property_read_u32(child, "keyup-threshold-microvolt", &keyup))
++				return dev_err_probe(dev, -EINVAL,
++						     "%pfwP: missing ADC button thresholds\n",
++						     child);
++			btn->press_mv = press / 1000;
++			btn->keyup_mv = keyup / 1000;
++
++			if (!fwnode_property_read_u32_array(child, "press-range-microvolt",
++							    range, 2)) {
++				btn->windowed = true;
++				btn->range_lo_mv = range[0] / 1000;
++				btn->range_hi_mv = range[1] / 1000;
++				btn->keyup_min_mv = btn->keyup_mv;
++				if (!fwnode_property_read_u32(child, "keyup-min-microvolt", &keyup))
++					btn->keyup_min_mv = keyup / 1000;
++			}
++			continue;
++		}
++
++		btn->gpiod = devm_fwnode_gpiod_get(dev, child, NULL, GPIOD_IN, label);
++		if (IS_ERR(btn->gpiod))
++			return dev_err_probe(dev, PTR_ERR(btn->gpiod),
++					     "%pfwP: failed to get GPIO\n", child);
++	}
++	gp->num_buttons = i;
++
++	return 0;
++}
++
++static int adc_gamepad_setup_power(struct adc_gamepad *gp)
++{
++	struct device *dev = gp->dev;
++	int n;
++
++	gp->enable = devm_gpiod_get_optional(dev, "enable", GPIOD_OUT_LOW);
++	if (IS_ERR(gp->enable))
++		return dev_err_probe(dev, PTR_ERR(gp->enable),
++				     "failed to get enable GPIO\n");
++	device_property_read_u32(dev, "enable-delay-ms", &gp->enable_delay_ms);
++
++	n = device_property_count_u32(dev, "calibrate-keys");
++	if (n <= 0)
++		return 0;
++
++	gp->cal_codes = devm_kcalloc(dev, n, sizeof(*gp->cal_codes), GFP_KERNEL);
++	if (!gp->cal_codes)
++		return -ENOMEM;
++	gp->num_cal_codes = n;
++
++	return device_property_read_u32_array(dev, "calibrate-keys", gp->cal_codes, n);
++}
++
++static int adc_gamepad_setup_input(struct adc_gamepad *gp)
++{
++	struct device *dev = gp->dev;
++	struct input_dev *input;
++	u32 poll = ADC_GAMEPAD_DEFAULT_POLL_MS;
++	u32 id;
++	unsigned int i;
++	int ret;
++
++	input = devm_input_allocate_device(dev);
++	if (!input)
++		return -ENOMEM;
++	gp->input = input;
++
++	input->name = "adc-gamepad";
++	device_property_read_string(dev, "gamepad-name", &input->name);
++	input->phys = devm_kasprintf(dev, GFP_KERNEL, "%s/input0", dev_name(dev));
++
++	id = BUS_HOST;
++	device_property_read_u32(dev, "gamepad-bustype", &id);
++	input->id.bustype = id;
++	id = 0;
++	device_property_read_u32(dev, "gamepad-vendor", &id);
++	input->id.vendor = id;
++	id = 0;
++	device_property_read_u32(dev, "gamepad-product", &id);
++	input->id.product = id;
++	id = 0;
++	device_property_read_u32(dev, "gamepad-version", &id);
++	input->id.version = id;
++
++	input->open = adc_gamepad_open;
++	input->close = adc_gamepad_close;
++	input_set_drvdata(input, gp);
++
++	for (i = 0; i < gp->num_axes; i++)
++		input_set_abs_params(input, gp->axes[i].code, gp->axes[i].min,
++				     gp->axes[i].max, gp->axes[i].fuzz,
++				     gp->axes[i].flat);
++
++	__set_bit(EV_KEY, input->evbit);
++	for (i = 0; i < gp->num_buttons; i++)
++		input_set_capability(input, gp->buttons[i].type, gp->buttons[i].code);
++
++	if (device_property_read_bool(dev, "autorepeat"))
++		__set_bit(EV_REP, input->evbit);
++
++	ret = input_setup_polling(input, adc_gamepad_poll);
++	if (ret)
++		return ret;
++	device_property_read_u32(dev, "poll-interval", &poll);
++	input_set_poll_interval(input, poll);
++	input_set_min_poll_interval(input, 1);
++	input_set_max_poll_interval(input, max_t(u32, poll, 100));
++
++	return 0;
++}
++
++static int adc_gamepad_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct adc_gamepad *gp;
++	int ret;
++
++	gp = devm_kzalloc(dev, sizeof(*gp), GFP_KERNEL);
++	if (!gp)
++		return -ENOMEM;
++	gp->dev = dev;
++	platform_set_drvdata(pdev, gp);
++
++	ret = devm_mutex_init(dev, &gp->lock);
++	if (ret)
++		return ret;
++
++	gp->scale = 1;
++	device_property_read_u32(dev, "adc-scale", &gp->scale);
++	if (!gp->scale)
++		return dev_err_probe(dev, -EINVAL, "adc-scale must not be 0\n");
++	gp->processed = device_property_read_bool(dev, "adc-processed");
++
++	ret = adc_gamepad_setup_axes(gp);
++	if (ret)
++		return ret;
++
++	if (gp->num_axes) {
++		ret = adc_gamepad_setup_adc(gp);
++		if (ret)
++			return ret;
++	}
++
++	ret = adc_gamepad_setup_buttons(gp);
++	if (ret)
++		return ret;
++
++	if (!gp->num_axes && !gp->num_buttons)
++		return dev_err_probe(dev, -EINVAL, "no axes and no buttons\n");
++
++	ret = adc_gamepad_setup_power(gp);
++	if (ret)
++		return ret;
++
++	ret = adc_gamepad_setup_input(gp);
++	if (ret)
++		return ret;
++
++	ret = adc_gamepad_setup_rumble(gp);
++	if (ret)
++		return ret;
++
++	return input_register_device(gp->input);
++}
++
++static int adc_gamepad_suspend(struct device *dev)
++{
++	struct adc_gamepad *gp = dev_get_drvdata(dev);
++
++	adc_gamepad_rumble_stop(gp);
++	return 0;
++}
++
++static DEFINE_SIMPLE_DEV_PM_OPS(adc_gamepad_pm_ops, adc_gamepad_suspend, NULL);
++
++static const struct of_device_id adc_gamepad_of_match[] = {
++	{ .compatible = "adc-gamepad" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, adc_gamepad_of_match);
++
++static struct platform_driver adc_gamepad_driver = {
++	.probe = adc_gamepad_probe,
++	.driver = {
++		.name = "adc-gamepad",
++		.of_match_table = adc_gamepad_of_match,
++		.dev_groups = adc_gamepad_groups,
++		.pm = pm_sleep_ptr(&adc_gamepad_pm_ops),
++	},
++};
++module_platform_driver(adc_gamepad_driver);
++
++MODULE_DESCRIPTION("ADC gamepad driver for handheld game consoles");
++MODULE_LICENSE("GPL");
