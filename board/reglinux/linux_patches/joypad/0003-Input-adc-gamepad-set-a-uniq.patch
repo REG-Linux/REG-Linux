@@ -1,0 +1,21 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Input: adc-gamepad - set a uniq
+
+Give the pad a uniq, "builtin:<device>", so userspace can pair it with the
+device's own motion sensors (SDL attaches a sensor device to the gamepad
+with an equal uniq; without one EVIOCGUNIQ fails and nothing pairs).
+---
+--- a/drivers/input/joystick/adc-gamepad.c
++++ b/drivers/input/joystick/adc-gamepad.c
+@@ -1110,6 +1110,11 @@
+ 	input->name = "adc-gamepad";
+ 	device_property_read_string(dev, "gamepad-name", &input->name);
+ 	input->phys = devm_kasprintf(dev, GFP_KERNEL, "%s/input0", dev_name(dev));
++	/*
++	 * userspace pairs the device's own sensors (a uinput motion device
++	 * fed from an IMU) with this pad by an equal uniq; none, no pairing
++	 */
++	input->uniq = devm_kasprintf(dev, GFP_KERNEL, "builtin:%s", dev_name(dev));
+ 
+ 	id = BUS_HOST;
+ 	device_property_read_u32(dev, "gamepad-bustype", &id);
