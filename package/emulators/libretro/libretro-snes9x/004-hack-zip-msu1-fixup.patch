@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] hack zip msu1 fixup
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 79549aeca0 (2025-10-19), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/loadzip.cpp	2024-10-22 05:46:40.000000000 +0800
 +++ b/loadzip.cpp	2025-10-18 22:56:12.639389318 +0800
 @@ -57,6 +57,13 @@

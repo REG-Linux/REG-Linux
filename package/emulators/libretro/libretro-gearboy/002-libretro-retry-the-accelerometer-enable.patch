@@ -1,0 +1,73 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] The MBC7 sensor tilt asks the frontend for the accelerometer only from
+
+retro_load_game (and on an option change). RetroArch's joypad driver,
+and so its pads' sensors, only comes up after the game loads, so the
+enable is refused and never asked again: the tilt then reads zeros.
+Retry a refused enable once a second from retro_run.
+
+It also asked for, and read, the accelerometer for every game once the
+tilt source is "Sensor". Only an MBC7 cartridge has one: keep the sensor
+off for the rest.
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 8bdc10b8e7 (2026-11-25), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/platforms/libretro/libretro.cpp
++++ b/platforms/libretro/libretro.cpp
+@@ -118,6 +118,7 @@
+ static void init_instances(unsigned count);
+ static void apply_variables(void);
+ static void reset_controller_device(void);
++static bool is_mbc7(unsigned port);
+ static void update_sensors(void);
+ static void apply_controller_device(unsigned port, unsigned device, bool log_device);
+ static bool load_rom(GearboyCore* target, const struct retro_game_info* info);
+@@ -560,7 +561,7 @@
+         target->KeyReleased(Select_Key);
+ 
+     // MBC7 tilt input
+-    if (tilt_source == 1)
++    if (tilt_source == 1 && is_mbc7(port))
+     {
+         // Sensor-based tilt
+         if (sensor_interface.get_sensor_input)
+@@ -628,6 +629,12 @@
+     target->SetAccelerometer((double)libretro_tilt_x[port], (double)libretro_tilt_y[port]);
+ }
+ 
++static bool is_mbc7(unsigned port)
++{
++    return port < instance_count &&
++        instances[port].core->GetCartridge()->GetType() == Cartridge::CartridgeMBC7;
++}
++
+ static void update_sensors(void)
+ {
+     if (!sensor_interface.set_sensor_state)
+@@ -635,7 +642,7 @@
+ 
+     for (unsigned port = 0; port < 2; port++)
+     {
+-        bool enabled = game_loaded && tilt_source == 1 && port < instance_count;
++        bool enabled = game_loaded && tilt_source == 1 && is_mbc7(port);
+         if (enabled != sensor_accel_enabled[port])
+         {
+             bool success = sensor_interface.set_sensor_state(port, enabled ?
+@@ -1028,6 +1035,15 @@
+     if (!game_loaded)
+         return;
+ 
++    // The frontend's pads may not exist yet at load time: retry a
++    // refused sensor enable once a second.
++    static unsigned sensor_retry = 0;
++    if (++sensor_retry >= 60)
++    {
++        sensor_retry = 0;
++        update_sensors();
++    }
++
+     bool updated = false;
+ 
+     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated) && updated)

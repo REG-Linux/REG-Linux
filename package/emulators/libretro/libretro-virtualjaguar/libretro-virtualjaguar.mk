@@ -3,7 +3,7 @@
 # libretro-virtualjaguar
 #
 ################################################################################
-LIBRETRO_VIRTUALJAGUAR_VERSION = v3.15.0
+LIBRETRO_VIRTUALJAGUAR_VERSION = v3.16.0
 LIBRETRO_VIRTUALJAGUAR_SITE = $(call github,libretro,virtualjaguar-libretro,$(LIBRETRO_VIRTUALJAGUAR_VERSION))
 LIBRETRO_VIRTUALJAGUAR_LICENSE = GPLv3
 

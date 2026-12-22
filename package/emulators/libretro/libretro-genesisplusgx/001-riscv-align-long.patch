@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] riscv align long
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit a30c8f6787 (2026-02-23), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Makefile.libretro
 +++ b/Makefile.libretro
 @@ -118,6 +118,12 @@

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] arm gles platform
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit a4e4bef055 (2026-04-01), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile b/Makefile
 index 1111111..2222222 100644
 --- a/Makefile

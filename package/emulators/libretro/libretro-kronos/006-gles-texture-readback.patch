@@ -1,0 +1,67 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] vidcs: read textures back without glGetTexImage on GLES
+
+glGetTexImage is desktop GL only. With FORCE_GLES the screen extract
+calls were implicit declarations, an error with GCC 14. On GLES, read the
+bound texture through a temporary framebuffer and glReadPixels instead.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/yabause/src/core/video/opengl/compute_shader/src/vidcs.c b/yabause/src/core/video/opengl/compute_shader/src/vidcs.c
+index 7b1e05c..c0f1bdc 100644
+--- a/yabause/src/core/video/opengl/compute_shader/src/vidcs.c
++++ b/yabause/src/core/video/opengl/compute_shader/src/vidcs.c
+@@ -4445,6 +4445,26 @@ static int isEnabled(int id, Vdp2* varVdp2Regs) {
+   return display;
+ }
+ 
++// glGetTexImage is desktop GL only: on GLES, read the bound texture back
++// through a temporary framebuffer instead.
++static void YglGetTexImage(pixel_t *pixels, int w, int h)
++{
++#if defined(_OGLES3_) || defined(_OGLES31_)
++  GLint tex = 0, prev = 0;
++  GLuint fbo = 0;
++  glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex);
++  glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prev);
++  glGenFramebuffers(1, &fbo);
++  glBindFramebuffer(GL_FRAMEBUFFER, fbo);
++  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
++  glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
++  glBindFramebuffer(GL_FRAMEBUFFER, prev);
++  glDeleteFramebuffers(1, &fbo);
++#else
++  glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
++#endif
++}
++
+ static pixel_t *VIDCSGetVdp2ScreenExtract(u32 screen, int * w, int * h)
+ {
+   if ((screen >= NBG0) && (screen <= NBG3)) {
+@@ -4452,7 +4472,7 @@ static pixel_t *VIDCSGetVdp2ScreenExtract(u32 screen, int * w, int * h)
+     *w = _Ygl->rwidth;
+     *h = _Ygl->rheight;
+     glBindTexture(GL_TEXTURE_2D, _Ygl->screen_fbotex[screen]);
+-    glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
++    YglGetTexImage(pixels, *w, *h);
+     glBindTexture(GL_TEXTURE_2D, 0);
+     return pixels;
+   }
+@@ -4462,7 +4482,7 @@ static pixel_t *VIDCSGetVdp2ScreenExtract(u32 screen, int * w, int * h)
+     *w = _Ygl->width;
+     *h = _Ygl->height;
+     glBindTexture(GL_TEXTURE_2D, _Ygl->rbg_compute_fbotex[screen-RBG0]);
+-    glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
++    YglGetTexImage(pixels, *w, *h);
+     glBindTexture(GL_TEXTURE_2D, 0);
+     return pixels;
+   }
+@@ -4472,7 +4492,7 @@ static pixel_t *VIDCSGetVdp2ScreenExtract(u32 screen, int * w, int * h)
+     *w = _Ygl->vdp1width;
+     *h = _Ygl->vdp1height;
+     glBindTexture(GL_TEXTURE_2D, GetCSVDP1fb(0));
+-    glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
++    YglGetTexImage(pixels, *w, *h);
+     glBindTexture(GL_TEXTURE_2D, 0);
+     for (int i = 0; i<_Ygl->vdp1width*_Ygl->vdp1height; i++) {
+       if (pixels[i] != 0) pixels[i] |= 0xFF000000;

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] enable zip msu1
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 79549aeca0 (2025-10-19), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/libretro/libretro.cpp	2025-10-16 10:38:44.312455522 +0800
 +++ b/libretro/libretro.cpp	2025-10-16 10:41:40.840482152 +0800
 @@ -818,7 +818,7 @@
