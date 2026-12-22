@@ -1,0 +1,24 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] projects/unix: build on riscv64
+
+HOST_CPU=riscv64 stopped the build with 'CPU type "riscv64" not
+supported'. The plugin is plain C there (SSE is x86 only); detect it
+the way mupen64plus-rsp-hle does.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/projects/unix/Makefile
++++ b/projects/unix/Makefile
+@@ -117,6 +117,12 @@
+   PIC ?= 1
+   $(warning Architecture "$(HOST_CPU)" not officially supported.')
+ endif
++ifneq ("$(filter riscv64,$(HOST_CPU))","")
++  CPU := RISCV64
++  ARCH_DETECTED := 64BITS
++  PIC ?= 1
++  $(warning Architecture "$(HOST_CPU)" not officially supported.)
++endif
+ ifeq ("$(CPU)","NONE")
+   $(error CPU type "$(HOST_CPU)" not supported.  Please file bug report at 'https://github.com/mupen64plus/mupen64plus-core/issues')
+ endif

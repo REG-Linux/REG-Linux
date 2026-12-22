@@ -1,0 +1,22 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] controller db
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/73e0748838
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 73e0748838 (2023-04-30), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/pcsx2/Input/SDLInputSource.cpp b/pcsx2/Input/SDLInputSource.cpp
+index df379315b..116c4c371 100644
+--- a/pcsx2/Input/SDLInputSource.cpp
++++ b/pcsx2/Input/SDLInputSource.cpp
+@@ -21,7 +21,7 @@
+ #include <cmath>
+ #include <VMManager.h>
+ 
+-static constexpr const char* CONTROLLER_DB_FILENAME = "game_controller_db.txt";
++static constexpr const char* CONTROLLER_DB_FILENAME = "/userdata/system/configs/PCSX2/game_controller_db.txt";
+ 
+ static constexpr const char* s_sdl_axis_setting_names[] = {
+ 	"LeftX", // SDL_GAMEPAD_AXIS_LEFTX

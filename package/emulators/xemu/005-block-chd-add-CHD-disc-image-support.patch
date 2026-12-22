@@ -1,0 +1,1220 @@
+From: JBW89 <271639677+JBW89@users.noreply.github.com>
+Subject: [PATCH] block/chd: Add CHD disc image support via libchdr
+
+Add a read-only "chd" block driver so xemu can boot Xbox DVD images
+stored in MAME's Compressed Hunks of Data format (as produced by
+`chdman createdvd`). Decompression is done by libchdr, pulled in as a
+meson wrap subproject and built as a static library.
+
+The driver reads the CHD container through the QEMU block layer using
+libchdr's core_file callbacks, decompresses one hunk at a time into a
+single-hunk cache, and exposes the logical image to the guest. When the
+image is a Redump-style full Xbox disc dump rather than a bare xiso,
+the XDVDFS game partition at sector 0x30600 is detected (volume
+descriptor magic plus a bounded search of the root directory for a
+valid default.xbe) and that offset is hidden from the guest. CD CHDs
+(cdlz/cdzl/cdfl/cdzs codecs) are rejected.
+
+libchdr is built against the zlib QEMU already links, and against the
+system libzstd when one is found, so the final binary does not carry
+duplicate zlib/zstd symbols; the zstd decoder bundled with libchdr is
+only used as a fallback. A system libchdr is only used if it is at least
+0.3.0, the first release with the core_file_callbacks API; older distro
+packages (Ubuntu 24.04 ships 0.2) fall back to the subproject.
+
+The UI file dialog and the game list popup now offer .chd files
+(extensions matched case-insensitively), and xemu_load_disc() opens
+.chd paths with the chd format. At startup the DVD drive is opened with
+format probing, which recognizes the CHD magic.
+
+Based on the CHD support proposed upstream in xemu-project/xemu#2921,
+updated to current libchdr master (lzma 26.02, zstd 1.6.0) and with the
+subproject added to .gitignore and scripts/archive-source.sh.
+
+Upstream: not merged; proposed as xemu-project/xemu#2921
+[romain.tisserand@gmail.com: reworked in rtissera/xemu#2 (a21989f8d9c4),
+ rebased onto v0.8.140 after the other REG xemu patches]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/block/chd.c b/block/chd.c
+new file mode 100644
+index 0000000..e0fbf09
+--- /dev/null
++++ b/block/chd.c
+@@ -0,0 +1,731 @@
++/*
++ * QEMU Block driver for CHD images
++ *
++ * Copyright (c) 2026 JBW89
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ *
++ * CHD is the MAME Compressed Hunks of Data format. This driver exposes a CHD
++ * as a read-only DVD/raw block image and applies xemu's Xbox DVD
++ * game-partition offset automatically when a Redump-style Xbox DVD image is
++ * stored inside the CHD. MAME CD-CHDs use a track/frame layout and are not
++ * treated as Xbox DVD images here.
++ */
++#include "qemu/osdep.h"
++#include "qapi/error.h"
++#include "block/block-io.h"
++#include "block/block_int.h"
++#include "qemu/bswap.h"
++#include "qemu/module.h"
++#include "libchdr/chd.h"
++
++#define CHD_MAGIC "MComprHD"
++#define CHD_MAGIC_SIZE 8
++
++/*
++ * XDVDFS on-disk layout constants. Once a CHD is decompressed to its logical
++ * image, the bootable Xbox filesystem lives either at offset 0 (a plain xiso)
++ * or at the game-partition sector (a Redump-style full disc dump). XDVDFS
++ * uses 2048-byte sectors and starts with a volume descriptor 32 sectors into
++ * the partition, which carries the magic string and the root directory
++ * location.
++ *
++ * Directory entry layout (little-endian), min 14 bytes plus the name:
++ *   0x00  uint16  left sibling offset  (in 4-byte units)
++ *   0x02  uint16  right sibling offset (in 4-byte units)
++ *   0x04  uint32  first data sector    (relative to the partition)
++ *   0x08  uint32  data size in bytes
++ *   0x0c  uint8   attributes (bit 0x10 = directory)
++ *   0x0d  uint8   name length
++ *   0x0e  char[]  name (name length bytes, then padded to 4)
++ */
++#define XEMU_XDVDFS_SECTOR_SIZE 2048
++#define XEMU_XDVDFS_VOLUME_DESCRIPTOR_SECTOR 32
++#define XEMU_REDUMP_GAME_PARTITION_SECTOR 0x30600
++#define XEMU_XDVDFS_MAGIC_OFFSET 0x7ec
++#define XEMU_XDVDFS_ROOT_SECTOR_OFFSET 0x14
++#define XEMU_XDVDFS_ROOT_SIZE_OFFSET 0x18
++#define XEMU_XDVDFS_ENTRY_MIN_SIZE 14
++#define XEMU_XDVDFS_ENTRY_NAME_OFFSET 14
++#define XEMU_XDVDFS_ENTRY_OFFSET_SHIFT 2
++#define XEMU_XDVDFS_ENTRY_MAX_DEPTH 1024
++#define XEMU_XDVDFS_ENTRY_DIRECTORY 0x10
++/* Sanity cap so a bogus root size can't trigger a huge allocation. */
++#define XEMU_XDVDFS_MAX_ROOT_DIRECTORY_SIZE (16 * 1024 * 1024)
++
++static const char xemu_xdvdfs_magic[] = "MICROSOFT*XBOX*MEDIA";
++static const char xemu_xdvdfs_default_xbe[] = "default.xbe";
++
++typedef struct BDRVCHDFile {
++    BdrvChild *child;
++    int64_t pos;
++    int64_t size;
++} BDRVCHDFile;
++
++typedef struct BDRVCHDState {
++    CoMutex lock;
++    BDRVCHDFile file;
++    chd_file *chd;
++    const chd_header *header;
++    uint8_t *hunk;              /* single decompressed hunk cache */
++    uint32_t current_hunk;      /* hunk index held in hunk, if hunk_valid */
++    bool hunk_valid;            /* every uint32 is a valid hunk index */
++    uint64_t logical_bytes;     /* full decompressed image size */
++    uint64_t data_offset;       /* added to guest reads (game partition) */
++    uint64_t visible_bytes;     /* exposed to the guest: logical - offset */
++} BDRVCHDState;
++
++/*
++ * libchdr reads the container through a set of stdio-like callbacks. These
++ * bridge them onto the underlying QEMU BdrvChild so the CHD file itself is
++ * accessed through the block layer (honouring its backing protocol) rather
++ * than a raw FILE*. All offsets are clamped to INT64 range because the block
++ * layer's read/seek take signed 64-bit positions.
++ */
++static uint64_t chd_qemu_fsize(void *opaque)
++{
++    BDRVCHDFile *file = opaque;
++
++    if (file->size < 0) {
++        file->size = bdrv_getlength(file->child->bs);
++    }
++
++    return file->size < 0 ? UINT64_MAX : file->size;
++}
++
++static size_t chd_qemu_fread(void *ptr, size_t size, size_t nmemb,
++                             void *opaque)
++{
++    BDRVCHDFile *file = opaque;
++    size_t bytes;
++    int ret;
++
++    if (size != 0 && nmemb > SIZE_MAX / size) {
++        return 0;
++    }
++
++    bytes = size * nmemb;
++    if (bytes == 0) {
++        return 0;
++    }
++    if (bytes > INT64_MAX || file->pos > INT64_MAX - (int64_t)bytes) {
++        return 0;
++    }
++
++    ret = bdrv_pread(file->child, file->pos, (int64_t)bytes, ptr, 0);
++    if (ret < 0) {
++        return 0;
++    }
++
++    file->pos += (int64_t)bytes;
++    return nmemb;
++}
++
++static int chd_qemu_fclose(void *opaque)
++{
++    (void)opaque;
++    return 0;
++}
++
++static int chd_qemu_fseek(void *opaque, int64_t offset, int whence)
++{
++    BDRVCHDFile *file = opaque;
++    int64_t base = 0;
++    int64_t new_pos;
++    uint64_t size;
++
++    switch (whence) {
++    case SEEK_SET:
++        base = 0;
++        break;
++    case SEEK_CUR:
++        base = file->pos;
++        break;
++    case SEEK_END:
++        size = chd_qemu_fsize(file);
++        if (size > INT64_MAX) {
++            return -1;
++        }
++        base = size;
++        break;
++    default:
++        return -1;
++    }
++
++    if ((offset > 0 && base > INT64_MAX - offset) ||
++        (offset < 0 && base < INT64_MIN - offset)) {
++        return -1;
++    }
++
++    new_pos = base + offset;
++    if (new_pos < 0) {
++        return -1;
++    }
++
++    file->pos = new_pos;
++    return 0;
++}
++
++static const core_file_callbacks chd_qemu_callbacks = {
++    .fsize = chd_qemu_fsize,
++    .fread = chd_qemu_fread,
++    .fclose = chd_qemu_fclose,
++    .fseek = chd_qemu_fseek,
++};
++
++static bool chd_uses_cd_codec(const chd_header *header)
++{
++    for (int i = 0; i < ARRAY_SIZE(header->compression); i++) {
++        switch (header->compression[i]) {
++        case CHD_CODEC_CD_ZLIB:
++        case CHD_CODEC_CD_LZMA:
++        case CHD_CODEC_CD_FLAC:
++        case CHD_CODEC_CD_ZSTD:
++            return true;
++        default:
++            break;
++        }
++    }
++
++    return false;
++}
++
++static int chd_probe(const uint8_t *buf, int buf_size, const char *filename)
++{
++    (void)filename;
++
++    if (buf_size >= CHD_MAGIC_SIZE && !memcmp(buf, CHD_MAGIC, CHD_MAGIC_SIZE)) {
++        return 100;
++    }
++
++    return 0;
++}
++
++/*
++ * Read bytes from the decompressed logical image. CHD stores data in
++ * fixed-size hunks; we decompress one hunk at a time into s->hunk and copy
++ * out the requested span, looping across hunk boundaries. Reads that extend
++ * past the end of the logical image are zero-filled, matching how the block
++ * layer expects a short image to behave.
++ */
++static int chd_read_bytes(BDRVCHDState *s, uint64_t offset,
++                          uint8_t *buf, size_t bytes)
++{
++    size_t done = 0;
++
++    while (done < bytes) {
++        uint64_t pos = offset + done;
++        uint64_t hunk;
++        uint64_t available = 0;
++        size_t hunk_offset;
++        size_t copy;
++        chd_error err;
++
++        if (pos < offset) {
++            return -EIO;
++        }
++
++        if (pos < s->logical_bytes) {
++            available = s->logical_bytes - pos;
++        }
++
++        if (!available) {
++            memset(buf + done, 0, bytes - done);
++            return 0;
++        }
++
++        hunk = pos / s->header->hunkbytes;
++        if (hunk > UINT32_MAX) {
++            return -EIO;
++        }
++
++        /*
++         * Decompress the hunk unless it is already cached. hunk_valid must be
++         * checked separately: UINT32_MAX is a legal hunk index, so it cannot
++         * double as an "empty cache" sentinel in current_hunk.
++         */
++        if (!s->hunk_valid || s->current_hunk != hunk) {
++            err = chd_read(s->chd, hunk, s->hunk);
++            if (err != CHDERR_NONE) {
++                return -EIO;
++            }
++            s->current_hunk = hunk;
++            s->hunk_valid = true;
++        }
++
++        hunk_offset = pos % s->header->hunkbytes;
++        copy = MIN(bytes - done, s->header->hunkbytes - hunk_offset);
++        copy = MIN(copy, (size_t)MIN(available, SIZE_MAX));
++
++        memcpy(buf + done, s->hunk + hunk_offset, copy);
++        done += copy;
++    }
++
++    return 0;
++}
++
++static bool chd_add_u64(uint64_t a, uint64_t b, uint64_t *result)
++{
++    if (a > UINT64_MAX - b) {
++        return false;
++    }
++
++    *result = a + b;
++    return true;
++}
++
++static bool chd_sector_to_offset(uint64_t partition_offset, uint32_t sector,
++                                 uint64_t *offset)
++{
++    uint64_t sector_offset = (uint64_t)sector * XEMU_XDVDFS_SECTOR_SIZE;
++
++    return chd_add_u64(partition_offset, sector_offset, offset);
++}
++
++static bool chd_extent_in_image(BDRVCHDState *s, uint64_t offset,
++                                uint64_t bytes)
++{
++    if (bytes > s->logical_bytes) {
++        return false;
++    }
++
++    return offset <= s->logical_bytes - bytes;
++}
++
++static bool chd_read_exact(BDRVCHDState *s, uint64_t offset, void *buf,
++                           size_t bytes)
++{
++    if (!chd_extent_in_image(s, offset, bytes)) {
++        return false;
++    }
++
++    return chd_read_bytes(s, offset, buf, bytes) == 0;
++}
++
++static bool chd_entry_name_is_default_xbe(const uint8_t *name,
++                                          uint8_t name_length)
++{
++    if (name_length != sizeof(xemu_xdvdfs_default_xbe) - 1) {
++        return false;
++    }
++
++    return g_ascii_strncasecmp((const char *)name, xemu_xdvdfs_default_xbe,
++                               name_length) == 0;
++}
++
++static bool chd_entry_file_is_valid(BDRVCHDState *s, uint64_t partition_offset,
++                                    const uint8_t *entry)
++{
++    uint32_t entry_sector;
++    uint32_t entry_size;
++    uint64_t entry_offset;
++
++    entry_sector = ldl_le_p(entry + 4);
++    entry_size = ldl_le_p(entry + 8);
++
++    if (!entry_sector || !entry_size) {
++        return false;
++    }
++
++    if (!chd_sector_to_offset(partition_offset, entry_sector, &entry_offset)) {
++        return false;
++    }
++
++    return chd_extent_in_image(s, entry_offset, entry_size);
++}
++
++/*
++ * XDVDFS stores each directory as an on-disk binary tree: every entry holds
++ * 16-bit offsets (in 4-byte units) to its left and right sibling. We walk the
++ * tree looking for a "default.xbe" entry whose data extent lies inside the
++ * image, which marks the partition as a bootable Xbox filesystem.
++ *
++ * The child offsets come from untrusted image data, so the tree may be
++ * malformed: children can point back at earlier entries, forming cycles or a
++ * DAG whose left/right links converge on shared nodes. Without a bound, such
++ * input makes the recursion explore an exponential number of paths (up to
++ * 2^depth) and hangs the emulator while opening the image. Two independent
++ * limits keep the walk finite for any input:
++ *   - depth bounds the recursion (and thus stack usage) to MAX_DEPTH levels;
++ *   - budget bounds the total number of entries visited to the most that can
++ *     physically fit in the directory, so a converging or cyclic tree is
++ *     abandoned instead of being re-expanded over and over.
++ * A well-formed acyclic tree visits each entry at most once and trips neither
++ * limit; if we do bail out, the linear fallback scan still covers the
++ * directory.
++ */
++static bool chd_find_default_xbe_in_tree(BDRVCHDState *s,
++                                         const uint8_t *directory,
++                                         uint32_t directory_size,
++                                         uint32_t entry_offset,
++                                         uint16_t depth,
++                                         uint32_t *budget,
++                                         uint64_t partition_offset)
++{
++    const uint8_t *entry;
++    uint16_t left_entry_offset;
++    uint16_t right_entry_offset;
++    uint8_t attributes;
++    uint8_t name_length;
++    uint32_t child_offset;
++
++    if (depth > XEMU_XDVDFS_ENTRY_MAX_DEPTH) {
++        return false;
++    }
++
++    /*
++     * Stop once we have visited as many entries as could exist; beyond that
++     * we must be revisiting nodes of a malformed (cyclic/converging) tree.
++     */
++    if (*budget == 0) {
++        return false;
++    }
++    (*budget)--;
++
++    if (entry_offset > directory_size ||
++        directory_size - entry_offset < XEMU_XDVDFS_ENTRY_MIN_SIZE) {
++        return false;
++    }
++
++    entry = directory + entry_offset;
++    name_length = entry[13];
++
++    if (name_length > directory_size - entry_offset -
++        XEMU_XDVDFS_ENTRY_MIN_SIZE) {
++        return false;
++    }
++
++    attributes = entry[12];
++    if (!(attributes & XEMU_XDVDFS_ENTRY_DIRECTORY) &&
++        chd_entry_name_is_default_xbe(
++            entry + XEMU_XDVDFS_ENTRY_NAME_OFFSET, name_length) &&
++        chd_entry_file_is_valid(s, partition_offset, entry)) {
++        return true;
++    }
++
++    left_entry_offset = lduw_le_p(entry);
++    if (left_entry_offset) {
++        child_offset = (uint32_t)left_entry_offset <<
++                       XEMU_XDVDFS_ENTRY_OFFSET_SHIFT;
++        if (chd_find_default_xbe_in_tree(s, directory, directory_size,
++                                         child_offset, depth + 1, budget,
++                                         partition_offset)) {
++            return true;
++        }
++    }
++
++    right_entry_offset = lduw_le_p(entry + 2);
++    if (right_entry_offset) {
++        child_offset = (uint32_t)right_entry_offset <<
++                       XEMU_XDVDFS_ENTRY_OFFSET_SHIFT;
++        if (chd_find_default_xbe_in_tree(s, directory, directory_size,
++                                         child_offset, depth + 1, budget,
++                                         partition_offset)) {
++            return true;
++        }
++    }
++
++    return false;
++}
++
++/*
++ * Fallback enumeration that ignores the sibling pointers and walks the packed
++ * entries sequentially, advancing by each entry's padded size. This cannot
++ * loop or overrun: every step consumes at least ENTRY_MIN_SIZE bytes and
++ * stops once fewer than that remain, so it is bounded by the directory size.
++ * Used when the tree walk is abandoned as malformed.
++ */
++static bool chd_find_default_xbe_linear(BDRVCHDState *s,
++                                        const uint8_t *directory,
++                                        uint32_t directory_size,
++                                        uint64_t partition_offset)
++{
++    uint32_t entry_offset = 0;
++
++    while (directory_size - entry_offset >= XEMU_XDVDFS_ENTRY_MIN_SIZE) {
++        const uint8_t *entry = directory + entry_offset;
++        uint8_t attributes = entry[12];
++        uint8_t name_length = entry[13];
++        uint32_t entry_size;
++
++        if (name_length > directory_size - entry_offset -
++            XEMU_XDVDFS_ENTRY_MIN_SIZE) {
++            return false;
++        }
++
++        if (!(attributes & XEMU_XDVDFS_ENTRY_DIRECTORY) &&
++            chd_entry_name_is_default_xbe(
++                entry + XEMU_XDVDFS_ENTRY_NAME_OFFSET, name_length) &&
++            chd_entry_file_is_valid(s, partition_offset, entry)) {
++            return true;
++        }
++
++        entry_size = QEMU_ALIGN_UP(XEMU_XDVDFS_ENTRY_MIN_SIZE + name_length,
++                                   4);
++        if (!entry_size || entry_size > directory_size - entry_offset) {
++            return false;
++        }
++
++        entry_offset += entry_size;
++    }
++
++    return false;
++}
++
++static bool chd_validate_xdvdfs_partition(BDRVCHDState *s,
++                                          uint64_t partition_offset)
++{
++    uint8_t sector[XEMU_XDVDFS_SECTOR_SIZE];
++    uint8_t *root_directory;
++    uint32_t root_sector;
++    uint32_t root_directory_size;
++    uint64_t volume_descriptor_offset;
++    uint64_t root_directory_offset;
++    bool valid;
++
++    if (!chd_sector_to_offset(partition_offset,
++                              XEMU_XDVDFS_VOLUME_DESCRIPTOR_SECTOR,
++                              &volume_descriptor_offset)) {
++        return false;
++    }
++
++    if (!chd_read_exact(s, volume_descriptor_offset, sector,
++                        sizeof(sector))) {
++        return false;
++    }
++
++    if (memcmp(sector, xemu_xdvdfs_magic,
++               sizeof(xemu_xdvdfs_magic) - 1) != 0 ||
++        memcmp(sector + XEMU_XDVDFS_MAGIC_OFFSET, xemu_xdvdfs_magic,
++               sizeof(xemu_xdvdfs_magic) - 1) != 0) {
++        return false;
++    }
++
++    root_sector = ldl_le_p(sector + XEMU_XDVDFS_ROOT_SECTOR_OFFSET);
++    root_directory_size = ldl_le_p(sector + XEMU_XDVDFS_ROOT_SIZE_OFFSET);
++
++    if (!root_sector || !root_directory_size ||
++        root_directory_size > XEMU_XDVDFS_MAX_ROOT_DIRECTORY_SIZE) {
++        return false;
++    }
++
++    if (!chd_sector_to_offset(partition_offset, root_sector,
++                              &root_directory_offset)) {
++        return false;
++    }
++
++    if (!chd_extent_in_image(s, root_directory_offset, root_directory_size)) {
++        return false;
++    }
++
++    root_directory = g_try_malloc(root_directory_size);
++    if (!root_directory) {
++        return false;
++    }
++
++    if (!chd_read_exact(s, root_directory_offset, root_directory,
++                        root_directory_size)) {
++        g_free(root_directory);
++        return false;
++    }
++
++    /*
++     * Try the binary-tree walk first, capping the total entries it may visit
++     * at the most that can fit in the directory (each entry is at least
++     * ENTRY_MIN_SIZE bytes). If the tree is malformed and we abandon it, fall
++     * back to a linear scan of the packed entries, which is inherently
++     * bounded by the directory size.
++     */
++    uint32_t budget = root_directory_size / XEMU_XDVDFS_ENTRY_MIN_SIZE + 1;
++    valid = chd_find_default_xbe_in_tree(s, root_directory,
++                                         root_directory_size, 0, 0, &budget,
++                                         partition_offset) ||
++            chd_find_default_xbe_linear(s, root_directory,
++                                        root_directory_size,
++                                        partition_offset);
++
++    g_free(root_directory);
++    return valid;
++}
++
++/*
++ * Decide how to present the decompressed image to the guest. If a valid
++ * XDVDFS filesystem already starts at offset 0 the image is a plain xiso and
++ * is exposed as-is. Otherwise, if one is found at the Redump game-partition
++ * offset, that offset is hidden from the guest: reads are shifted by
++ * data_offset and only the partition-sized tail is made visible, so the guest
++ * sees a bare game disc. If neither matches, the full image is exposed
++ * unchanged.
++ */
++static void chd_detect_xbox_game_partition(BDRVCHDState *s)
++{
++    const uint64_t game_partition_offset =
++        (uint64_t)XEMU_REDUMP_GAME_PARTITION_SECTOR *
++        XEMU_XDVDFS_SECTOR_SIZE;
++    if (chd_validate_xdvdfs_partition(s, 0)) {
++        return;
++    }
++
++    if (chd_validate_xdvdfs_partition(s, game_partition_offset)) {
++        s->data_offset = game_partition_offset;
++        s->visible_bytes = s->logical_bytes - game_partition_offset;
++    }
++}
++
++static int chd_bdrv_open(BlockDriverState *bs, QDict *options, int flags,
++                         Error **errp)
++{
++    BDRVCHDState *s = bs->opaque;
++    chd_error err;
++    int ret;
++
++    GLOBAL_STATE_CODE();
++
++    bdrv_graph_rdlock_main_loop();
++    ret = bdrv_apply_auto_read_only(bs, NULL, errp);
++    bdrv_graph_rdunlock_main_loop();
++    if (ret < 0) {
++        return ret;
++    }
++
++    ret = bdrv_open_file_child(NULL, options, "file", bs, errp);
++    if (ret < 0) {
++        return ret;
++    }
++
++    GRAPH_RDLOCK_GUARD_MAINLOOP();
++
++    s->file.child = bs->file;
++    s->file.pos = 0;
++    s->file.size = bdrv_getlength(bs->file->bs);
++    if (s->file.size < 0) {
++        error_setg_errno(errp, -s->file.size, "Could not get CHD file size");
++        return s->file.size;
++    }
++
++    err = chd_open_core_file_callbacks(&chd_qemu_callbacks, &s->file,
++                                       CHD_OPEN_READ, NULL, &s->chd);
++    if (err != CHDERR_NONE) {
++        error_setg(errp, "Could not open CHD image: %s",
++                   chd_error_string(err));
++        return -EINVAL;
++    }
++
++    s->header = chd_get_header(s->chd);
++    if (!s->header || !s->header->hunkbytes || !s->header->logicalbytes) {
++        error_setg(errp, "Invalid CHD header");
++        ret = -EINVAL;
++        goto fail;
++    }
++    if (chd_uses_cd_codec(s->header)) {
++        error_setg(errp, "CD CHD images are not supported; use DVD/raw CHD");
++        ret = -ENOTSUP;
++        goto fail;
++    }
++
++    s->logical_bytes = s->header->logicalbytes;
++    s->visible_bytes = s->logical_bytes;
++    s->hunk_valid = false;
++    s->hunk = g_try_malloc(s->header->hunkbytes);
++    if (!s->hunk) {
++        error_setg(errp, "Could not allocate CHD hunk buffer");
++        ret = -ENOMEM;
++        goto fail;
++    }
++
++    chd_detect_xbox_game_partition(s);
++
++    if (s->visible_bytes > BDRV_MAX_LENGTH) {
++        error_setg(errp, "CHD image is too large");
++        ret = -EFBIG;
++        goto fail;
++    }
++
++    bs->total_sectors = DIV_ROUND_UP(s->visible_bytes, BDRV_SECTOR_SIZE);
++    qemu_co_mutex_init(&s->lock);
++    return 0;
++
++fail:
++    g_free(s->hunk);
++    if (s->chd) {
++        chd_close(s->chd);
++        s->chd = NULL;
++    }
++    return ret;
++}
++
++static void chd_refresh_limits(BlockDriverState *bs, Error **errp)
++{
++    (void)errp;
++    bs->bl.request_alignment = BDRV_SECTOR_SIZE;
++}
++
++static int coroutine_fn GRAPH_RDLOCK
++chd_co_preadv(BlockDriverState *bs, int64_t offset, int64_t bytes,
++              QEMUIOVector *qiov, BdrvRequestFlags flags)
++{
++    BDRVCHDState *s = bs->opaque;
++    uint8_t *buf;
++    int ret;
++
++    (void)flags;
++
++    assert(QEMU_IS_ALIGNED(offset, BDRV_SECTOR_SIZE));
++    assert(QEMU_IS_ALIGNED(bytes, BDRV_SECTOR_SIZE));
++
++    if (offset < 0 || bytes < 0) {
++        return -EINVAL;
++    }
++    if (bytes == 0) {
++        return 0;
++    }
++    if (bytes > SIZE_MAX ||
++        (uint64_t)offset > UINT64_MAX - s->data_offset) {
++        return -EIO;
++    }
++
++    buf = g_try_malloc((size_t)bytes);
++    if (!buf) {
++        return -ENOMEM;
++    }
++
++    qemu_co_mutex_lock(&s->lock);
++    ret = chd_read_bytes(s, s->data_offset + offset, buf, (size_t)bytes);
++    qemu_co_mutex_unlock(&s->lock);
++
++    if (ret == 0) {
++        qemu_iovec_from_buf(qiov, 0, buf, (size_t)bytes);
++    }
++
++    g_free(buf);
++    return ret;
++}
++
++static void chd_bdrv_close(BlockDriverState *bs)
++{
++    BDRVCHDState *s = bs->opaque;
++
++    g_free(s->hunk);
++    if (s->chd) {
++        chd_close(s->chd);
++    }
++}
++
++static BlockDriver bdrv_chd = {
++    .format_name = "chd",
++    .instance_size = sizeof(BDRVCHDState),
++    .bdrv_probe = chd_probe,
++    .bdrv_open = chd_bdrv_open,
++    .bdrv_child_perm = bdrv_default_perms,
++    .bdrv_refresh_limits = chd_refresh_limits,
++    .bdrv_co_preadv = chd_co_preadv,
++    .bdrv_close = chd_bdrv_close,
++    .is_format = true,
++};
++
++static void bdrv_chd_init(void)
++{
++    bdrv_register(&bdrv_chd);
++}
++
++block_init(bdrv_chd_init);
+diff --git a/block/meson.build b/block/meson.build
+index 34b1b2a..41a0524 100644
+--- a/block/meson.build
++++ b/block/meson.build
+@@ -66,6 +66,9 @@ endif
+ if get_option('cloop').allowed()
+   block_ss.add(files('cloop.c'))
+ endif
++if get_option('chd').allowed() and libchdr.found()
++  block_ss.add(files('chd.c'), libchdr)
++endif
+ if get_option('bochs').allowed()
+   block_ss.add(files('bochs.c'))
+ endif
+diff --git a/licenses/libchdr.license.txt b/licenses/libchdr.license.txt
+new file mode 100644
+index 0000000..bf1396a
+--- /dev/null
++++ b/licenses/libchdr.license.txt
+@@ -0,0 +1,140 @@
++libchdr and bundled components
++==============================
++
++This build uses libchdr from:
++https://github.com/rtissera/libchdr
++
++The build also compiles the LZMA decoder bundled in the libchdr source tree,
++and its bundled Zstandard decoder when no system libzstd is available. Their
++notices are reproduced below.
++
++
++libchdr project license
++-----------------------
++
++Copyright Romain Tisserand
++All rights reserved.
++
++Redistribution and use in source and binary forms, with or without
++modification, are permitted provided that the following conditions are met:
++    * Redistributions of source code must retain the above copyright
++      notice, this list of conditions and the following disclaimer.
++    * Redistributions in binary form must reproduce the above copyright
++      notice, this list of conditions and the following disclaimer in the
++      documentation and/or other materials provided with the distribution.
++    * Neither the name of the <organization> nor the
++      names of its contributors may be used to endorse or promote products
++      derived from this software without specific prior written permission.
++
++THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
++ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
++WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
++DISCLAIMED. IN NO EVENT SHALL <COPYRIGHT HOLDER> BE LIABLE FOR ANY
++DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
++(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
++LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
++ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
++SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++
++
++MAME CHD code notice
++--------------------
++
++Copyright Aaron Giles
++All rights reserved.
++
++Redistribution and use in source and binary forms, with or without
++modification, are permitted provided that the following conditions are
++met:
++
++    * Redistributions of source code must retain the above copyright
++      notice, this list of conditions and the following disclaimer.
++    * Redistributions in binary form must reproduce the above copyright
++      notice, this list of conditions and the following disclaimer in
++      the documentation and/or other materials provided with the
++      distribution.
++    * Neither the name 'MAME' nor the names of its contributors may be
++      used to endorse or promote products derived from this software
++      without specific prior written permission.
++
++THIS SOFTWARE IS PROVIDED BY AARON GILES ''AS IS'' AND ANY EXPRESS OR
++IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
++WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
++DISCLAIMED. IN NO EVENT SHALL AARON GILES BE LIABLE FOR ANY DIRECT,
++INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
++(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
++SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
++HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
++STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
++IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
++POSSIBILITY OF SUCH DAMAGE.
++
++
++Zstandard
++---------
++
++BSD License
++
++For Zstandard software
++
++Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
++
++Redistribution and use in source and binary forms, with or without modification,
++are permitted provided that the following conditions are met:
++
++ * Redistributions of source code must retain the above copyright notice, this
++   list of conditions and the following disclaimer.
++
++ * Redistributions in binary form must reproduce the above copyright notice,
++   this list of conditions and the following disclaimer in the documentation
++   and/or other materials provided with the distribution.
++
++ * Neither the name Facebook, nor Meta, nor the names of its contributors may
++   be used to endorse or promote products derived from this software without
++   specific prior written permission.
++
++THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
++ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
++WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
++DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
++ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
++(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
++LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
++ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
++SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++
++
++LZMA SDK
++--------
++
++LZMA SDK is placed in the public domain.
++
++Anyone is free to copy, modify, publish, use, compile, sell, or distribute the
++original LZMA SDK code, either in source code form or as a compiled binary, for
++any purpose, commercial or non-commercial, and by any means.
++
++
++dr_flac
++-------
++
++dr_flac is available as a choice of public domain or MIT No Attribution. This
++notice reproduces the MIT No Attribution option.
++
++Copyright 2023 David Reid
++
++Permission is hereby granted, free of charge, to any person obtaining a copy of
++this software and associated documentation files (the "Software"), to deal in
++the Software without restriction, including without limitation the rights to
++use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
++of the Software, and to permit persons to whom the Software is furnished to do
++so.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/meson.build b/meson.build
+index 576764a..ce17b33 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1413,6 +1413,15 @@ if not get_option('zstd').auto() or have_block
+                     required: get_option('zstd'),
+                     method: 'pkg-config')
+ endif
++libchdr = not_found
++if not get_option('chd').auto() or have_block
++  # 0.3.0 introduced the core_file_callbacks API used by block/chd.c; older
++  # distro packages (e.g. Ubuntu 24.04's 0.2) must not shadow the subproject.
++  libchdr = dependency('libchdr', version: '>=0.3.0',
++                       required: get_option('chd'),
++                       fallback: ['libchdr', 'libchdr_dep'],
++                       default_options: ['default_library=static'])
++endif
+ qpl = not_found
+ if not get_option('qpl').auto() or have_system
+   qpl = dependency('qpl', version: '>=1.5.0',
+@@ -5191,6 +5200,7 @@ summary_info += {'snappy support':    snappy}
+ summary_info += {'bzip2 support':     libbzip2}
+ summary_info += {'lzfse support':     liblzfse}
+ summary_info += {'zstd support':      zstd}
++summary_info += {'CHD support':       libchdr}
+ summary_info += {'Query Processing Library support': qpl}
+ summary_info += {'UADK Library support': uadk}
+ summary_info += {'qatzip support':    qatzip}
+diff --git a/meson_options.txt b/meson_options.txt
+index b1e7b34..1a6c4e0 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -342,6 +342,8 @@ option('bochs', type: 'feature', value: 'auto',
+        description: 'bochs image format support')
+ option('cloop', type: 'feature', value: 'auto',
+        description: 'cloop image format support')
++option('chd', type: 'feature', value: 'enabled',
++       description: 'CHD image format support')
+ option('dmg', type: 'feature', value: 'auto',
+        description: 'dmg image format support')
+ option('qcow1', type: 'feature', value: 'auto',
+diff --git a/qapi/block-core.json b/qapi/block-core.json
+index b82af74..9aaaae2 100644
+--- a/qapi/block-core.json
++++ b/qapi/block-core.json
+@@ -561,10 +561,11 @@
+ # @ro: true if the backing device was open read-only
+ #
+ # @drv: the name of the block format used to open the backing device.
+-#     As of 0.14 this can be: 'blkdebug', 'bochs', 'cloop', 'cow',
+-#     'dmg', 'file', 'file', 'ftp', 'ftps', 'host_cdrom',
+-#     'host_device', 'http', 'https', 'luks', 'nbd', 'parallels',
+-#     'qcow', 'qcow2', 'raw', 'vdi', 'vmdk', 'vpc', 'vvfat' 2.2:
++#     As of 0.14 this can be: 'blkdebug', 'bochs', 'chd',
++#     'cloop', 'cow', 'dmg', 'file', 'file', 'ftp', 'ftps',
++#     'host_cdrom', 'host_device', 'http', 'https', 'luks',
++#     'nbd', 'parallels', 'qcow', 'qcow2', 'raw', 'vdi',
++#     'vmdk', 'vpc', 'vvfat' 2.2:
+ #     'archipelago' added, 'cow' dropped 2.3: 'host_floppy' deprecated
+ #     2.5: 'host_floppy' dropped 2.6: 'luks' added 2.8: 'replication'
+ #     added, 'tftp' dropped 2.9: 'archipelago' dropped
+@@ -3338,7 +3339,7 @@
+ ##
+ { 'enum': 'BlockdevDriver',
+   'data': [ 'blkdebug', 'blklogwrites', 'blkreplay', 'blkverify', 'bochs',
+-            'cloop', 'compress', 'copy-before-write', 'copy-on-read', 'dmg',
++            'chd', 'cloop', 'compress', 'copy-before-write', 'copy-on-read', 'dmg',
+             'file', 'snapshot-access', 'ftp', 'ftps',
+             {'name': 'gluster', 'features': [ 'deprecated' ] },
+             {'name': 'host_cdrom', 'if': 'HAVE_HOST_BLOCK_DEVICE' },
+@@ -4861,6 +4862,7 @@
+       'blkverify':  'BlockdevOptionsBlkverify',
+       'blkreplay':  'BlockdevOptionsBlkreplay',
+       'bochs':      'BlockdevOptionsGenericFormat',
++      'chd':        'BlockdevOptionsGenericFormat',
+       'cloop':      'BlockdevOptionsGenericFormat',
+       'compress':   'BlockdevOptionsGenericFormat',
+       'copy-before-write':'BlockdevOptionsCbw',
+diff --git a/scripts/archive-source.sh b/scripts/archive-source.sh
+index c7b3768..8c69125 100755
+--- a/scripts/archive-source.sh
++++ b/scripts/archive-source.sh
+@@ -63,6 +63,7 @@ subprojects=(
+   implot
+   nlohmann_json
+   keycodemapdb
++  libchdr
+   nv2a_vsh_cpu
+   SPIRV-Reflect
+   tomlplusplus
+diff --git a/scripts/gen-license.py b/scripts/gen-license.py
+index c9f2ca3..1295e2b 100755
+--- a/scripts/gen-license.py
++++ b/scripts/gen-license.py
+@@ -328,6 +328,14 @@ def head(self):
+         ships_static=all_platforms,
+         submodule=Submodule("subprojects/glslang.wrap"),
+     ),
++    Lib(
++        "libchdr",
++        "https://github.com/rtissera/libchdr",
++        multi,
++        license_path="licenses/libchdr.license.txt",
++        ships_static=all_platforms,
++        submodule=Submodule("subprojects/libchdr.wrap"),
++    ),
+     Lib(
+         "NVIDIA NVAPI",
+         "https://github.com/NVIDIA/nvapi",
+diff --git a/scripts/meson-buildoptions.sh b/scripts/meson-buildoptions.sh
+index b10b0e1..6e9b7a9 100644
+--- a/scripts/meson-buildoptions.sh
++++ b/scripts/meson-buildoptions.sh
+@@ -108,6 +108,7 @@ meson_options_help() {
+   printf "%s\n" '  canokey         CanoKey support'
+   printf "%s\n" '  cap-ng          cap_ng support'
+   printf "%s\n" '  capstone        Whether and how to find the capstone library'
++  printf "%s\n" '  chd             CHD image format support'
+   printf "%s\n" '  cloop           cloop image format support'
+   printf "%s\n" '  cocoa           Cocoa user interface (macOS only)'
+   printf "%s\n" '  colo-proxy      colo-proxy support'
+@@ -278,6 +279,8 @@ _meson_option_parse() {
+     --disable-cfi) printf "%s" -Dcfi=false ;;
+     --enable-cfi-debug) printf "%s" -Dcfi_debug=true ;;
+     --disable-cfi-debug) printf "%s" -Dcfi_debug=false ;;
++    --enable-chd) printf "%s" -Dchd=enabled ;;
++    --disable-chd) printf "%s" -Dchd=disabled ;;
+     --enable-cloop) printf "%s" -Dcloop=enabled ;;
+     --disable-cloop) printf "%s" -Dcloop=disabled ;;
+     --enable-cocoa) printf "%s" -Dcocoa=enabled ;;
+diff --git a/subprojects/.gitignore b/subprojects/.gitignore
+index 762bdfc..e4817aa 100644
+--- a/subprojects/.gitignore
++++ b/subprojects/.gitignore
+@@ -35,6 +35,7 @@ tomlplusplus
+ xxHash-*
+ imgui
+ implot
++/libchdr
+ genconfig
+ curl-*
+ nlohmann_json
+diff --git a/subprojects/libchdr.wrap b/subprojects/libchdr.wrap
+new file mode 100644
+index 0000000..c7a9aaa
+--- /dev/null
++++ b/subprojects/libchdr.wrap
+@@ -0,0 +1,8 @@
++[wrap-git]
++url = https://github.com/rtissera/libchdr.git
++revision = 72db197125ab29f1ef3bec4066884ec0e10851c8
++depth = 1
++patch_directory = libchdr
++
++[provide]
++libchdr = libchdr_dep
+diff --git a/subprojects/packagefiles/libchdr/meson.build b/subprojects/packagefiles/libchdr/meson.build
+new file mode 100644
+index 0000000..cc8778c
+--- /dev/null
++++ b/subprojects/packagefiles/libchdr/meson.build
+@@ -0,0 +1,63 @@
++project('libchdr', 'c',
++        version: '0.3.0',
++        default_options: ['default_library=static'])
++
++libchdr_inc = include_directories('include')
++
++libchdr_priv_inc = include_directories('src', 'deps/lzma-26.02/include')
++
++libchdr_sources = files(
++  'deps/lzma-26.02/src/LzmaDec.c',
++  'src/libchdr_bitstream.c',
++  'src/libchdr_cdrom.c',
++  'src/libchdr_chd.c',
++  'src/libchdr_codec_avhuff.c',
++  'src/libchdr_codec_cdfl.c',
++  'src/libchdr_codec_cdlz.c',
++  'src/libchdr_codec_cdzl.c',
++  'src/libchdr_codec_cdzs.c',
++  'src/libchdr_codec_flac.c',
++  'src/libchdr_codec_huff.c',
++  'src/libchdr_codec_lzma.c',
++  'src/libchdr_codec_zlib.c',
++  'src/libchdr_codec_zstd.c',
++  'src/libchdr_flac.c',
++  'src/libchdr_huffman.c',
++)
++
++libchdr_args = [
++  '-DCHDR_SYSTEM_ZLIB',
++  '-DWANT_RAW_DATA_SECTOR=1',
++  '-DWANT_SUBCODE=1',
++  '-DVERIFY_BLOCK_CRC=1',
++  '-DLOWRAM_TARGET=0',
++]
++
++# QEMU already links zlib, and libzstd when available; use those rather than
++# libchdr's bundled miniz/zstd so the final link never carries two copies of
++# the same symbols. The bundled zstd decoder is only a fallback.
++libchdr_deps = [dependency('zlib')]
++zstd_dep = dependency('libzstd', required: false)
++if zstd_dep.found()
++  libchdr_deps += zstd_dep
++  libchdr_args += '-DCHDR_SYSTEM_ZSTD'
++else
++  libchdr_sources += files('deps/zstd-1.6.0/zstddeclib.c')
++endif
++
++libchdr_lib = static_library(
++  'chdr',
++  libchdr_sources,
++  include_directories: [libchdr_inc, libchdr_priv_inc],
++  c_args: libchdr_args,
++  dependencies: libchdr_deps,
++  override_options: ['warning_level=0', 'werror=false'],
++)
++
++libchdr_dep = declare_dependency(
++  include_directories: libchdr_inc,
++  link_with: libchdr_lib,
++  dependencies: libchdr_deps,
++)
++
++meson.override_dependency('libchdr', libchdr_dep)
+diff --git a/ui/xemu.c b/ui/xemu.c
+index ade808e..9c988de 100644
+--- a/ui/xemu.c
++++ b/ui/xemu.c
+@@ -1453,12 +1453,18 @@ void xemu_eject_disc(Error **errp)
+ void xemu_load_disc(const char *path, Error **errp)
+ {
+     Error *error = NULL;
++    const char *format = "raw";
++    const char *ext = strrchr(path, '.');
++
++    if (ext && !g_ascii_strcasecmp(ext, ".chd")) {
++        format = "chd";
++    }
+ 
+     // Ensure an eject sequence is always triggered so Xbox software reloads
+     xbox_smc_eject_button();
+     xemu_settings_set_string(&g_config.sys.files.dvd_path, "");
+ 
+-    qmp_blockdev_change_medium("ide0-cd1", NULL, path, "raw", false, false,
++    qmp_blockdev_change_medium("ide0-cd1", NULL, path, format, false, false,
+                                false, 0, &error);
+     if (error) {
+         error_propagate(errp, error);
+diff --git a/ui/xui/actions.cc b/ui/xui/actions.cc
+index 865b2eb..50602e7 100644
+--- a/ui/xui/actions.cc
++++ b/ui/xui/actions.cc
+@@ -38,7 +38,7 @@ void ActionEjectDisc(void)
+ void ActionLoadDisc(void)
+ {
+     static const SDL_DialogFileFilter filters[] = {
+-        { "Disc Image Files (*.iso, *.xiso)", "iso;xiso" },
++        { "Disc Image Files (*.iso, *.xiso, *.chd)", "iso;xiso;chd" },
+         { "All Files", "*" }
+     };
+     const char *default_path = g_config.sys.files.dvd_path;
+diff --git a/ui/xui/popup-menu.cc b/ui/xui/popup-menu.cc
+index 33de878..696f298 100644
+--- a/ui/xui/popup-menu.cc
++++ b/ui/xui/popup-menu.cc
+@@ -388,9 +388,15 @@ public:
+             for (const auto &file :
+                  std::filesystem::directory_iterator(directory)) {
+                 const auto &file_path = file.path();
+-                if (std::filesystem::is_regular_file(file_path) &&
+-                    (file_path.extension() == ".iso" ||
+-                     file_path.extension() == ".xiso")) {
++                if (!std::filesystem::is_regular_file(file_path)) {
++                    continue;
++                }
++                // Case-insensitive so uppercase extensions (GAME.ISO,
++                // Game.Chd) show up too, matching how discs load elsewhere.
++                std::string ext = file_path.extension().string();
++                if (!g_ascii_strcasecmp(ext.c_str(), ".iso") ||
++                    !g_ascii_strcasecmp(ext.c_str(), ".xiso") ||
++                    !g_ascii_strcasecmp(ext.c_str(), ".chd")) {
+                     sorted_file_names.insert(
+                         { file_path.stem().string(), file_path.string() });
+                 }

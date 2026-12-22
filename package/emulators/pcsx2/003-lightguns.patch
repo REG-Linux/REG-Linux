@@ -1,8 +1,17 @@
+From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
+Subject: [PATCH] lightguns
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/2cba8ad1ea
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 2cba8ad1ea (2023-05-10), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/pcsx2/USB/usb-lightgun/guncon2.cpp b/pcsx2/USB/usb-lightgun/guncon2.cpp
-index a69dbb1..d6d0e04 100644
+index ad40a8deb..2476b0c8a 100644
 --- a/pcsx2/USB/usb-lightgun/guncon2.cpp
 +++ b/pcsx2/USB/usb-lightgun/guncon2.cpp
-@@ -31,6 +31,12 @@
+@@ -19,6 +19,12 @@
  
  #include <tuple>
  
@@ -15,7 +24,7 @@ index a69dbb1..d6d0e04 100644
  namespace usb_lightgun
  {
  	enum : u32
-@@ -130,6 +136,7 @@ namespace usb_lightgun
+@@ -121,6 +127,7 @@ namespace usb_lightgun
  	struct GunCon2State
  	{
  		explicit GunCon2State(u32 port_);
@@ -23,7 +32,7 @@ index a69dbb1..d6d0e04 100644
  
  		USBDevice dev{};
  		USBDesc desc{};
-@@ -148,6 +155,7 @@ namespace usb_lightgun
+@@ -139,6 +146,7 @@ namespace usb_lightgun
  		float center_y = 120;
  		float scale_x = 1.0f;
  		float scale_y = 1.0f;
@@ -31,7 +40,7 @@ index a69dbb1..d6d0e04 100644
  
  		//////////////////////////////////////////////////////////////////////////
  		// Host State (Not Saved)
-@@ -175,6 +183,12 @@ namespace usb_lightgun
+@@ -166,6 +174,12 @@ namespace usb_lightgun
  
  		std::tuple<s16, s16> CalculatePosition();
  
@@ -44,7 +53,7 @@ index a69dbb1..d6d0e04 100644
  		// 0..1, not -1..1.
  		std::pair<float, float> GetAbsolutePositionFromRelativeAxes() const;
  		u32 GetSoftwarePointerIndex() const;
-@@ -240,6 +254,12 @@ namespace usb_lightgun
+@@ -231,6 +245,12 @@ namespace usb_lightgun
  		0x08, // Polling interval (frame counts)
  	};
  
@@ -57,7 +66,7 @@ index a69dbb1..d6d0e04 100644
  	static void guncon2_handle_control(
  		USBDevice* dev, USBPacket* p, int request, int value, int index, int length, uint8_t* data)
  	{
-@@ -269,9 +289,93 @@ namespace usb_lightgun
+@@ -260,9 +280,93 @@ namespace usb_lightgun
  		p->status = USB_RET_STALL;
  	}
  
@@ -151,7 +160,7 @@ index a69dbb1..d6d0e04 100644
  
  		switch (p->pid)
  		{
-@@ -350,8 +454,16 @@ namespace usb_lightgun
+@@ -341,8 +445,16 @@ namespace usb_lightgun
  	GunCon2State::GunCon2State(u32 port_)
  		: port(port_)
  	{
@@ -168,7 +177,7 @@ index a69dbb1..d6d0e04 100644
  	void GunCon2State::AutoConfigure()
  	{
  		const std::string serial = VMManager::GetDiscSerial();
-@@ -384,6 +496,13 @@ namespace usb_lightgun
+@@ -375,6 +487,13 @@ namespace usb_lightgun
  			(has_relative_binds) ? GetAbsolutePositionFromRelativeAxes() : InputManager::GetPointerAbsolutePosition(0);
  		GSTranslateWindowToDisplayCoordinates(window_x, window_y, &pointer_x, &pointer_y);
  
@@ -182,7 +191,7 @@ index a69dbb1..d6d0e04 100644
  		s16 pos_x, pos_y;
  		if (pointer_x < 0.0f || pointer_y < 0.0f)
  		{
-@@ -458,9 +577,151 @@ namespace usb_lightgun
+@@ -448,6 +567,142 @@ namespace usb_lightgun
  		return "guncon2";
  	}
  
@@ -322,6 +331,10 @@ index a69dbb1..d6d0e04 100644
 +	  }
 +	}
 +
+ 	const char* GunCon2Device::IconName() const
+ 	{
+ 		return ICON_PF_GUNCON2;
+@@ -456,6 +711,12 @@ namespace usb_lightgun
  	USBDevice* GunCon2Device::CreateDevice(SettingsInterface& si, u32 port, u32 subtype) const
  	{
  		GunCon2State* s = new GunCon2State(port);

@@ -1,0 +1,32 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix cmake link
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit c18017d24b (2026-09-06), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/pcsx2/CMakeLists.txt
++++ b/pcsx2/CMakeLists.txt
+@@ -776,13 +776,15 @@
+ 		target_link_libraries(GS-${isa} PRIVATE PCSX2_FLAGS)
+ 		target_compile_definitions(GS-${isa} PRIVATE MULTI_ISA_UNSHARED_COMPILATION=isa_${isa} MULTI_ISA_IS_FIRST=${is_first_isa} ${pcsx2_defs_${isa}})
+ 		target_compile_options(GS-${isa} PRIVATE ${compile_options_${isa}})
+-		if (${CMAKE_VERSION} VERSION_GREATER_EQUAL 3.24)
+-			target_link_libraries(PCSX2 PRIVATE $<LINK_LIBRARY:WHOLE_ARCHIVE,GS-${isa}>)
+-		elseif(APPLE)
+-			message(FATAL_ERROR "MacOS builds with DISABLE_ADVANCE_SIMD=ON require CMake 3.24")
+-		else()
+-			target_link_libraries(PCSX2 PRIVATE GS-${isa})
+-		endif()
++		# Not $<LINK_LIBRARY:WHOLE_ARCHIVE,GS-${isa}>: CMake's WHOLE_ARCHIVE feature
++		# needs to recognize the active linker to emit it, and pcsx2.mk sets
++		# CMAKE_LINKER directly to $(HOST_DIR)/bin/lld[.br_real] rather than going
++		# through the compiler driver -- CMake fails link-feature detection against
++		# that override ("Feature 'WHOLE_ARCHIVE' ... is not supported for the CXX
++		# link language"), confirmed on a clean x86_64 configure. Not a GCC-vs-Clang
++		# issue (this arm of the CMakeLists.txt loop is x86_64-only, DISABLE_ADVANCE_SIMD
++		# is Clang-only here already) -- just this build's own CMAKE_LINKER override.
++		target_link_libraries(PCSX2 PRIVATE GS-${isa})
+ 		set(is_first_isa "0")
+ 	endforeach()
+ else()

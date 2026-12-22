@@ -1,11 +1,21 @@
---- a/CMakeLists.txt	2024-06-02 18:23:51.827804391 +0200
-+++ b/CMakeLists.txt	2024-06-02 18:24:02.480056640 +0200
-@@ -459,7 +459,7 @@
- 	add_definitions(-DUSING_WIN_UI)
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] ppsspp, libretro-ppsspp: ppssp 003 fpermissive
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/005a2386a409
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 005a2386a4 (2024-05-19), which added it;
+ the current version first appears in REG history commit 1abe53203e
+ (2024-06-02, Romain TISSERAND)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -628,7 +628,7 @@
+ 	add_compile_definitions(_UNICODE UNICODE)
  endif()
  
 -set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -flax-vector-conversions")
 +set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -flax-vector-conversions -fpermissive")
  
  if(NOT ANDROID)
- set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+ 	set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")

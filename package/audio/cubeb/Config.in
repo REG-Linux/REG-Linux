@@ -1,6 +1,5 @@
 config BR2_PACKAGE_CUBEB
 	bool "cubeb"
-	select BR2_PACKAGE_ALSA_LIB
 	select BR2_PACKAGE_SPEEXDSP
 	help
 	  Cubeb is a cross-platform audio library.
@@ -17,9 +16,8 @@ config BR2_PACKAGE_CUBEB
 	  - Device enumeration and selection
 	  - Volume control
 
-	  This package includes the ALSA backend (Tier-3 support).
-	  For PulseAudio backend, enable BR2_PACKAGE_PULSEAUDIO.
-	  For JACK backend, enable BR2_PACKAGE_JACK2.
+	  REG-Linux builds the ALSA backend only: the default ALSA device
+	  is PipeWire's ALSA plugin, so audio still goes to PipeWire.
 
 	  https://github.com/mozilla/cubeb
 
@@ -28,6 +26,7 @@ if BR2_PACKAGE_CUBEB
 config BR2_PACKAGE_CUBEB_BACKEND_ALSA
 	bool "ALSA backend"
 	default y
+	select BR2_PACKAGE_ALSA_LIB
 	help
 	  Enable ALSA backend for cubeb.
 

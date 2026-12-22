@@ -1,54 +1,56 @@
 From: Nicolas Adenis-Lamarre <nicolas.adenis.lamarre@gmail.com>
-Subject: [PATCH] ---
+Subject: [PATCH] add --force-no-menubar
 
- src/config/LaunchSettings.cpp | 5 +++++
- src/config/LaunchSettings.h   | 4 ++++
- src/gui/MainWindow.cpp        | 6 ++++--
- 3 files changed, 13 insertions(+), 2 deletions(-)
+Hide the main window's menu bar when launched with --force-no-menubar.
 
 Link: https://github.com/batocera-linux/batocera.linux/commit/c1969d8606
 [romain.tisserand@gmail.com: the patch had no author line; From: is the
  author of batocera.linux commit c1969d8606 (2022-10-21), which first
  added it]
 Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+[cjom@reglinux.org: rebased on Cemu fa7a265e03; the option is now added
+ inside the options chain (it ended at the line before, so the option was
+ never registered and allow_unregistered() dropped it silently)]
+Signed-off-by: cjom <cjom@reglinux.org>
 ---
 diff --git a/src/config/LaunchSettings.cpp b/src/config/LaunchSettings.cpp
-index 32a069c..5ecd279 100644
+index 04436f8..571700b 100644
 --- a/src/config/LaunchSettings.cpp
 +++ b/src/config/LaunchSettings.cpp
-@@ -70,6 +70,8 @@ bool LaunchSettings::HandleCommandline(const std::vector<std::wstring>& args)
- 
- 		("force-interpreter", po::value<bool>()->implicit_value(true), "Force interpreter CPU emulation, disables recompiler")
- 		("enable-gdbstub", po::value<bool>()->implicit_value(true), "Enable GDB stub to debug executables inside Cemu using an external debugger");
-+		
+@@ -79,7 +79,8 @@ std::optional<int> LaunchSettings::HandleCommandline(const std::vector<std::wstr
+ 		("force-interpreter", po::value<bool>()->implicit_value(true), "Force interpreter CPU emulation, disables recompiler. Useful for debugging purposes where you want to get accurate memory accesses and stack traces.")
+ 		("force-multicore-interpreter", po::value<bool>()->implicit_value(true), "Force multi-core interpreter CPU emulation, disables recompiler. Only useful for getting stack traces, but slightly faster than the single-core interpreter mode.")
+ 		("enable-gdbstub", po::value<bool>()->implicit_value(true), "Enable GDB stub to debug executables inside Cemu using an external debugger")
+-		("open-debugger", po::value<bool>()->implicit_value(true), "Open the PPC debugger window on startup");
++		("open-debugger", po::value<bool>()->implicit_value(true), "Open the PPC debugger window on startup")
 +		("force-no-menubar", po::value<bool>()->implicit_value(true), "Force no menubar (cosmetic)");
  
  	po::options_description hidden{ "Hidden options" };
  	hidden.add_options()
-@@ -177,6 +179,9 @@ bool LaunchSettings::HandleCommandline(const std::vector<std::wstring>& args)
+@@ -196,6 +197,9 @@ std::optional<int> LaunchSettings::HandleCommandline(const std::vector<std::wstr
  		if (vm.count("enable-gdbstub"))
  			s_enable_gdbstub = vm["enable-gdbstub"].as<bool>();
  
-+		if(vm.count("force-no-menubar"))
++		if (vm.count("force-no-menubar"))
 +			s_force_no_menubar = vm["force-no-menubar"].as<bool>();
 +
- 		std::wstring extract_path, log_path;
- 		std::string output_path;
- 		if (vm.count("extract"))
+ 		if (vm.count("open-debugger"))
+ 			s_open_debugger = vm["open-debugger"].as<bool>();
+ 
 diff --git a/src/config/LaunchSettings.h b/src/config/LaunchSettings.h
-index b0f673a..bbae98a 100644
+index d23c845..792063c 100644
 --- a/src/config/LaunchSettings.h
 +++ b/src/config/LaunchSettings.h
-@@ -27,6 +27,8 @@ public:
+@@ -35,6 +35,8 @@ public:
+ 	static bool NSightModeEnabled() { return s_nsight_mode; }
  
  	static bool ForceInterpreter() { return s_force_interpreter; };
- 
-+  	static bool ForceNoMenuBar() { return s_force_no_menubar; };
 +
- 	static std::optional<uint32> GetPersistentId() { return s_persistent_id; }
++	static bool ForceNoMenuBar() { return s_force_no_menubar; };
+ 	static bool ForceMultiCoreInterpreter() { return s_force_multicore_interpreter; }
  
- private:
-@@ -48,6 +48,7 @@
+ 	static std::optional<uint32> GetPersistentId() { return s_persistent_id; }
+@@ -62,6 +64,7 @@ private:
  
  	inline static bool s_force_interpreter = false;
  	inline static bool s_force_multicore_interpreter = false;
@@ -57,28 +59,28 @@ index b0f673a..bbae98a 100644
  	inline static std::optional<uint32> s_persistent_id{};
  
 diff --git a/src/gui/wxgui/MainWindow.cpp b/src/gui/wxgui/MainWindow.cpp
-index 69ff4e9..03ac03d 100644
+index d4b29a2..e86a5e6 100644
 --- a/src/gui/wxgui/MainWindow.cpp
 +++ b/src/gui/wxgui/MainWindow.cpp
-@@ -1722,7 +1722,8 @@ void MainWindow::SetMenuVisible(bool state)
- 	if (m_menu_visible == state)
+@@ -1805,7 +1805,8 @@ void MainWindow::SetMenuVisible(bool state)
  		return;
  
+ #if !BOOST_OS_MACOS // on macOS hiding the menu seems to cause issues (see #609)
 -	SetMenuBar(state ? m_menuBar : nullptr);
-+	if(LaunchSettings::ForceNoMenuBar() == false)
-+	  SetMenuBar(state ? m_menuBar : nullptr);
++	if (!LaunchSettings::ForceNoMenuBar())
++		SetMenuBar(state ? m_menuBar : nullptr);
+ #endif
  	m_menu_visible = state;
  }
- 
-@@ -2282,7 +2283,8 @@ void MainWindow::RecreateMenu()
+@@ -2404,7 +2405,8 @@ void MainWindow::RecreateMenu()
  
  	m_menuBar->Append(helpMenu, _("&Help"));
  
 -	SetMenuBar(m_menuBar);
-+	if(LaunchSettings::ForceNoMenuBar() == false)
-+	  SetMenuBar(m_menuBar);
++	if (!LaunchSettings::ForceNoMenuBar())
++		SetMenuBar(m_menuBar);
  	m_menu_visible = true;
  
  	if (m_game_launched)
 -- 
-2.47.1
+2.53.0

@@ -1,7 +1,8 @@
 config BR2_PACKAGE_CEMU
     bool "cemu"
     depends on BR2_x86_64 || BR2_aarch64
-    select BR2_PACKAGE_SDL2
+    depends on !BR2_STATIC_LIBS # sdl3
+    select BR2_PACKAGE_SDL3
     select BR2_PACKAGE_FMT
     select BR2_PACKAGE_LIBCURL
     select BR2_PACKAGE_PUGIXML
@@ -16,7 +17,6 @@ config BR2_PACKAGE_CEMU
     select BR2_PACKAGE_LIBUSB
     select BR2_PACKAGE_WXWIDGETS
     select BR2_PACKAGE_UPOWER                   # required by some cemuhook servers
-    select BR2_PACKAGE_HIDAPI                   # required for Wiimote support
     select BR2_PACKAGE_BLUEZ5_UTILS             # required for Wiimote support
     select BR2_PACKAGE_WEBP
     select BR2_PACKAGE_WEBP_DEMUX
@@ -27,8 +27,8 @@ config BR2_PACKAGE_CEMU
       Features:
       - Wii U emulation (x86_64 and aarch64)
       - OpenGL and Vulkan graphics backends
-      - SDL2 controller support
-      - Wiimote support via HIDAPI + BlueZ
+      - SDL3 controller support
+      - Wiimote support via SDL3 HIDAPI + BlueZ
       - Cubeb audio backend
       - GameProfile support
       - CemuHook controller support

@@ -7,6 +7,9 @@ JGENESIS_VERSION = v0.15.1
 JGENESIS_SITE = $(call github,jsgroth,jgenesis,$(JGENESIS_VERSION))
 JGENESIS_LICENSE = MIT
 JGENESIS_LICENSE_FILES = LICENSE
+# Applied before cargo vendor: cargo can't parse the manifests without them.
+JGENESIS_DOWNLOAD_POST_PROCESS_OPTS += \
+	-x$(BR2_EXTERNAL_REGLINUX_PATH)/package/emulators/jgenesis/pre-vendor/0001-egui-wgpu-fork-drop-default-features-overrides.patch
 # SDL3 is built from source by cargo/cmake (sdl3-build-from-source default feature).
 # xlib_libX11/xlib_libXrandr are needed by the xrandr-rs crate.
 JGENESIS_DEPENDENCIES = host-cmake

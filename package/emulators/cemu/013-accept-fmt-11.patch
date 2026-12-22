@@ -1,0 +1,24 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] build: accept fmt 11.1
+
+Upstream raised the minimum from 9 to 12.1 to match its vcpkg set
+(b517fbc147, a one-line CMake change); the code builds against older fmt.
+Buildroot ships 11.1, and other packages share it.
+
+Signed-off-by: cjom <cjom@reglinux.org>
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3fba850..33133db 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -160,7 +160,7 @@ find_package(ZLIB MODULE REQUIRED)
+ find_package(zstd MODULE REQUIRED) # MODULE so that zstd::zstd is available
+ find_package(OpenSSL COMPONENTS Crypto SSL REQUIRED)
+ find_package(glm REQUIRED)
+-find_package(fmt 12.1 REQUIRED)
++find_package(fmt 11.1 REQUIRED)
+ find_package(PNG REQUIRED)
+ 
+ if(ENABLE_SDL)
+-- 
+2.53.0

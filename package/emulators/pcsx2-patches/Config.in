@@ -1,0 +1,7 @@
+config BR2_PACKAGE_PCSX2_PATCHES
+	bool "pcsx2-patches"
+	help
+	  PCSX2's community game patches (patches.zip), shipped in the
+	  PS2 BIOS folder. Selected by pcsx2.
+
+	  https://github.com/PCSX2/pcsx2_patches
