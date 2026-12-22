@@ -61,14 +61,31 @@ endif
 ifeq ($(BR2_PACKAGE_XLIB_LIBXTST),y)
 SDL3_DEPENDENCIES += xlib_libXtst
 endif
+# SDL 3.4 enables every X11 extension by default and fails to configure when
+# one is missing: the optional ones follow what is selected
 ifeq ($(BR2_PACKAGE_XLIB_LIBXI),y)
 SDL3_DEPENDENCIES += xlib_libXi
+SDL3_CONF_OPTS += -DSDL_X11_XINPUT=ON
+else
+SDL3_CONF_OPTS += -DSDL_X11_XINPUT=OFF
+endif
+ifeq ($(BR2_PACKAGE_XLIB_LIBXFIXES),y)
+SDL3_DEPENDENCIES += xlib_libXfixes
+SDL3_CONF_OPTS += -DSDL_X11_XFIXES=ON
+else
+SDL3_CONF_OPTS += -DSDL_X11_XFIXES=OFF
 endif
 ifeq ($(BR2_PACKAGE_XLIB_LIBXRANDR),y)
 SDL3_DEPENDENCIES += xlib_libXrandr
+SDL3_CONF_OPTS += -DSDL_X11_XRANDR=ON
+else
+SDL3_CONF_OPTS += -DSDL_X11_XRANDR=OFF
 endif
 ifeq ($(BR2_PACKAGE_XLIB_LIBXSCRNSAVER),y)
 SDL3_DEPENDENCIES += xlib_libXScrnSaver
+SDL3_CONF_OPTS += -DSDL_X11_XSCRNSAVER=ON
+else
+SDL3_CONF_OPTS += -DSDL_X11_XSCRNSAVER=OFF
 endif
 endif
 
