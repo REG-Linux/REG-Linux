@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] thextech: freeimagelite disable png mips msa optimizations
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 9b4770c614 (2024-05-28), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/3rdparty/FreeImageLite/CMakeLists.txt	2024-05-28 02:07:26.586626089 +0200
 +++ b/3rdparty/FreeImageLite/CMakeLists.txt	2024-05-28 02:10:11.827565571 +0200
 @@ -435,13 +435,13 @@

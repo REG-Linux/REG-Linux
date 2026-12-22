@@ -1,0 +1,29 @@
+From: Andreas Schwab <schwab@suse.de>
+Date: Wed, 19 Nov 2025 11:22:03 +0100
+Subject: [PATCH] Add suport for RISC-V
+
+GCC does not define __riscv64 / __riscv32, so FILE_CPU stays undefined
+on RISC-V and crash_handler.cpp fails to build. Use __riscv_xlen.
+
+Upstream: https://github.com/TheXTech/TheXTech/commit/7157750195428294ec4467b79dfa8f0e7a5f1955
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+ pge_version.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/pge_version.h b/pge_version.h
+index b227a1232e..96f4618186 100644
+--- a/pge_version.h
++++ b/pge_version.h
+@@ -195,9 +195,9 @@
+ #       define FILE_CPU "PowerPC (32-bit)"
+ #   endif
+ #elif defined(__riscv) // FIXME: Adjust if any extra macros needed
+-#   if defined(__riscv64)
++#   if __riscv_xlen == 64
+ #       define FILE_CPU "RISC-V (64-bit)"
+-#   elif defined(__riscv32)
++#   elif __riscv_xlen == 32
+ #       define FILE_CPU "RISC-V (32-bit)"
+ #   endif
+ #elif defined(__loongarch64)

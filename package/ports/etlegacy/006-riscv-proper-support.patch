@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] riscv proper support
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 2923cbe3a4 (2025-05-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/cmake/ETLCommon.cmake	2025-01-19 15:04:04.000000000 +0100
 +++ b/cmake/ETLCommon.cmake	2025-05-21 12:43:13.699372929 +0200
 @@ -101,6 +101,9 @@

@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] cannonball: static linking and lto
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 9afe371d86 (2025-09-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2025-09-09 12:44:52.285439564 +0200
 +++ b/CMakeLists.txt	2025-09-09 12:45:54.455449170 +0200
 @@ -68,6 +68,10 @@

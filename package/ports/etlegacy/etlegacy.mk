@@ -15,6 +15,8 @@ ETLEGACY_DEPENDENCIES += freetype libcurl libpng libtheora
 ETLEGACY_DEPENDENCIES += libvorbis lua openal openssl sdl2
 ETLEGACY_DEPENDENCIES += minizip cjson jpeg sqlite minizip-zlib
 
+# renderer1 (below) is desktop OpenGL through the system GLEW (BUNDLED_LIBS=OFF).
+# Not only with Xwayland: WSL2 has desktop GL and X.Org libs without it.
 ifeq ($(BR2_PACKAGE_REGLINUX_XWAYLAND),y)
 ETLEGACY_DEPENDENCIES += libgl libglew libglu
 else ifeq ($(BR2_PACKAGE_LIBGLEW)$(BR2_PACKAGE_LIBGLU),yy)
