@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-GAMECONTROLLERDB_VERSION = 2cdd7d4ac38a43d8ca39511e961ac43fbc9f014f
+GAMECONTROLLERDB_VERSION = 896b006cf8c41bf7c559b043e5a20d63a90d3165
 GAMECONTROLLERDB_SITE = $(call github,REG-Linux,SDL_GameControllerDB,$(GAMECONTROLLERDB_VERSION))
 GAMECONTROLLERDB_LICENSE = zlib/libpng
 GAMECONTROLLERDB_LICENSE_FILES = LICENSE

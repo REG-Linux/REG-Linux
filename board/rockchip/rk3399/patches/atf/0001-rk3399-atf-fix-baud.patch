@@ -1,3 +1,11 @@
+From: Alex Bee <knaerzche@gmail.com>
+Subject: [PATCH] atf: rk3399 atf fix baud
+
+Link: https://github.com/ROCKNIX/distribution/commit/109b7bc2d0ca
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of ROCKNIX commit 109b7bc2d0 (2022-09-11), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/plat/rockchip/rk3399/rk3399_def.h b/plat/rockchip/rk3399/rk3399_def.h
 index ba83242ebe..8d6ecfbe66 100644
 --- a/plat/rockchip/rk3399/rk3399_def.h

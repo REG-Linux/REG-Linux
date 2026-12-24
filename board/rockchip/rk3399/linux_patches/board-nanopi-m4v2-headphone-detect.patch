@@ -1,0 +1,53 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] arm64: dts: rockchip: nanopi4: headphone jack detection
+
+The rt5651 sound card had hp-det-gpio = <&gpio4 RK_PC4 GPIO_ACTIVE_LOW>
+in the codec node, which no driver reads: rt5651 takes its jack GPIO from
+the machine driver, and simple-audio-card reads
+simple-audio-card,hp-det-gpio from the card node. The pin and polarity
+were also wrong.
+
+Use FriendlyElec's values from its NanoPi4 kernels (kernel-rockchip,
+rk3399-nanopi4-common.dtsi, nanopi4-linux-v4.4.y and nanopi4-v4.19.y):
+simple-audio-card,hp-det-gpio = <&gpio4 28 GPIO_ACTIVE_HIGH>, GPIO4_D4,
+with the hp_det pinctrl (pull-up as in the 4.19 kernel; the 4.4 kernel
+has no pull). ALSA then reports a "Headphone Jack" switch.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/arch/arm64/boot/dts/rockchip/rk3399-nanopi4.dtsi
++++ b/arch/arm64/boot/dts/rockchip/rk3399-nanopi4.dtsi
+@@ -134,9 +134,12 @@
+ 
+ 	rt5651-sound {
+ 		compatible = "simple-audio-card";
++		pinctrl-names = "default";
++		pinctrl-0 = <&hp_det>;
+ 		simple-audio-card,name = "realtek,rt5651-codec";
+ 		simple-audio-card,format = "i2s";
+ 		simple-audio-card,mclk-fs = <256>;
++		simple-audio-card,hp-det-gpio = <&gpio4 RK_PD4 GPIO_ACTIVE_HIGH>;
+ 		simple-audio-card,widgets =
+ 			"Microphone", "Mic Jack",
+ 			"Headphone", "Headphone Jack";
+@@ -496,7 +499,6 @@
+ 		reg = <0x1a>;
+ 		clocks = <&cru SCLK_I2S_8CH_OUT>;
+ 		clock-names = "mclk";
+-		hp-det-gpio = <&gpio4 RK_PC4 GPIO_ACTIVE_LOW>;
+ 		// spk-con-gpio = <&gpio0 RK_PB3 GPIO_ACTIVE_HIGH>;
+ 		#sound-dai-cells = <0>;
+ 	};
+@@ -564,6 +566,12 @@
+ };
+ 
+ &pinctrl {
++	headphone {
++		hp_det: hp-det {
++			rockchip,pins = <4 RK_PD4 RK_FUNC_GPIO &pcfg_pull_up>;
++		};
++	};
++
+ 	fusb30x {
+ 		fusb0_int: fusb0-int {
+ 			rockchip,pins = <1 RK_PA2 RK_FUNC_GPIO &pcfg_pull_up>;

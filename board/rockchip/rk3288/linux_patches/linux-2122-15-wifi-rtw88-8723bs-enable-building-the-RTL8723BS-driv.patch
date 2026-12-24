@@ -1,0 +1,75 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luka Gejak <luka.gejak@linux.dev>
+Date: Tue, 6 Oct 2026 15:07:01 +0200
+Subject: [PATCH] wifi: rtw88: 8723bs: enable building the RTL8723BS driver
+
+commit b2d251aa7f16e8ec0322a447b8b24c7f69a29832 upstream.
+
+Now that the chip support, firmware interface, coexistence, power
+management and the SDIO transfer and association paths are all in place,
+add the Kconfig symbols and Makefile rules that build the RTL8723B chip
+module and the RTL8723BS SDIO front end.
+
+Signed-off-by: Luka Gejak <luka.gejak@linux.dev>
+Reviewed-by: Bitterblue Smith <rtl8821cerfe2@gmail.com>
+Acked-by: Ping-Ke Shih <pkshih@realtek.com>
+Signed-off-by: Ping-Ke Shih <pkshih@realtek.com>
+Link: https://patch.msgid.link/20261006130701.120460-8-luka.gejak@linux.dev
+---
+ drivers/net/wireless/realtek/rtw88/Kconfig  | 18 ++++++++++++++++++
+ drivers/net/wireless/realtek/rtw88/Makefile |  6 ++++++
+ 2 files changed, 24 insertions(+)
+
+diff --git a/drivers/net/wireless/realtek/rtw88/Kconfig b/drivers/net/wireless/realtek/rtw88/Kconfig
+index 3736f29..e1f40d6 100644
+--- a/drivers/net/wireless/realtek/rtw88/Kconfig
++++ b/drivers/net/wireless/realtek/rtw88/Kconfig
+@@ -36,6 +36,10 @@ config RTW88_8703B
+ 	tristate
+ 	select RTW88_8723X
+ 
++config RTW88_8723B
++	tristate
++	select RTW88_8723X
++
+ config RTW88_8723D
+ 	tristate
+ 	select RTW88_8723X
+@@ -159,6 +163,20 @@ config RTW88_8723CS
+ 
+ 	  If you choose to build a module, it'll be called rtw88_8723cs.
+ 
++config RTW88_8723BS
++	tristate "Realtek 8723BS SDIO wireless network adapter"
++	depends on MMC
++	select RTW88_CORE
++	select RTW88_SDIO
++	select RTW88_8723B
++	help
++	  Select this option to enable support for 8723BS chipset
++
++	  This module adds support for the 8723BS 802.11n SDIO
++	  wireless network adapter.
++
++	  If you choose to build a module, it'll be called rtw88_8723bs.
++
+ config RTW88_8723DU
+ 	tristate "Realtek 8723DU USB wireless network adapter"
+ 	depends on USB
+diff --git a/drivers/net/wireless/realtek/rtw88/Makefile b/drivers/net/wireless/realtek/rtw88/Makefile
+index 0b3da05..6889b37 100644
+--- a/drivers/net/wireless/realtek/rtw88/Makefile
++++ b/drivers/net/wireless/realtek/rtw88/Makefile
+@@ -55,6 +55,12 @@ rtw88_8703b-objs		:= rtw8703b.o rtw8703b_tables.o
+ obj-$(CONFIG_RTW88_8723CS)	+= rtw88_8723cs.o
+ rtw88_8723cs-objs		:= rtw8723cs.o
+ 
++obj-$(CONFIG_RTW88_8723B)	+= rtw88_8723b.o
++rtw88_8723b-objs		:= rtw8723b.o rtw8723b_table.o
++
++obj-$(CONFIG_RTW88_8723BS)	+= rtw88_8723bs.o
++rtw88_8723bs-objs		:= rtw8723bs.o
++
+ obj-$(CONFIG_RTW88_8723D)	+= rtw88_8723d.o
+ rtw88_8723d-objs		:= rtw8723d.o rtw8723d_table.o
+ 

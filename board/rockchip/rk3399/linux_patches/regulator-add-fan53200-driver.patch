@@ -17,14 +17,14 @@ Signed-off-by: Ricardo Pardini <ricardo@pardini.net>
  arch/arm64/configs/defconfig |   1 +
  drivers/regulator/Kconfig    |  11 +
  drivers/regulator/Makefile   |   1 +
- drivers/regulator/fan53200.c | 520 ++++++++++
- 4 files changed, 533 insertions(+)
+ drivers/regulator/fan53200.c | 519 ++++++++++
+ 4 files changed, 532 insertions(+)
 
 diff --git a/arch/arm64/configs/defconfig b/arch/arm64/configs/defconfig
 index 111111111111..222222222222 100644
 --- a/arch/arm64/configs/defconfig
 +++ b/arch/arm64/configs/defconfig
-@@ -772,6 +772,7 @@ CONFIG_REGULATOR_BD9571MWV=y
+@@ -868,6 +868,7 @@ CONFIG_REGULATOR_BD9571MWV=y
  CONFIG_REGULATOR_CROS_EC=y
  CONFIG_REGULATOR_DA9211=m
  CONFIG_REGULATOR_FAN53555=y
@@ -36,7 +36,7 @@ diff --git a/drivers/regulator/Kconfig b/drivers/regulator/Kconfig
 index 111111111111..222222222222 100644
 --- a/drivers/regulator/Kconfig
 +++ b/drivers/regulator/Kconfig
-@@ -421,6 +421,17 @@ config REGULATOR_FAN53880
+@@ -440,6 +440,17 @@ config REGULATOR_FAN53880
  	  (PMIC), it is controlled by I2C and provides one BUCK, one BOOST
  	  and four LDO outputs.
  
@@ -58,7 +58,7 @@ diff --git a/drivers/regulator/Makefile b/drivers/regulator/Makefile
 index 111111111111..222222222222 100644
 --- a/drivers/regulator/Makefile
 +++ b/drivers/regulator/Makefile
-@@ -50,6 +50,7 @@ obj-$(CONFIG_REGULATOR_DBX500_PRCMU) += dbx500-prcmu.o
+@@ -52,6 +52,7 @@ obj-$(CONFIG_REGULATOR_DBX500_PRCMU) += dbx500-prcmu.o
  obj-$(CONFIG_REGULATOR_DB8500_PRCMU) += db8500-prcmu.o
  obj-$(CONFIG_REGULATOR_FAN53555) += fan53555.o
  obj-$(CONFIG_REGULATOR_FAN53880) += fan53880.o
@@ -71,7 +71,7 @@ new file mode 100644
 index 000000000000..111111111111
 --- /dev/null
 +++ b/drivers/regulator/fan53200.c
-@@ -0,0 +1,520 @@
+@@ -0,0 +1,519 @@
 +/*
 + * FAN53200 Fairchild Digitally Programmable TinyBuck Regulator Driver.
 + *
@@ -98,7 +98,6 @@ index 000000000000..111111111111
 +#include <linux/slab.h>
 +#include <linux/regmap.h>
 +#include <linux/gpio.h>
-+#include <linux/of_gpio.h>
 +
 +/* Voltage setting */
 +#define FAN53200_VSEL0		0x00

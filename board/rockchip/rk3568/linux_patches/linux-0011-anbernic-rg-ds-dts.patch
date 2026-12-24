@@ -1,27 +1,43 @@
---- a/arch/arm64/boot/dts/rockchip/rk3568-anbernic-rg-ds.dts	2026-01-14 17:55:35.974058389 +0100
-+++ b/arch/arm64/boot/dts/rockchip/rk3568-anbernic-rg-ds.dts	2026-01-15 09:20:04.231414597 +0100
-@@ -34,79 +34,168 @@
- 
- 		button-home {
- 			label = "HOME";
--			linux,code = <BTN_MODE>;
--			press-threshold-microvolt = <1750>;
-+			linux,code = <BTN_Z>;
-+			press-threshold-microvolt = <41000>;
- 		};
+From: Noxwell <beebono@yahoo.com>
+Subject: [PATCH] arm64: dts: rockchip: rg-ds: displays, sound, gamepad and WiFi
+
+Bring up both displays, sound, WiFi and the gamepad on the Anbernic RG DS.
+
+From the ROCKNIX RG DS device tree by Noxwell (ROCKNIX/distribution
+#2165 and #2167, projects/ROCKNIX/devices/RK3566/linux/dts/rockchip/
+rk3568-anbernic-rg-ds.dts), rebased onto the mainline RG DS device tree.
+
+[romain.tisserand@gmail.com: rebase onto the mainline RG DS device tree,
+ convert the gamepad to adc-gamepad]
+[cjom@reglinux.org: run the panels at 60 Hz, fix the right stick mapping,
+ wake on lid open only, keep the SD regulator always on, label the Goodix
+ touchscreens]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/arch/arm64/boot/dts/rockchip/rk3568-anbernic-rg-ds.dts b/arch/arm64/boot/dts/rockchip/rk3568-anbernic-rg-ds.dts
+--- a/arch/arm64/boot/dts/rockchip/rk3568-anbernic-rg-ds.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3568-anbernic-rg-ds.dts
+@@ -25,293 +25,228 @@
+ 		stdout-path = "serial2:1500000n8";
  	};
  
--	adc_keys_play: adc-keys-play {
+-	adc_keys_home: adc-keys-home {
 -		compatible = "adc-keys";
 -		io-channel-names = "buttons";
--		io-channels = <&saradc 2>;
--		keyup-threshold-microvolt = <1300000>;
+-		io-channels = <&saradc 0>;
+-		keyup-threshold-microvolt = <1800000>;
 -		poll-interval = <60>;
 +	keys: gpio-keys {
 +		compatible = "gpio-keys";
 +		pinctrl-names = "default";
 +		pinctrl-0 = <&vol_keys>, <&gpio_hall>;
-+
+ 
+-		button-home {
+-			label = "HOME";
+-			linux,code = <BTN_MODE>;
+-			press-threshold-microvolt = <1750>;
+-		};
+-	};
 +	    vol-up-key {
 +	    	gpios = <&gpio3 RK_PA1 GPIO_ACTIVE_LOW>;
 +	    	linux,code = <KEY_VOLUMEUP>;
@@ -34,39 +50,63 @@
 +	    	label = "Volume Down";
 +	    };
  
--		button-play {
--			label = "PLAY";
--			linux,code = <KEY_PLAYPAUSE>;
--			press-threshold-microvolt = <1750>;
--		};
--	};
+-	adc_keys_play: adc-keys-play {
+-		compatible = "adc-keys";
+-		io-channel-names = "buttons";
+-		io-channels = <&saradc 2>;
+-		keyup-threshold-microvolt = <1300000>;
+-		poll-interval = <60>;
 +        hall-sensor {
 +            gpios = <&gpio0 RK_PC3 GPIO_ACTIVE_LOW>;
 +			linux,code = <SW_LID>;
 +			linux,input-type = <EV_SW>;
 +            label = "Hall Sensor";
 +            wakeup-source;
++            /* wake on lid open only */
++            wakeup-event-action = <EV_ACT_DEASSERTED>;
 +        };
 +    };
 +
-+	joypad: singleadc-joypad {
-+		compatible = "singleadc-joypad";
++	joypad: gamepad {
++		compatible = "adc-gamepad";
++		status = "okay";
++		pinctrl-names = "default";
++		pinctrl-0 = <&button_pins>;
+ 
+-		button-play {
+-			label = "PLAY";
+-			linux,code = <KEY_PLAYPAUSE>;
+-			press-threshold-microvolt = <1750>;
+-		};
+-	};
++		gamepad-name = "retrogame_joypad";
++		gamepad-vendor = <0x484b>;
++		gamepad-product = <0x1101>;
++		gamepad-version = <0x0100>;
 +
-+		joypad-name = "retrogame_joypad";
-+		joypad-product = <0x1101>;
-+		joypad-revision = <0x0100>;
-+        joypad-vendor = <0x484B>;
++		/* rumble: the motor of the mainline pwm-vibrator, now on the pad */
++		pwms = <&pwm14 0 100000 0>;
++		rumble-supply = <&vcc_sys>;
  
 -	adc_mux: adc-mux {
 -		compatible = "io-channel-mux";
 -		channels = "left_x", "right_x", "left_y", "right_y";
 -		#io-channel-cells = <1>;
--		io-channels = <&saradc 3>;
+ 		io-channels = <&saradc 3>;
 -		io-channel-names = "parent";
 -		mux-controls = <&gpio_mux>;
 -		settle-time-us = <100>;
 -	};
-+        status = "okay";
++		amux-select-gpios = <&gpio3 RK_PC2 GPIO_ACTIVE_HIGH>, <&gpio3 RK_PC3 GPIO_ACTIVE_HIGH>;
++		amux-enable-gpios = <&gpio3 RK_PC1 GPIO_ACTIVE_LOW>;
++		adc-scale = <2>;
++		axis-codes = <ABS_RX ABS_RY ABS_Y ABS_X>;
++		axis-inverted = <ABS_Y ABS_X ABS_RY>;
++		axis-tuning-positive = <250 250 250 250>;
++		axis-tuning-negative = <250 250 250 250>;
++		abs-fuzz = <32>;
++		abs-flat = <32>;
++		deadzone = <64>;
  
 -	adc-joystick {
 -		compatible = "adc-joystick";
@@ -76,10 +116,10 @@
 -			      <&adc_mux 2>,
 -			      <&adc_mux 3>;
 -		pinctrl-0 = <&joy_mux_en>;
- 		pinctrl-names = "default";
+-		pinctrl-names = "default";
 -		poll-interval = <60>;
 -		#size-cells = <0>;
-+		pinctrl-0 = <&button_pins>;
++		poll-interval = <5>;
  
 -		axis@0 {
 -			reg = <0>;
@@ -87,11 +127,11 @@
 -			abs-fuzz = <32>;
 -			abs-range = <1023 15>;
 -			linux,code = <ABS_X>;
--		};
-+		pwms = <&pwm14 0 100000 0>;
-+		pwm-names = "enable";
-+		rumble-boost-weak = <0x00>;
-+		rumble-boost-strong = <0x00>;
++		sw1 {
++			gpios = <&gpio2 RK_PD4 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-UP";
++			linux,code = <BTN_DPAD_UP>;
+ 		};
  
 -		axis@1 {
 -			reg = <1>;
@@ -115,162 +155,59 @@
 -			abs-fuzz = <32>;
 -			abs-range = <15 1023>;
 -			linux,code = <ABS_RX>;
-+		io-channel-names = "amux_adc";
-+		io-channels = <&saradc 3>;
-+		amux-count = <4>;
-+		amux-channel-mapping = <1 0 2 3>;
-+		amux-a-gpios = <&gpio3 RK_PC2 GPIO_ACTIVE_LOW>;
-+		amux-b-gpios = <&gpio3 RK_PC3 GPIO_ACTIVE_LOW>;
-+		amux-en-gpios = <&gpio3 RK_PC1 GPIO_ACTIVE_LOW>;
-+
-+		button-adc-scale = <2>;
-+		button-adc-deadzone = <64>;
-+		button-adc-fuzz = <32>;
-+		button-adc-flat = <32>;
-+
-+		abs_x-p-tuning = <250>;
-+		abs_x-n-tuning = <250>;
-+		abs_y-p-tuning = <250>;
-+		abs_y-n-tuning = <250>;
-+		abs_rx-p-tuning = <250>;
-+		abs_rx-n-tuning = <250>;
-+		abs_ry-p-tuning = <250>;
-+		abs_ry-n-tuning = <250>;
-+		invert-absx;
-+		invert-absy;
-+		invert-absry;
-+
-+		poll-interval = <5>;
-+
-+		sw1 {
-+	        gpios = <&gpio2 RK_PD4 GPIO_ACTIVE_LOW>;
-+	        label = "GPIO DPAD-UP";
-+			linux,code = <BTN_DPAD_UP>;
++		sw2 {
++			gpios = <&gpio2 RK_PD5 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-DOWN";
++			linux,code = <BTN_DPAD_DOWN>;
  		};
 -	};
-+		sw2 {
-+	        gpios = <&gpio2 RK_PD5 GPIO_ACTIVE_LOW>;
-+	        label = "GPIO DPAD-DOWN";
-+			linux,code = <BTN_DPAD_DOWN>;				
-+		};
-+		sw3 {
-+	        gpios = <&gpio2 RK_PD7 GPIO_ACTIVE_LOW>;
-+	        label = "GPIO DPAD-LEFT";
-+			linux,code = <BTN_DPAD_LEFT>;					
-+		};
-+		sw4 {
-+	        gpios = <&gpio2 RK_PD6 GPIO_ACTIVE_LOW>;
-+	        label = "GPIO DPAD-RIGHT";
-+			linux,code = <BTN_DPAD_RIGHT>;					
-+		};
-+		sw5 {
-+		    gpios = <&gpio3 RK_PC0 GPIO_ACTIVE_LOW>;
-+		    label = "GPIO BTN-B";
-+		    linux,code = <BTN_SOUTH>;
-+		};
-+		sw6 {
-+		    gpios = <&gpio3 RK_PB7 GPIO_ACTIVE_LOW>;
-+		    label = "GPIO KEY BTN-A";
-+		    linux,code = <BTN_EAST>;
-+		};
-+		sw7 {
-+		    gpios = <&gpio3 RK_PA7 GPIO_ACTIVE_LOW>;
-+		    label = "GPIO BTN-X";
-+		    linux,code = <BTN_NORTH>;
-+		};
-+		sw8 {
-+		    gpios = <&gpio3 RK_PB0 GPIO_ACTIVE_LOW>;
-+		    label = "GPIO BTN-Y";
-+		    linux,code = <BTN_WEST>;
-+		};
-+		sw9 {
-+		    gpios = <&gpio3 RK_PB2 GPIO_ACTIVE_LOW>;
-+		    label = "GPIO BTN-SELECT";
-+		    linux,code = <BTN_SELECT>;
-+		};
-+		sw10 {
-+		    gpios = <&gpio3 RK_PB1 GPIO_ACTIVE_LOW>;
-+		    label = "GPIO BTN-START";
-+		    linux,code = <BTN_START>;
-+		};
-+		sw11 {
-+		    gpios = <&gpio2 RK_PD1 GPIO_ACTIVE_LOW>;
-+			label = "GPIO BTN-F";
-+		    linux,code = <BTN_MODE>;
-+		};	
-+		sw12 {
-+		    gpios = <&gpio3 RK_PA3 GPIO_ACTIVE_LOW>;
-+		    label = "GPIO BTN-TL";
-+		    linux,code = <BTN_TL>;
-+		};
-+		sw13 {
-+		    gpios = <&gpio3 RK_PA5 GPIO_ACTIVE_LOW>;
-+		    label = "GPIO BTN-TR";
-+		    linux,code = <BTN_TR>;
-+		};
-+		sw14 {
-+		    gpios = <&gpio3 RK_PA4 GPIO_ACTIVE_LOW>;
-+		    label = "GPIO BTN-TL2";
-+		    linux,code = <BTN_TL2>;
-+		};
-+		sw15 {
-+		    gpios = <&gpio3 RK_PA6 GPIO_ACTIVE_LOW>;
-+		    label = "GPIO BTN-TR2";
-+		    linux,code = <BTN_TR2>;
-+		};
-+		sw16 {
-+		    gpios = <&gpio2 RK_PD2 GPIO_ACTIVE_LOW>;
-+			label = "GPIO BTN-THUMBL";
-+		    linux,code = <BTN_THUMBL>;
-+		};
-+		sw17 {
-+		    gpios = <&gpio2 RK_PD3 GPIO_ACTIVE_LOW>;
-+			label = "GPIO BTN-THUMBR";
-+		    linux,code = <BTN_THUMBR>;
-+		};
-+    };
+-
+-	backlight0: backlight0 {
+-		compatible = "pwm-backlight";
+-		enable-gpios = <&gpio4 RK_PA4 GPIO_ACTIVE_HIGH>;
+-		pwms = <&pwm12 0 25000 0>;
+-	};
  
- 	backlight0: backlight0 {
- 		compatible = "pwm-backlight";
-@@ -123,20 +212,23 @@
- 	/*
- 	 * Values taken from BSP device-tree except for
- 	 * "charge-full-design-microamp-hours" which was set
+-	backlight1: backlight1 {
+-		compatible = "pwm-backlight";
+-		enable-gpios = <&gpio4 RK_PA3 GPIO_ACTIVE_HIGH>;
+-		pwms = <&pwm13 0 25000 0>;
+-	};
+-
+-	/*
+-	 * Values taken from BSP device-tree except for
+-	 * "charge-full-design-microamp-hours" which was set
 -	 * incorrectly at 2500000 (based on markings on the battery it
 -	 * should be 4000000), "factory-internal-resistance-micro-ohms"
 -	 * which was set at 8 but based on context should likely be 80000.
 -	 *
 -	 * "constant-charge-current-max-microamp" is set at 10 AMPs
-+	 * incorrectly at 2500000 (based on markings on the battery),
-+	 * "factory-internal-resistance-micro-ohms" which was set at 8
-+	 * which was obviously incorrect.
-+	 * "constant-charge-current-max-microamp" was set at 10 AMPs
- 	 * which is likely incorrect but I cannot validate; furthermore
- 	 * the onboard charger of the rk817 cannot charge past 3.5A
- 	 * anyway.
-+	 *
-+	 * The current OCV table has been extended to the expected endpoint
-+	 * for a 3.8V 4000mAh battery, monitoring for actual discharge rates
-+	 * will take time, but this will at least provide more base runtime. 
- 	 */
- 	battery: battery {
- 		compatible = "simple-battery";
- 		charge-full-design-microamp-hours = <4000000>;
- 		charge-term-current-microamp = <300000>;
+-	 * which is likely incorrect but I cannot validate; furthermore
+-	 * the onboard charger of the rk817 cannot charge past 3.5A
+-	 * anyway.
+-	 */
+-	battery: battery {
+-		compatible = "simple-battery";
+-		charge-full-design-microamp-hours = <4000000>;
+-		charge-term-current-microamp = <300000>;
 -		constant-charge-current-max-microamp = <10000000>;
-+		constant-charge-current-max-microamp = <3500000>;
- 		constant-charge-voltage-max-microvolt = <4350000>;
- 		factory-internal-resistance-micro-ohms = <80000>;
- 		precharge-current-microamp = <180000>;
-@@ -144,174 +236,17 @@
- 		voltage-max-design-microvolt = <4350000>;
- 		voltage-min-design-microvolt = <3000000>;
+-		constant-charge-voltage-max-microvolt = <4350000>;
+-		factory-internal-resistance-micro-ohms = <80000>;
+-		precharge-current-microamp = <180000>;
+-		precharge-upper-limit-microvolt = <3600000>;
+-		voltage-max-design-microvolt = <4350000>;
+-		voltage-min-design-microvolt = <3000000>;
++		sw3 {
++			gpios = <&gpio2 RK_PD7 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-LEFT";
++			linux,code = <BTN_DPAD_LEFT>;
++		};
  
 -		/*
 -		 * BSP device-tree missing value for 5 percent, so I
 -		 * picked a value between 10 and 0.
 -		 */
- 		ocv-capacity-celsius = <20>;
+-		ocv-capacity-celsius = <20>;
 -		ocv-capacity-table-0 =  <4338000 100>, <4251000 95>,
 -					<4191000 90>, <4136000 85>,
 -					<4083000 80>, <4039000 75>,
@@ -283,66 +220,114 @@
 -					<3663000 10>, <3446000 5>,
 -					<3400000 0>;
 -	};
--
++		sw4 {
++			gpios = <&gpio2 RK_PD6 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-RIGHT";
++			linux,code = <BTN_DPAD_RIGHT>;
++		};
+ 
 -	gpio_keys_control: gpio-keys-control {
 -		compatible = "gpio-keys";
 -		pinctrl-0 = <&gamepad_keys_l>;
 -		pinctrl-names = "default";
--
++		sw5 {
++			gpios = <&gpio3 RK_PC0 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-B";
++			linux,code = <BTN_SOUTH>;
++		};
+ 
 -		button-a {
--			gpios = <&gpio3 RK_PB7 GPIO_ACTIVE_LOW>;
++		sw6 {
+ 			gpios = <&gpio3 RK_PB7 GPIO_ACTIVE_LOW>;
 -			label = "EAST";
--			linux,code = <BTN_EAST>;
--		};
--
++			label = "GPIO KEY BTN-A";
+ 			linux,code = <BTN_EAST>;
+ 		};
+ 
 -		button-b {
 -			gpios = <&gpio3 RK_PC0 GPIO_ACTIVE_LOW>;
 -			label = "SOUTH";
 -			linux,code = <BTN_SOUTH>;
--		};
--
++		sw7 {
++			gpios = <&gpio3 RK_PA7 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-X";
++			linux,code = <BTN_NORTH>;
+ 		};
+ 
 -		button-down {
 -			gpios = <&gpio2 RK_PD5 GPIO_ACTIVE_LOW>;
 -			label = "DPAD-DOWN";
 -			linux,code = <BTN_DPAD_DOWN>;
--		};
--
++		sw8 {
++			gpios = <&gpio3 RK_PB0 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-Y";
++			linux,code = <BTN_WEST>;
+ 		};
+ 
 -		button-l1 {
 -			gpios = <&gpio3 RK_PA3 GPIO_ACTIVE_LOW>;
 -			label = "TL";
 -			linux,code = <BTN_TL>;
--		};
--
++		sw9 {
++			gpios = <&gpio3 RK_PB2 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-SELECT";
++			linux,code = <BTN_SELECT>;
+ 		};
+ 
 -		button-l2 {
 -			gpios = <&gpio3 RK_PA4 GPIO_ACTIVE_LOW>;
 -			label = "TL2";
 -			linux,code = <BTN_TL2>;
--		};
--
++		sw10 {
++			gpios = <&gpio3 RK_PB1 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-START";
++			linux,code = <BTN_START>;
+ 		};
+ 
 -		button-left {
 -			gpios = <&gpio2 RK_PD7 GPIO_ACTIVE_LOW>;
 -			label = "DPAD-LEFT";
 -			linux,code = <BTN_DPAD_LEFT>;
--		};
--
++		sw11 {
++			gpios = <&gpio2 RK_PD1 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-F";
++			linux,code = <BTN_MODE>;
+ 		};
+ 
 -		button-menu {
 -			gpios = <&gpio2 RK_PD1 GPIO_ACTIVE_LOW>;
 -			label = "HOME";
 -			linux,code = <KEY_HOME>;
--		};
--
++		/*
++		 * HOME, on the SARADC. Its own code, after every other one, so
++		 * the SDL button indices of the other buttons do not move.
++		 */
++		button-home {
++			io-channels = <&saradc 0>;
++			keyup-threshold-microvolt = <1800000>;
++			press-threshold-microvolt = <41000>;
++			label = "ADC BTN-HOME";
++			linux,code = <BTN_TRIGGER_HAPPY1>;
+ 		};
+ 
 -		button-right {
 -			gpios = <&gpio2 RK_PD6 GPIO_ACTIVE_LOW>;
 -			label = "DPAD-RIGHT";
 -			linux,code = <BTN_DPAD_RIGHT>;
--		};
--
++		sw12 {
++			gpios = <&gpio3 RK_PA3 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-TL";
++			linux,code = <BTN_TL>;
+ 		};
+ 
 -		button-r1 {
--			gpios = <&gpio3 RK_PA5 GPIO_ACTIVE_LOW>;
++		sw13 {
+ 			gpios = <&gpio3 RK_PA5 GPIO_ACTIVE_LOW>;
 -			label = "T2";
--			linux,code = <BTN_TR>;
--		};
--
++			label = "GPIO BTN-TR";
+ 			linux,code = <BTN_TR>;
+ 		};
+ 
 -		button-r2 {
 -			gpios = <&gpio3 RK_PA6 GPIO_ACTIVE_LOW>;
 -			label = "TR2";
@@ -353,26 +338,39 @@
 -			gpios = <&gpio3 RK_PB2 GPIO_ACTIVE_LOW>;
 -			label = "SELECT";
 -			linux,code = <BTN_SELECT>;
--		};
--
++		sw14 {
++			gpios = <&gpio3 RK_PA4 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-TL2";
++			linux,code = <BTN_TL2>;
+ 		};
+ 
 -		button-start {
 -			gpios = <&gpio3 RK_PB1 GPIO_ACTIVE_LOW>;
 -			label = "START";
 -			linux,code = <BTN_START>;
--		};
--
++		sw15 {
++			gpios = <&gpio3 RK_PA6 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-TR2";
++			linux,code = <BTN_TR2>;
+ 		};
+ 
 -		button-thumbl {
--			gpios = <&gpio2 RK_PD2 GPIO_ACTIVE_LOW>;
++		sw16 {
+ 			gpios = <&gpio2 RK_PD2 GPIO_ACTIVE_LOW>;
 -			label = "THUMBL";
--			linux,code = <BTN_THUMBL>;
--		};
--
++			label = "GPIO BTN-THUMBL";
+ 			linux,code = <BTN_THUMBL>;
+ 		};
+ 
 -		button-thumbr {
--			gpios = <&gpio2 RK_PD3 GPIO_ACTIVE_LOW>;
++		sw17 {
+ 			gpios = <&gpio2 RK_PD3 GPIO_ACTIVE_LOW>;
 -			label = "THUMBR";
--			linux,code = <BTN_THUMBR>;
--		};
--
++			label = "GPIO BTN-THUMBR";
+ 			linux,code = <BTN_THUMBR>;
+ 		};
++    };
+ 
 -		button-up {
 -			gpios = <&gpio2 RK_PD4 GPIO_ACTIVE_LOW>;
 -			label = "DPAD-UP";
@@ -390,8 +388,12 @@
 -			label = "WEST";
 -			linux,code = <BTN_WEST>;
 -		};
--	};
--
++	backlight0: backlight0 {
++		compatible = "pwm-backlight";
++		enable-gpios = <&gpio4 RK_PA4 GPIO_ACTIVE_HIGH>;
++		pwms = <&pwm12 0 25000 0>;
+ 	};
+ 
 -	gpio_keys_hall: gpio-keys-hall {
 -		compatible = "gpio-keys";
 -		pinctrl-0 = <&hall_int_l>;
@@ -405,8 +407,12 @@
 -			wakeup-event-action = <EV_ACT_DEASSERTED>;
 -			wakeup-source;
 -		};
--	};
--
++	backlight1: backlight1 {
++		compatible = "pwm-backlight";
++		enable-gpios = <&gpio4 RK_PA3 GPIO_ACTIVE_HIGH>;
++		pwms = <&pwm13 0 25000 0>;
+ 	};
+ 
 -	gpio_keys_volume: gpio-keys-volume {
 -		compatible = "gpio-keys";
 -		autorepeat;
@@ -425,7 +431,33 @@
 -			linux,code = <KEY_VOLUMEUP>;
 -		};
 -	};
--
++	/*
++	 * Values taken from BSP device-tree except for
++	 * "charge-full-design-microamp-hours" which was set
++	 * incorrectly at 2500000 (based on markings on the battery),
++	 * "factory-internal-resistance-micro-ohms" which was set at 8
++	 * which was obviously incorrect.
++	 * "constant-charge-current-max-microamp" was set at 10 AMPs
++	 * which is likely incorrect but I cannot validate; furthermore
++	 * the onboard charger of the rk817 cannot charge past 3.5A
++	 * anyway.
++	 *
++	 * The current OCV table has been extended to the expected endpoint
++	 * for a 3.8V 4000mAh battery, monitoring for actual discharge rates
++	 * will take time, but this will at least provide more base runtime. 
++	 */
++	battery: battery {
++		compatible = "simple-battery";
++		charge-full-design-microamp-hours = <4000000>;
++		charge-term-current-microamp = <300000>;
++		constant-charge-current-max-microamp = <3500000>;
++		constant-charge-voltage-max-microvolt = <4350000>;
++		factory-internal-resistance-micro-ohms = <80000>;
++		precharge-current-microamp = <180000>;
++		precharge-upper-limit-microvolt = <3600000>;
++		voltage-max-design-microvolt = <4350000>;
++		voltage-min-design-microvolt = <3000000>;
+ 
 -	gpio_mux: mux-controller {
 -		compatible = "gpio-mux";
 -		#mux-control-cells = <0>;
@@ -434,6 +466,7 @@
 -		pinctrl-0 = <&joy_mux_config>;
 -		pinctrl-names = "default";
 -	};
++		ocv-capacity-celsius = <20>;
 +		ocv-capacity-table-0 =  <4328000 100>, <4271000 95>, <4221000 90>,
 +    		                    <4173000 85>, <4129000 80>, <4085000 75>,
 +    		                    <4041000 70>, <3996000 65>, <3962000 60>,
@@ -447,27 +480,7 @@
  
  	leds: pwm-leds {
  		compatible = "pwm-leds";
-@@ -358,13 +293,16 @@
- 		simple-audio-card,hp-det-gpios = <&gpio4 RK_PC2 GPIO_ACTIVE_HIGH>;
- 		simple-audio-card,mclk-fs = <256>;
- 		simple-audio-card,name = "rk817_ext";
--		simple-audio-card,pin-switches = "Internal Speakers";
-+		simple-audio-card,aux-devs = <&aw87391_pa_l>, <&aw87391_pa_r>;
- 		simple-audio-card,routing =
- 			"MICL", "Mic Jack",
- 			"Headphones", "HPOL",
- 			"Headphones", "HPOR",
--			"Internal Speakers", "HPOL",
--			"Internal Speakers", "HPOR";
-+			"Internal Speakers", "Left AMP OUT",
-+			"Internal Speakers", "Right AMP OUT",
-+			"Left AMP IN", "HPOL",
-+			"Right AMP IN", "HPOR";
-+        simple-audio-card,pin-switches = "Internal Speakers";
- 		simple-audio-card,widgets =
- 			"Microphone", "Mic Jack",
- 			"Headphone", "Headphones",
-@@ -379,49 +317,57 @@
+@@ -382,49 +317,57 @@
  		};
  	};
  
@@ -537,21 +550,33 @@
  		regulator-state-mem {
  			regulator-off-in-suspend;
  		};
-@@ -430,10 +376,8 @@
+@@ -433,8 +376,8 @@
  	vcc3v3_sd: regulator-vcc3v3-sd {
  		compatible = "regulator-fixed";
  		gpio = <&gpio0 RK_PA5 GPIO_ACTIVE_HIGH>;
 -		pinctrl-0 = <&sdmmc_pwren_l>;
  		pinctrl-names = "default";
--		regulator-always-on;
--		regulator-boot-on;
 +		pinctrl-0 = <&sdmmc_pwren_l>;
+ 		regulator-always-on;
+ 		regulator-boot-on;
  		regulator-name = "vcc3v3_sd";
- 		regulator-min-microvolt = <3300000>;
- 		regulator-max-microvolt = <3300000>;
-@@ -468,6 +412,38 @@
- 		regulator-max-microvolt = <3300000>;
- 		regulator-name = "vcc_wifi";
+@@ -452,13 +395,6 @@
+ 		regulator-name = "vcc_sys";
+ 	};
+ 
+-	vibrator: pwm-vibrator {
+-		compatible = "pwm-vibrator";
+-		pwm-names = "enable";
+-		pwms = <&pwm14 0 100000 0>;
+-		vcc-supply = <&vcc_sys>;
+-	};
+-
+ 	vcc_wifi: regulator-vcc-wifi {
+ 		compatible = "regulator-fixed";
+ 		enable-active-high;
+@@ -483,6 +419,38 @@
+ 		vin-supply = <&vccio_acodec>;
+ 		regulator-name = "vdd_amp";
  	};
 +
 +    vcc_amp: regulator-vcc-amp {
@@ -588,7 +613,7 @@
  };
  
  &cpu0 {
-@@ -488,9 +464,9 @@
+@@ -503,9 +471,9 @@
  
  &cru {
  	assigned-clocks = <&pmucru CLK_RTC_32K>, <&cru PLL_GPLL>,
@@ -596,11 +621,11 @@
 +			  <&pmucru PLL_PPLL>, <&pmucru PLL_HPLL>, <&cru PLL_VPLL>;
  	assigned-clock-rates = <32768>, <1200000000>,
 -			       <200000000>, <292500000>;
-+			       <200000000>, <126400000>, <126400000>;
++			       <200000000>, <1008000000>, <1008000000>;
  };
  
  &dsi0 {
-@@ -497,8 +497,8 @@
+@@ -536,8 +504,8 @@
  		pinctrl-0 = <&lcd0_rst>;
  		pinctrl-names = "default";
  		reset-gpios = <&gpio0 RK_PB3 GPIO_ACTIVE_LOW>;
@@ -611,7 +636,7 @@
  
  		port {
  			mipi_in_panel0: endpoint {
-@@ -536,8 +536,8 @@
+@@ -575,8 +543,8 @@
  		pinctrl-0 = <&lcd1_rst>;
  		pinctrl-names = "default";
  		reset-gpios = <&gpio0 RK_PB4 GPIO_ACTIVE_LOW>;
@@ -622,7 +647,7 @@
  
  		port {
  			mipi_in_panel1: endpoint {
-@@ -587,6 +563,11 @@
+@@ -602,6 +570,11 @@
  &i2c0 {
  	status = "okay";
  
@@ -634,7 +659,7 @@
  	rk817: pmic@20 {
  		compatible = "rockchip,rk817";
  		reg = <0x20>;
-@@ -598,7 +579,7 @@
+@@ -613,7 +586,7 @@
  		clocks = <&cru I2S1_MCLKOUT_TX>;
  		interrupt-parent = <&gpio0>;
  		interrupts = <RK_PA3 IRQ_TYPE_LEVEL_LOW>;
@@ -643,7 +668,7 @@
  		pinctrl-names = "default";
  		#sound-dai-cells = <0>;
  		system-power-controller;
-@@ -786,12 +767,16 @@
+@@ -801,12 +774,16 @@
  			};
  		};
  
@@ -661,7 +686,7 @@
  	};
  
  	vdd_cpu: regulator@40 {
-@@ -800,8 +785,8 @@
+@@ -815,8 +792,8 @@
  		fcs,suspend-voltage-selector = <1>;
  		regulator-always-on;
  		regulator-boot-on;
@@ -671,7 +696,7 @@
  		regulator-name = "vdd_cpu";
  		regulator-ramp-delay = <2300>;
  		vin-supply = <&vcc_sys>;
-@@ -809,29 +794,6 @@
+@@ -824,29 +801,6 @@
  			regulator-off-in-suspend;
  		};
  	};
@@ -701,29 +726,23 @@
  };
  
  &i2c2 {
-@@ -840,9 +802,18 @@
- 	pinctrl-names = "default";
- 	status = "okay";
+@@ -882,6 +836,7 @@
  
--	/* awinic,aw87391 at 0x58 */
--	/* awinic,aw87391 at 0x5b */
--	/* invensense,icm42607p at 0x68 */
-+	aw87391_pa_l: aw87391@58 {
-+		compatible = "aw,aw87391-left";
-+		reg = <0x58>;
-+		sound-name-prefix = "Left AMP";
-+		vcc-supply = <&vcc_amp>;
-+	};
-+	aw87391_pa_r: aw87391@5b {
-+		compatible = "aw,aw87391-right";
-+		reg = <0x5b>;
-+		sound-name-prefix = "Right AMP";
-+		vcc-supply = <&vcc_amp>;
-+	};
- };
+ 	touch1: touchscreen@14 {
+ 		compatible = "goodix,gt911";
++		label = "Goodix Touchscreen Top";
+ 		reg = <0x14>;
+ 		AVDD28-supply = <&vcc2v8_dvp>;
+ 		interrupt-parent = <&gpio0>;
+@@ -907,6 +862,7 @@
  
- &i2c3 {
-@@ -891,47 +862,16 @@
+ 	touch0: touchscreen@14 {
+ 		compatible = "goodix,gt911";
++		label = "Goodix Touchscreen Bottom";
+ 		reg = <0x14>;
+ 		AVDD28-supply = <&vcc2v8_dvp>;
+ 		interrupt-parent = <&gpio0>;
+@@ -920,47 +876,16 @@
  		pinctrl-names = "default";
  		VDDIO-supply = <&vcc3v3_pmu>;
  	};
@@ -772,7 +791,7 @@
  	gpio-lcd {
  		lcd0_rst: lcd0-rst {
  			rockchip,pins =
-@@ -944,33 +884,6 @@
+@@ -973,33 +898,6 @@
  		};
  	};
  
@@ -806,7 +825,7 @@
  	pmic {
  		pmic_int_l: pmic-int-l {
  			rockchip,pins =
-@@ -1015,22 +928,22 @@
+@@ -1051,22 +949,22 @@
  	};
  
  	vcc-lcd {
@@ -833,7 +852,7 @@
  			rockchip,pins =
  				<0 RK_PC1 RK_FUNC_GPIO &pcfg_pull_none>;
  		};
-@@ -1046,7 +959,63 @@
+@@ -1082,7 +980,63 @@
  	wifi-irq {
  		wifi_host_wake_irq: wifi-host-wake-irq {
  			rockchip,pins =
@@ -898,7 +917,7 @@
  		};
  	};
  };
-@@ -1180,41 +1149,59 @@
+@@ -1216,41 +1170,59 @@
  	status = "okay";
  };
  
@@ -958,7 +977,7 @@
 +
 +&usb_host1_xhci {
 +	phy-names = "usb2-phy";
-+	phys = <&usb2phy1_host>;
++	phys = <&usb2phy0_host>;
 +	maximum-speed = "high-speed";
  	status = "okay";
  };
@@ -970,7 +989,7 @@
  	status = "okay";
  };
  
-@@ -1235,3 +1222,16 @@
+@@ -1271,3 +1243,27 @@
  		remote-endpoint = <&dsi1_in_vp1>;
  	};
  };
@@ -980,10 +999,21 @@
 +	status = "disabled";
 +};
 +
-+&usb_host0_ohci {
++&usb_host1_ohci {
 +	status = "disabled";
 +};
 +
-+&usb_host1_ohci {
++/* No port; shares usb2phy0 with the gadget and kills ep0 (stock never binds it) */
++&usb_host1_xhci {
 +	status = "disabled";
++};
++
++/* Full/low-speed companion of the OTG port's EHCI: without it a gamepad
++ * powers up but never enumerates. The PHY's 480MHz is added as stock does;
++ * leaving it unclaimed blocks deep sleep.
++ */
++&usb_host0_ohci {
++	clocks = <&cru HCLK_USB2HOST0>, <&cru HCLK_USB2HOST0_ARB>,
++		 <&cru PCLK_USB>, <&usb2phy1>;
++	status = "okay";
 +};

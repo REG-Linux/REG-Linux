@@ -1,0 +1,19 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Input: goodix - take the input device name from the DT label
+
+The RG DS has one Goodix controller per panel. Both report the same
+vendor, product and name, so a compositor cannot map each one to its
+own output. Let an optional "label" property override the name.
+
+--- a/drivers/input/touchscreen/goodix.c
++++ b/drivers/input/touchscreen/goodix.c
+@@ -1144,6 +1144,9 @@
+ 	}
+ 
+ 	ts->input_dev->name = "Goodix Capacitive TouchScreen";
++	/* Dual-screen devices need distinct names to map each panel */
++	device_property_read_string(&ts->client->dev, "label",
++				    &ts->input_dev->name);
+ 	ts->input_dev->phys = "input/ts";
+ 	ts->input_dev->id.bustype = BUS_I2C;
+ 	ts->input_dev->id.vendor = 0x0416;

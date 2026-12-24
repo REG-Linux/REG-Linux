@@ -1,0 +1,26 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] arm64: dts: rockchip: rg-ds: label the top and bottom panels
+
+Name each panel so userspace can tell the screens apart (regmsgd keys
+per-screen brightness on the panel label).
+---
+diff --git a/arch/arm64/boot/dts/rockchip/rk3568-anbernic-rg-ds.dts b/arch/arm64/boot/dts/rockchip/rk3568-anbernic-rg-ds.dts
+index 9594fbc4e..a2572e08d 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3568-anbernic-rg-ds.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3568-anbernic-rg-ds.dts
+@@ -499,6 +499,7 @@ mipi_out_panel0: endpoint {
+ 
+ 	panel0: panel@0 {
+ 		compatible = "anbernic,rg-ds-display-bottom", "jadard,jd9365da-h3";
++		label = "bottom";
+ 		reg = <0>;
+ 		backlight = <&backlight0>;
+ 		pinctrl-0 = <&lcd0_rst>;
+@@ -538,6 +539,7 @@ mipi_out_panel1: endpoint {
+ 
+ 	panel1: panel@0 {
+ 		compatible = "anbernic,rg-ds-display-top", "jadard,jd9365da-h3";
++		label = "top";
+ 		reg = <0>;
+ 		backlight = <&backlight1>;
+ 		pinctrl-0 = <&lcd1_rst>;

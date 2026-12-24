@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luka Gejak <luka.gejak@linux.dev>
+Date: Wed, 9 Sep 2026 09:45:52 +0200
+Subject: [PATCH] wifi: rtw88: tx: extend the TX report purge timeout to
+ RTL8723BS
+
+commit 4d688f22ebbf15b585bb748a87891295e6f57720 upstream.
+
+Commit c80788f7c5ae ("wifi: rtw88: increase TX report timeout to fix
+race condition") raised the purge timeout to 2500 ms for the RTL8723DU,
+because the firmware can stay off channel during background scans for
+longer than the 500 ms default, which delays the TX reports and lets the
+purge timer drop the tracking skbs. The host stack then reads the missing
+status as loss and collapses TCP throughput.
+
+The RTL8723BS runs the same vendor firmware over a slower SDIO host and
+hits the same race. Testers on ARM SDIO boards see "failed to get tx
+report from firmware" under load, with the same throughput collapse.
+Extend the 2500 ms timeout to the RTL8723BS.
+
+Reported-by: Peter Robinson <pbrobinson@gmail.com>
+Closes: https://lore.kernel.org/all/CALeDE9PgQmpMfDt1DgfLD4tBFGH0MZ7GncV6RUEOHhHbKF+TdQ@mail.gmail.com/
+Signed-off-by: Luka Gejak <luka.gejak@linux.dev>
+Acked-by: Ping-Ke Shih <pkshih@realtek.com>
+Signed-off-by: Ping-Ke Shih <pkshih@realtek.com>
+Link: https://patch.msgid.link/20260909074556.55709-4-luka.gejak@linux.dev
+---
+ drivers/net/wireless/realtek/rtw88/tx.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/net/wireless/realtek/rtw88/tx.c b/drivers/net/wireless/realtek/rtw88/tx.c
+index e73c06b..8dd607b 100644
+--- a/drivers/net/wireless/realtek/rtw88/tx.c
++++ b/drivers/net/wireless/realtek/rtw88/tx.c
+@@ -208,8 +208,9 @@ void rtw_tx_report_enqueue(struct rtw_dev *rtwdev, struct sk_buff *skb, u8 sn)
+ 	__skb_queue_tail(&tx_report->queue, skb);
+ 	spin_unlock_irqrestore(&tx_report->q_lock, flags);
+ 
+-	if (rtwdev->chip->id == RTW_CHIP_TYPE_8723D &&
+-	    rtwdev->hci.type == RTW_HCI_TYPE_USB)
++	if ((rtwdev->chip->id == RTW_CHIP_TYPE_8723D &&
++	     rtwdev->hci.type == RTW_HCI_TYPE_USB) ||
++	    rtw_is_8723bs(rtwdev))
+ 		timeout = msecs_to_jiffies(2500);
+ 
+ 	mod_timer(&tx_report->purge_timer, jiffies + timeout);

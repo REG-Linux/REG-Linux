@@ -36,7 +36,7 @@ Drop additional `.dts` files here when you need to diverge from the upstream Roc
 
 - `etc/init.d/` to install runtime helpers such as fan control, HDMI detection, Wi-Fi watchdogs, and HDMI reloading.
 - `lib/firmware/` with Bluetooth firmware blobs and the `uwe5622` firmware chain for the USB Wi-Fi dongle that REG ships with RK3399 systems.
-- `usr/bin/` utilities like `batocera-check-hdmi`, `cputemp`, and `gputemp` that run on the target system.
+- `usr/bin/` utilities like `system-check-hdmi`, `cputemp`, and `gputemp` that run on the target system.
 - `usr/share/alsa/cards/` card definitions that wire the onboard codecs into ALSA.
 
 Customize this overlay (adding or removing files) before running the image builder to alter the runtime configuration without touching the upstream rootfs.

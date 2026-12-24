@@ -1,5 +1,9 @@
+From: Demetris Ierokipides <ierokipides.dem@gmail.com>
 Origin: Batocera board/batocera/rockchip/rk3288/linux_patches/linux-2116-spi-Added-support-for-Tinkerboard-s-SPI-interface.patch
-
+[romain.tisserand@gmail.com: the current version first appears in REG
+ history commit a8ded4456f (2026-09-27, Romain TISSERAND)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/drivers/spi/spidev.c b/drivers/spi/spidev.c
 --- a/drivers/spi/spidev.c
 +++ b/drivers/spi/spidev.c

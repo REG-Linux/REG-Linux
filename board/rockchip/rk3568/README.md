@@ -13,6 +13,7 @@ This directory contains the board-specific pieces that RegLinux needs to boot on
 `odroid-m1/` and `odroid-m1s/`  
   These folders now use the shared helper (`build-uboot.sh`). The helper downloads U-Boot 2025.10, reuses the pinned `rkbin` commit, applies `patches/uboot/*.patch`, and produces `uboot-odroid-m1/`/`uboot-odroid-m1s/` alongside `reglinux`. `create-boot-script.sh` reuses that output plus the board extlinux/payload assets.
 
+
 `rock-3a/` and `rock-3c/`  
   These boards also run through the shared helper, building their defconfigs once per run and copying the resulting `u-boot-rockchip.bin` into the boot partition. `rock-3a` additionally ships a prebuilt `rock3a-uboot.img`, and its helper passes `SYSROOT="${HOST_DIR}"` to `make`.
 
@@ -23,8 +24,8 @@ Each board's `create-boot-script.sh` is called with the standard arguments (`HOS
 ## Shared overlays and kernel configuration
 - `fsoverlay/` contains auxiliary utilities and ALSA configuration that are merged into the rootfs: `usr/bin/cputemp` and `usr/bin/gputemp` (useful temperature reporters on RK3568 SBCs) plus the ALSA cards directory under `usr/share/alsa/cards/`.
 - `linux-defconfig.config` is the kernel configuration (Linux 6.6.40) used by Buildroot for RK3568 builds, with the local version string suffixed `-reglinux`.
-- `linux_patches/` holds kernel patches that tweak RK3568 input and power handling: renaming the RK817 battery node, adapting single-ADC joypad setups, and updating the input handling for the RG353/503 variants and related devices, along with the USB bandwidth cap tweak for Sinden streaming cameras.
-- `patches/uboot/` currently carries `dts-anbernic-rgxx3-singleadc-joypad.patch`, which adjusts the Anbernic tree for the single-ADC inputs.
+- `linux_patches/` holds kernel patches that tweak RK3568 input and power handling: renaming the RK817 battery node, moving the RG353/503 and related gamepads to the shared `adc-gamepad` driver (`board/reglinux/linux_patches/joypad`), along with the USB bandwidth cap tweak for Sinden streaming cameras.
+- The RGxx3 image boots with `FDTDIR /boot/`: mainline U-Boot detects the model and sets `fdtfile=rockchip/<board>.dtb`, so `anbernic-rgxx3/create-boot-script.sh` installs the DTBs under `/boot/rockchip/`. A DTB anywhere else is silently replaced by U-Boot's own built-in device tree.
 
 ## Building and image creation
 1. Ensure Buildroot produces the generic RK3568 outputs (`Image`, `rootfs.cpio.lz4`, `rootfs.squashfs`, modules, firmware, rescue, `rk3568-*.dtb` and the `uboot-*` binaries when required).

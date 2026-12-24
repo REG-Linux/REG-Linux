@@ -1,0 +1,32 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] rename rk817 battery
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/76e9470ce7f6
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 76e9470ce7 (2023-03-15), which added it;
+ the current version first appears in ROCKNIX commit c0694c8a5f
+ (2023-11-22, ab0tj)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/drivers/power/supply/rk817_charger.c b/drivers/power/supply/rk817_charger.c
+index f64daf5a4..6550e37dd 100644
+--- a/drivers/power/supply/rk817_charger.c
++++ b/drivers/power/supply/rk817_charger.c
+@@ -679,7 +679,7 @@ static enum power_supply_usb_type rk817_usb_type[] = {
+ };
+ 
+ static const struct power_supply_desc rk817_bat_desc = {
+-	.name = "rk817-battery",
++	.name = "battery",
+ 	.type = POWER_SUPPLY_TYPE_BATTERY,
+ 	.properties = rk817_bat_props,
+ 	.num_properties = ARRAY_SIZE(rk817_bat_props),
+@@ -687,7 +687,7 @@ static const struct power_supply_desc rk817_bat_desc = {
+ };
+ 
+ static const struct power_supply_desc rk817_chg_desc = {
+-	.name = "rk817-charger",
++	.name = "charger",
+ 	.type = POWER_SUPPLY_TYPE_USB,
+ 	.usb_types = rk817_usb_type,
+ 	.num_usb_types = ARRAY_SIZE(rk817_usb_type),

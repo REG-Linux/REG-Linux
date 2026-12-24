@@ -1,3 +1,15 @@
+Subject: [PATCH] arm64: dts: rockchip: add Armbian's Orange Pi 4 LTS, NanoPi M4V2 and Tinker Board 2 device trees
+
+Link: https://github.com/armbian/build/tree/b7653e2b89eb/patch/kernel/archive/rockchip64-6.12/dt
+[romain.tisserand@gmail.com: the patch has no single author. The three
+ device trees are Armbian's (armbian/build
+ patch/kernel/archive/rockchip64-6.12/dt/), with their authors in their
+ copyright lines: rk3399-orangepi-4-lts.dts (Armbian: chwe17, piter75,
+ jock; after Akash Gajjar), rk3399-nanopi-m4v2.dts (FriendlyElec,
+ Collabora, Arm Ltd) and rk3399-tinker-2.dts (Thomas McKahan). REG commit
+ 201e1099ce (2025-04-11) added them with the Makefile entries]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/arch/arm64/boot/dts/rockchip/Makefile	2025-04-11 11:08:57.870037974 +0200
 +++ b/arch/arm64/boot/dts/rockchip/Makefile	2025-04-11 11:09:32.018777174 +0200
 @@ -53,11 +53,14 @@

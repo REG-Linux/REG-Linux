@@ -1,4 +1,4 @@
-include toolchain-gcc14-glibc.common
+include toolchain-gcc16-glibc.common
 include reglinux-board.common
 
 # Target definition
@@ -14,13 +14,13 @@ BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_REGLINUX_PATH)/board/patches $(BR2_EXTERNAL
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_REGLINUX_PATH)/board/fsoverlay $(BR2_EXTERNAL_REGLINUX_PATH)/board/rockchip/fsoverlay $(BR2_EXTERNAL_REGLINUX_PATH)/board/rockchip/rk3568/fsoverlay $(BR2_EXTERNAL_REGLINUX_PATH)/board/rockchip/rk3568/anbernic-rgxx3/fsoverlay"
 
 # Kernel headers
-BR2_KERNEL_HEADERS_6_18=y
+BR2_KERNEL_HEADERS_7_3=y
 
 # Kernel
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_VERSION=y
-BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="6.18.8"
-BR2_LINUX_KERNEL_PATCH="$(BR2_EXTERNAL_REGLINUX_PATH)/board/rockchip/rk3568/linux_patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/aarch64 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/limit-1080p"
+BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="7.3.6"
+BR2_LINUX_KERNEL_PATCH="$(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/rk817-battery-name $(BR2_EXTERNAL_REGLINUX_PATH)/board/rockchip/rk3568/linux_patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/sinden-v2 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/aarch64 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/limit-1080p $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/joypad $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/xpad-gip-announce $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/typec-altmode-desc-zero $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/clk-post-after-pre"
 BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
 BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(BR2_EXTERNAL_REGLINUX_PATH)/board/rockchip/rk3568/linux-defconfig.config"
 BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux-defconfig-reglinux.config"

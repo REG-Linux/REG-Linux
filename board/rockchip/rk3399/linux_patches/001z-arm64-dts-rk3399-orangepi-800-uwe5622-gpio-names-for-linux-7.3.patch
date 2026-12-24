@@ -1,0 +1,33 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] arm64: dts: rockchip: rk3399-orangepi-800: UWE5622 GPIO names for Linux 7.3
+
+On Linux 7.1 and later the UWE5622 driver (armbian/uwe5622) looks its
+GPIOs up with devm_gpiod_get_optional(dev, "bt-reg-on", ...), and gpiolib
+only reads "<name>-gpios" or "<name>-gpio" properties, so the bare
+bt-reg-on (the chip reset, GPIO0_PB1), wl-wake-host-gpio and
+bt-wake-host-gpio properties are no longer found. Rename them to the
+names the driver now asks for.
+
+wl-reg-on keeps its name on purpose: GPIO0_PB2 is also the reset-gpios
+of sdio-pwrseq, which claims it first and powers the chip. Found, the
+driver would fail its probe on the busy GPIO (the 6.12 driver ignored
+that error). sdio-ext-int-gpio is not used: the board runs the SDIO
+interrupt in-band (data-irq).
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/arch/arm64/boot/dts/rockchip/rk3399-orangepi-800.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3399-orangepi-800.dts
+@@ -258,9 +258,9 @@
+ 	unisoc_uwe_bsp: uwe-bsp {
+ 		compatible = "unisoc,uwe_bsp";
+ 		wl-reg-on = <&gpio0 RK_PB2 GPIO_ACTIVE_HIGH>;
+-		bt-reg-on = <&gpio0 RK_PB1 GPIO_ACTIVE_HIGH>;
+-		wl-wake-host-gpio = <&gpio0 RK_PA3 GPIO_ACTIVE_HIGH>;
+-		bt-wake-host-gpio = <&gpio0 RK_PA4 GPIO_ACTIVE_HIGH>;
++		bt-reg-on-gpios = <&gpio0 RK_PB1 GPIO_ACTIVE_HIGH>;
++		wl-wake-host-gpio-gpios = <&gpio0 RK_PA3 GPIO_ACTIVE_HIGH>;
++		bt-wake-host-gpio-gpios = <&gpio0 RK_PA4 GPIO_ACTIVE_HIGH>;
+ 		sdio-ext-int-gpio = <&gpio2 RK_PD4 GPIO_ACTIVE_HIGH>;
+ 		unisoc,btwf-file-name = "/lib/firmware/wcnmodem.bin";
+ 		//adma-tx;

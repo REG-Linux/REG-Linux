@@ -1,3 +1,11 @@
+From: Jonas Karlman <jonas@kwiboo.se>
+Subject: [PATCH] libdrm: libdrm 0001 add rockchip 10bits formats
+
+Link: https://github.com/ROCKNIX/distribution/commit/37e37111c422
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of ROCKNIX commit 37e37111c4 (2017-11-01), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- ./include/drm/drm_fourcc.h	2017-09-04 10:45:05.812784940 -0700
 +++ ./include/drm/drm_fourcc.h	2017-09-04 10:45:27.831516420 -0700
 @@ -116,6 +116,13 @@

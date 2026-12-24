@@ -1,3 +1,11 @@
+From: Demetris Ierokipides <ierokipides.dem@gmail.com>
+Subject: [PATCH] linux 2112 ARM DTSI rk3288 disable serial dmas
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/a63ef6e4baef
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit a63ef6e4ba (2022-10-02), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/arch/arm/boot/dts/rockchip/rk3288.dtsi b/arch/arm/boot/dts/rockchip/rk3288.dtsi
 index 0cd88774d..07681f1f0 100644
 --- a/arch/arm/boot/dts/rockchip/rk3288.dtsi
