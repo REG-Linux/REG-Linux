@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Date: Tue, 27 Oct 2026 03:15:27 +0100
+Subject: [PATCH] wifi: rtw88: 8723bs: shutdown hook under .drv on 6.18
+
+The RTL8723BS SDIO bind comes from 7.4, where struct sdio_driver has its
+own .shutdown (commit bad909507a4b, "wifi: rtw88: sdio: Migrate to use
+sdio specific shutdown function"). On 6.18 rtw_sdio_shutdown() is a
+struct device_driver callback, as rtw8723ds.c has it.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+Upstream: not submitted yet. The author (Romain Tisserand) plans to submit it, or a reworked version; please get in touch before posting it.
+---
+ drivers/net/wireless/realtek/rtw88/rtw8723bs.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/net/wireless/realtek/rtw88/rtw8723bs.c b/drivers/net/wireless/realtek/rtw88/rtw8723bs.c
+index 62ad44d..a185bf1 100644
+--- a/drivers/net/wireless/realtek/rtw88/rtw8723bs.c
++++ b/drivers/net/wireless/realtek/rtw88/rtw8723bs.c
+@@ -46,9 +46,9 @@ static struct sdio_driver rtw_8723bs_driver = {
+ 	.id_table = rtw_8723bs_id_table,
+ 	.probe = rtw_sdio_probe,
+ 	.remove = rtw_sdio_remove,
+-	.shutdown = rtw_sdio_shutdown,
+ 	.drv = {
+ 		.pm = &rtw_sdio_pm_ops,
++		.shutdown = rtw_sdio_shutdown,
+ 	}
+ };
+ module_sdio_driver(rtw_8723bs_driver);

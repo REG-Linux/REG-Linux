@@ -1,0 +1,20 @@
+From: Tiago Pierezan Camargo <camargo@discworld.com.br>
+Subject: [PATCH] moonlight-embedded: force sdl audio
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/be806bb81255
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit be806bb812 (2020-03-29), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/src/platform.c b/src/platform.c
+index 83c4b73..fbb74f0 100644
+--- a/src/platform.c
++++ b/src/platform.c
+@@ -167,6 +167,7 @@ AUDIO_RENDERER_CALLBACKS* platform_get_audio(enum platform system, char* audio_d
+   switch (system) {
+   #ifdef HAVE_SDL
+   case SDL:
++  case RK:
+     return &audio_callbacks_sdl;
+   #endif
+   #ifdef HAVE_PI

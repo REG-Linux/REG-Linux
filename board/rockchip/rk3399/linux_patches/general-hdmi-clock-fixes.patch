@@ -3,12 +3,14 @@ From: Paolo Sabatino <paolo.sabatino@gmail.com>
 Date: Sat, 6 Apr 2024 15:40:30 +0200
 Subject: hdmi timing core changes and fixes
 
+- iav: drop dw_hdmi-rockchip.c: rockchip_mpll_cfg_420 is unused (nothing
+  wires .mpll_cfg_420), and mainline calls dw_hdmi_set_high_tmds_clock_ratio()
+  there itself since 6.12 (1213b65e436d)
 ---
  drivers/clk/rockchip/clk-rk3399.c           | 49 ++++++++--
  drivers/gpu/drm/bridge/synopsys/dw-hdmi.c   | 12 +--
- drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c | 44 ++++++++-
  drivers/gpu/drm/rockchip/rockchip_vop_reg.c |  7 ++
- 4 files changed, 98 insertions(+), 14 deletions(-)
+ 3 files changed, 55 insertions(+), 13 deletions(-)
 
 diff --git a/drivers/clk/rockchip/clk-rk3399.c b/drivers/clk/rockchip/clk-rk3399.c
 index 111111111111..222222222222 100644
@@ -110,7 +112,7 @@ diff --git a/drivers/gpu/drm/bridge/synopsys/dw-hdmi.c b/drivers/gpu/drm/bridge/
 index 111111111111..222222222222 100644
 --- a/drivers/gpu/drm/bridge/synopsys/dw-hdmi.c
 +++ b/drivers/gpu/drm/bridge/synopsys/dw-hdmi.c
-@@ -69,15 +69,15 @@ static const u16 csc_coeff_rgb_out_eitu709[3][4] = {
+@@ -70,15 +70,15 @@ static const u16 csc_coeff_rgb_out_eitu709[3][4] = {
  };
  
  static const u16 csc_coeff_rgb_in_eitu601[3][4] = {
@@ -132,80 +134,11 @@ index 111111111111..222222222222 100644
  };
  
  static const u16 csc_coeff_rgb_full_to_rgb_limited[3][4] = {
-diff --git a/drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c b/drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c
-index 111111111111..222222222222 100644
---- a/drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c
-+++ b/drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c
-@@ -175,6 +175,46 @@ static const struct dw_hdmi_mpll_config rockchip_mpll_cfg[] = {
- 	}
- };
- 
-+static const struct dw_hdmi_mpll_config rockchip_mpll_cfg_420[] = {
-+	{
-+		30666000, {
-+			{ 0x00b7, 0x0000 },
-+			{ 0x2157, 0x0000 },
-+			{ 0x40f7, 0x0000 },
-+		},
-+	},  {
-+		92000000, {
-+			{ 0x00b7, 0x0000 },
-+			{ 0x2143, 0x0001 },
-+			{ 0x40a3, 0x0001 },
-+		},
-+	},  {
-+		184000000, {
-+			{ 0x0073, 0x0001 },
-+			{ 0x2146, 0x0002 },
-+			{ 0x4062, 0x0002 },
-+		},
-+	},  {
-+		340000000, {
-+			{ 0x0052, 0x0003 },
-+			{ 0x214d, 0x0003 },
-+			{ 0x4065, 0x0003 },
-+		},
-+	},  {
-+		600000000, {
-+			{ 0x0041, 0x0003 },
-+			{ 0x3b4d, 0x0003 },
-+			{ 0x5a65, 0x0003 },
-+		},
-+	},  {
-+		~0UL, {
-+			{ 0x0000, 0x0000 },
-+			{ 0x0000, 0x0000 },
-+			{ 0x0000, 0x0000 },
-+		},
-+	}
-+};
-+
- static const struct dw_hdmi_curr_ctrl rockchip_cur_ctr[] = {
- 	/*      pixelclk    bpp8    bpp10   bpp12 */
- 	{
-@@ -201,7 +241,7 @@ static const struct dw_hdmi_curr_ctrl rockchip_cur_ctr[] = {
- static const struct dw_hdmi_phy_config rockchip_phy_config[] = {
- 	/*pixelclk   symbol   term   vlev*/
- 	{ 74250000,  0x8009, 0x0004, 0x0272},
--	{ 148500000, 0x802b, 0x0004, 0x028d},
-+	{ 165000000, 0x802b, 0x0004, 0x0209},
- 	{ 297000000, 0x8039, 0x0005, 0x028d},
- 	{ ~0UL,	     0x0000, 0x0000, 0x0000}
- };
-@@ -364,6 +404,8 @@ static int dw_hdmi_rockchip_genphy_init(struct dw_hdmi *dw_hdmi, void *data,
- 
- 	dw_hdmi_set_high_tmds_clock_ratio(dw_hdmi, display);
- 
-+	dw_hdmi_set_high_tmds_clock_ratio(dw_hdmi, display);
-+
- 	return phy_power_on(hdmi->phy);
- }
- 
 diff --git a/drivers/gpu/drm/rockchip/rockchip_vop_reg.c b/drivers/gpu/drm/rockchip/rockchip_vop_reg.c
 index 111111111111..222222222222 100644
 --- a/drivers/gpu/drm/rockchip/rockchip_vop_reg.c
 +++ b/drivers/gpu/drm/rockchip/rockchip_vop_reg.c
-@@ -765,6 +765,7 @@ static const struct vop_intr rk3288_vop_intr = {
+@@ -764,6 +764,7 @@ static const struct vop_intr rk3288_vop_intr = {
  static const struct vop_data rk3288_vop = {
  	.version = VOP_VERSION(3, 1),
  	.feature = VOP_FEATURE_OUTPUT_RGB10,
@@ -213,7 +146,7 @@ index 111111111111..222222222222 100644
  	.intr = &rk3288_vop_intr,
  	.common = &rk3288_common,
  	.modeset = &rk3288_modeset,
-@@ -872,6 +873,7 @@ static const struct vop_misc rk3368_misc = {
+@@ -871,6 +872,7 @@ static const struct vop_misc rk3368_misc = {
  
  static const struct vop_data rk3368_vop = {
  	.version = VOP_VERSION(3, 2),
@@ -261,212 +194,6 @@ index 111111111111..222222222222 100644
  	.intr = &rk3328_vop_intr,
  	.common = &rk3328_common,
  	.modeset = &rk3328_modeset,
--- 
-Armbian
-
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Miouyouyou <myy@miouyouyou.fr>
-Date: Sun, 24 May 2020 23:08:01 +0200
-Subject: [ARCHEOLOGY] [RFC] RK3288 : Add HDMI resolutions (#1887)
-
----
- drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c | 145 +++++-----
- 1 file changed, 67 insertions(+), 78 deletions(-)
-
-diff --git a/drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c b/drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c
-index 111111111111..222222222222 100644
---- a/drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c
-+++ b/drivers/gpu/drm/rockchip/dw_hdmi-rockchip.c
-@@ -91,86 +91,88 @@ static struct rockchip_hdmi *to_rockchip_hdmi(struct drm_encoder *encoder)
- 
- static const struct dw_hdmi_mpll_config rockchip_mpll_cfg[] = {
- 	{
--		27000000, {
--			{ 0x00b3, 0x0000},
--			{ 0x2153, 0x0000},
--			{ 0x40f3, 0x0000}
--		},
--	}, {
--		36000000, {
--			{ 0x00b3, 0x0000},
--			{ 0x2153, 0x0000},
--			{ 0x40f3, 0x0000}
-+		30666000, {
-+			{ 0x00b3, 0x0000 },
-+			{ 0x2153, 0x0000 },
-+			{ 0x40f3, 0x0000 },
- 		},
--	}, {
--		40000000, {
--			{ 0x00b3, 0x0000},
--			{ 0x2153, 0x0000},
--			{ 0x40f3, 0x0000}
-+	},  {
-+		36800000, {
-+			{ 0x00b3, 0x0000 },
-+			{ 0x2153, 0x0000 },
-+			{ 0x40a2, 0x0001 },
- 		},
--	}, {
--		54000000, {
--			{ 0x0072, 0x0001},
--			{ 0x2142, 0x0001},
--			{ 0x40a2, 0x0001},
-+	},  {
-+		46000000, {
-+			{ 0x00b3, 0x0000 },
-+			{ 0x2142, 0x0001 },
-+			{ 0x40a2, 0x0001 },
- 		},
--	}, {
--		65000000, {
--			{ 0x0072, 0x0001},
--			{ 0x2142, 0x0001},
--			{ 0x40a2, 0x0001},
-+	},  {
-+		61333000, {
-+			{ 0x0072, 0x0001 },
-+			{ 0x2142, 0x0001 },
-+			{ 0x40a2, 0x0001 },
- 		},
--	}, {
--		66000000, {
--			{ 0x013e, 0x0003},
--			{ 0x217e, 0x0002},
--			{ 0x4061, 0x0002}
-+	},  {
-+		73600000, {
-+			{ 0x0072, 0x0001 },
-+			{ 0x2142, 0x0001 },
-+			{ 0x4061, 0x0002 },
- 		},
--	}, {
--		74250000, {
--			{ 0x0072, 0x0001},
--			{ 0x2145, 0x0002},
--			{ 0x4061, 0x0002}
-+	},  {
-+		92000000, {
-+			{ 0x0072, 0x0001 },
-+			{ 0x2145, 0x0002 },
-+			{ 0x4061, 0x0002 },
- 		},
--	}, {
--		83500000, {
--			{ 0x0072, 0x0001},
-+	},  {
-+		122666000, {
-+			{ 0x0051, 0x0002 },
-+			{ 0x2145, 0x0002 },
-+			{ 0x4061, 0x0002 },
- 		},
--	}, {
--		108000000, {
--			{ 0x0051, 0x0002},
--			{ 0x2145, 0x0002},
--			{ 0x4061, 0x0002}
-+	},  {
-+		147200000, {
-+			{ 0x0051, 0x0002 },
-+			{ 0x2145, 0x0002 },
-+			{ 0x4064, 0x0003 },
- 		},
--	}, {
--		106500000, {
--			{ 0x0051, 0x0002},
--			{ 0x2145, 0x0002},
--			{ 0x4061, 0x0002}
-+	},  {
-+		184000000, {
-+			{ 0x0051, 0x0002 },
-+			{ 0x214c, 0x0003 },
-+			{ 0x4064, 0x0003 },
- 		},
--	}, {
--		146250000, {
--			{ 0x0051, 0x0002},
--			{ 0x2145, 0x0002},
--			{ 0x4061, 0x0002}
-+	},  {
-+		226666000, {
-+			{ 0x0040, 0x0003 },
-+			{ 0x214c, 0x0003 },
-+			{ 0x4064, 0x0003 },
- 		},
--	}, {
--		148500000, {
--			{ 0x0051, 0x0003},
--			{ 0x214c, 0x0003},
--			{ 0x4064, 0x0003}
-+	},  {
-+		272000000, {
-+			{ 0x0040, 0x0003 },
-+			{ 0x214c, 0x0003 },
-+			{ 0x5a64, 0x0003 },
- 		},
--	}, {
-+	},  {
- 		340000000, {
- 			{ 0x0040, 0x0003 },
- 			{ 0x3b4c, 0x0003 },
- 			{ 0x5a64, 0x0003 },
- 		},
--	}, {
-+	},  {
-+		600000000, {
-+			{ 0x1a40, 0x0003 },
-+			{ 0x3b4c, 0x0003 },
-+			{ 0x5a64, 0x0003 },
-+		},
-+	},  {
- 		~0UL, {
--			{ 0x00a0, 0x000a },
--			{ 0x2001, 0x000f },
--			{ 0x4002, 0x000f },
-+			{ 0x0000, 0x0000 },
-+			{ 0x0000, 0x0000 },
-+			{ 0x0000, 0x0000 },
- 		},
- 	}
- };
-@@ -218,20 +220,6 @@ static const struct dw_hdmi_mpll_config rockchip_mpll_cfg_420[] = {
- static const struct dw_hdmi_curr_ctrl rockchip_cur_ctr[] = {
- 	/*      pixelclk    bpp8    bpp10   bpp12 */
- 	{
--		40000000,  { 0x0018, 0x0018, 0x0018 },
--	}, {
--		65000000,  { 0x0028, 0x0028, 0x0028 },
--	}, {
--		66000000,  { 0x0038, 0x0038, 0x0038 },
--	}, {
--		74250000,  { 0x0028, 0x0038, 0x0038 },
--	}, {
--		83500000,  { 0x0028, 0x0038, 0x0038 },
--	}, {
--		146250000, { 0x0038, 0x0038, 0x0038 },
--	}, {
--		148500000, { 0x0000, 0x0038, 0x0038 },
--	}, {
- 		600000000, { 0x0000, 0x0000, 0x0000 },
- 	}, {
- 		~0UL,      { 0x0000, 0x0000, 0x0000},
-@@ -243,6 +231,7 @@ static const struct dw_hdmi_phy_config rockchip_phy_config[] = {
- 	{ 74250000,  0x8009, 0x0004, 0x0272},
- 	{ 165000000, 0x802b, 0x0004, 0x0209},
- 	{ 297000000, 0x8039, 0x0005, 0x028d},
-+	{ 594000000, 0x8039, 0x0000, 0x019d},
- 	{ ~0UL,	     0x0000, 0x0000, 0x0000}
- };
- 
-@@ -293,7 +282,7 @@ dw_hdmi_rockchip_mode_valid(struct dw_hdmi *dw_hdmi, void *data,
- 	struct rockchip_hdmi *hdmi = data;
- 	const struct dw_hdmi_mpll_config *mpll_cfg = rockchip_mpll_cfg;
- 	int pclk = mode->clock * 1000;
--	bool exact_match = hdmi->plat_data->phy_force_vendor;
-+	bool exact_match = false;
- 	int i;
- 
- 	if (hdmi->chip_data->max_tmds_clock &&
 -- 
 Armbian
 

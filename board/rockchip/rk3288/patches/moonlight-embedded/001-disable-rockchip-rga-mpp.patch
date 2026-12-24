@@ -1,3 +1,11 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] moonlight-embedded: disable rockchip rga mpp
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/a1e4f2032cce
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit a1e4f2032c (2021-05-21), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/CMakeLists.txt	2021-05-21 12:49:21.615807576 +0200
 +++ b/CMakeLists.txt	2021-05-21 12:49:26.809140726 +0200
 @@ -18,7 +18,7 @@

@@ -1,3 +1,11 @@
+From: Demetris Ierokipides <ierokipides.dem@gmail.com>
+Subject: [PATCH] linux 2119 general fix reboot from kwiboo
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/a63ef6e4baef
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit a63ef6e4ba (2022-10-02), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/drivers/mmc/core/core.c b/drivers/mmc/core/core.c
 index 5bd58b95d..48ebe081f 100644
 --- a/drivers/mmc/core/core.c

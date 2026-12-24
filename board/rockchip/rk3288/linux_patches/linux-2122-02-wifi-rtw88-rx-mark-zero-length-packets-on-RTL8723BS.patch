@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luka Gejak <luka.gejak@linux.dev>
+Date: Wed, 9 Sep 2026 09:45:51 +0200
+Subject: [PATCH] wifi: rtw88: rx: mark zero length packets on RTL8723BS
+
+commit 5f92fb99345664ece26a68c1ea0863645b927197 upstream.
+
+Like the RTL8703B, the RTL8723BS reports receive descriptors with a zero
+packet length, which the vendor driver drops outright. rtw88 already
+flags these as having no PSDU for the RTL8703B, so extend the same
+handling rather than passing an empty frame up.
+
+This is gated on the SDIO interface rather than the chip id, because it
+has only been observed there; the USB variant is not known to do it.
+
+Co-developed-by: Michael Straube <straube.linux@gmail.com>
+Signed-off-by: Michael Straube <straube.linux@gmail.com>
+Signed-off-by: Luka Gejak <luka.gejak@linux.dev>
+Acked-by: Ping-Ke Shih <pkshih@realtek.com>
+Signed-off-by: Ping-Ke Shih <pkshih@realtek.com>
+Link: https://patch.msgid.link/20260909074556.55709-3-luka.gejak@linux.dev
+---
+ drivers/net/wireless/realtek/rtw88/rx.c | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/net/wireless/realtek/rtw88/rx.c b/drivers/net/wireless/realtek/rtw88/rx.c
+index 8b0afaa..d63f3ec 100644
+--- a/drivers/net/wireless/realtek/rtw88/rx.c
++++ b/drivers/net/wireless/realtek/rtw88/rx.c
+@@ -252,10 +252,12 @@ static void rtw_rx_fill_rx_status(struct rtw_dev *rtwdev,
+ 
+ 	rtw_rx_addr_match(rtwdev, pkt_stat, hdr);
+ 
+-	/* Rtl8723cs driver checks for size < 14 or size > 8192 and
+-	 * simply drops the packet.
++	/*
++	 * Rtl8723cs and rtl8723bs drivers check for size < 14 or size > 8192
++	 * and simply drop the packet.
+ 	 */
+-	if (rtwdev->chip->id == RTW_CHIP_TYPE_8703B && pkt_stat->pkt_len == 0) {
++	if (pkt_stat->pkt_len == 0 &&
++	    (rtwdev->chip->id == RTW_CHIP_TYPE_8703B || rtw_is_8723bs(rtwdev))) {
+ 		rx_status->flag |= RX_FLAG_NO_PSDU;
+ 		rtw_dbg(rtwdev, RTW_DBG_RX, "zero length packet");
+ 	}

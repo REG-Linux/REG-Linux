@@ -88,7 +88,7 @@ mkdir -p "${CACHE_DIR}"
 
 if [ ! -f "${TARBALL}" ]; then
     echo "Downloading U-Boot ${UBOOT_VERSION}"
-    wget -q -O "${TARBALL}" "https://ftp.denx.de/pub/u-boot/u-boot-${UBOOT_VERSION}.tar.bz2"
+    "${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/fetch-uboot-tarball.sh" "${UBOOT_VERSION}" "${TARBALL}"
 fi
 
 if [ ! -d "${SOURCE_CACHE}" ]; then
@@ -109,28 +109,12 @@ cp -a "${SOURCE_CACHE}" "${WORK_DIR}"
 UBOOT_SRC="${WORK_DIR}/u-boot-${UBOOT_VERSION}"
 UBOOT_BUILD_DIR="${WORK_DIR}/build-${UBOOT_TARGET}"
 
-apply_patch_dir() {
-    local dir="$1"
-    [ -d "${dir}" ] || return 0
-    for patch in "${dir}"/*.patch; do
-        [ -e "${patch}" ] || continue
-        echo "Applying patch: ${patch}"
-        local log
-        log="$(mktemp)"
-        if ! patch -d "${UBOOT_SRC}" -p1 < "${patch}" >"${log}" 2>&1; then
-            echo "Patch ${patch} failed; log follows:"
-            cat "${log}"
-            rm -f "${log}"
-            exit 1
-        fi
-        rm -f "${log}"
-    done
-}
+UBOOT_APPLY_PATCHES="${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/uboot-apply-patches.sh"
 
 COMMON_PATCH_DIR="${SOC_DIR}/patches/uboot"
 BOARD_PATCH_DIR="${BOARD_DIR}/patches/uboot"
-apply_patch_dir "${COMMON_PATCH_DIR}"
-apply_patch_dir "${BOARD_PATCH_DIR}"
+"${UBOOT_APPLY_PATCHES}" "${UBOOT_SRC}" "${COMMON_PATCH_DIR}"
+"${UBOOT_APPLY_PATCHES}" "${UBOOT_SRC}" "${BOARD_PATCH_DIR}"
 
 declare -a CONFIG_FRAGMENTS=()
 if [ -f "${SOC_DIR}/uboot.config.fragment" ]; then

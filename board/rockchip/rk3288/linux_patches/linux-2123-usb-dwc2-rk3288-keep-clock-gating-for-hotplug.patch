@@ -1,0 +1,54 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] usb: dwc2: keep clock gating on RK3288 so hotplug works
+
+Commit ca2dc35e555e ("usb: dwc2: Disable clock gating feature on
+Rockchip SoCs") set no_clock_gating for every "rockchip,rk3066-usb"
+controller. On RK3288 the host-only port then misses devices plugged in
+while the bus is runtime-suspended: the wakeup interrupt is only raised
+when clock gating is used, so the reset-on-wake quirk never runs.
+
+On the Tinker Board all four USB-A ports sit behind a GL852G hub on that
+port. The hub autosuspends as soon as nothing is attached, and every
+device plugged in after that is ignored until the hub is woken by hand.
+
+Restore clock gating for "rockchip,rk3288-usb" only and keep the other
+Rockchip SoCs on the upstream default. Armbian reverts the same line for
+its 32-bit Rockchip kernels (general-dwc2-fix-rk3288-reset-on-wake-quirk).
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+ drivers/usb/dwc2/params.c | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/drivers/usb/dwc2/params.c b/drivers/usb/dwc2/params.c
+--- a/drivers/usb/dwc2/params.c
++++ b/drivers/usb/dwc2/params.c
+@@ -133,6 +133,20 @@
+ 	p->no_clock_gating = true;
+ }
+ 
++static void dwc2_set_rk3288_params(struct dwc2_hsotg *hsotg)
++{
++	struct dwc2_core_params *p = &hsotg->params;
++
++	dwc2_set_rk_params(hsotg);
++	/*
++	 * The RK3288 host-only port only raises the wakeup interrupt for a
++	 * device plugged in behind a suspended bus when clock gating is
++	 * used, and the reset-on-wake quirk depends on that interrupt.
++	 * Without it, hotplug behind a runtime-suspended hub is lost.
++	 */
++	p->no_clock_gating = false;
++}
++
+ static void dwc2_set_ltq_danube_params(struct dwc2_hsotg *hsotg)
+ {
+ 	struct dwc2_core_params *p = &hsotg->params;
+@@ -313,6 +327,7 @@
+ 	{ .compatible = "ingenic,x1700-otg", .data = dwc2_set_x1600_params },
+ 	{ .compatible = "ingenic,x1830-otg", .data = dwc2_set_x1600_params },
+ 	{ .compatible = "ingenic,x2000-otg", .data = dwc2_set_x2000_params },
++	{ .compatible = "rockchip,rk3288-usb", .data = dwc2_set_rk3288_params },
+ 	{ .compatible = "rockchip,rk3066-usb", .data = dwc2_set_rk_params },
+ 	{ .compatible = "lantiq,danube-usb", .data = &dwc2_set_ltq_danube_params },
+ 	{ .compatible = "lantiq,ase-usb", .data = &dwc2_set_ltq_ase_params },

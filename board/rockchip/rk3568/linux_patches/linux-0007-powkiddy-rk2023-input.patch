@@ -3,15 +3,58 @@ From: brooksytech <1673861+brooksytech@users.noreply.github.com>
 Date: Sun, 24 Mar 2024 11:35:49 +0000
 Subject: [PATCH] arm64: dts: rockchip: fixup powkiddy controls
 
+[romain.tisserand@gmail.com: convert the joypad node to adc-gamepad, move
+ the RGB20SX MODE key from adc-keys onto the pad]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
- .../dts/rockchip/rk3566-powkiddy-rk2023.dtsi  | 265 +++++++++---------
- 1 file changed, 128 insertions(+), 137 deletions(-)
-
+diff --git a/arch/arm64/boot/dts/rockchip/rk3566-powkiddy-rgb20sx.dts b/arch/arm64/boot/dts/rockchip/rk3566-powkiddy-rgb20sx.dts
+index 9b70026..5ef0aab 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3566-powkiddy-rgb20sx.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3566-powkiddy-rgb20sx.dts
+@@ -15,23 +15,6 @@
+ 		stdout-path = "serial2:1500000n8";
+ 	};
+ 
+-	adc_keys: adc-keys {
+-		compatible = "adc-keys";
+-		io-channels = <&saradc 0>;
+-		io-channel-names = "buttons";
+-		keyup-threshold-microvolt = <1800000>;
+-		poll-interval = <60>;
+-
+-		/*
+-		 * Button is labelled as FN, but according to input
+-		 * guidelines it should be mode.
+-		 */
+-		button-mode {
+-			label = "MODE";
+-			linux,code = <BTN_MODE>;
+-			press-threshold-microvolt = <1750>;
+-		};
+-	};
+ };
+ 
+ &battery {
+@@ -87,3 +70,14 @@
+ &uart2 {
+ 	status = "okay";
+ };
++
++&joypad {
++	/* FN / MODE: same function as sw11, on the SARADC instead of a GPIO */
++	button-mode {
++		io-channels = <&saradc 0>;
++		keyup-threshold-microvolt = <1800000>;
++		press-threshold-microvolt = <1750>;
++		label = "ADC BTN_MODE";
++		linux,code = <BTN_MODE>;
++	};
++};
 diff --git a/arch/arm64/boot/dts/rockchip/rk3566-powkiddy-rk2023.dtsi b/arch/arm64/boot/dts/rockchip/rk3566-powkiddy-rk2023.dtsi
-index 18b9e60b6f3c..3ac13af34219 100644
+index bd33271..d37af2b 100644
 --- a/arch/arm64/boot/dts/rockchip/rk3566-powkiddy-rk2023.dtsi
 +++ b/arch/arm64/boot/dts/rockchip/rk3566-powkiddy-rk2023.dtsi
-@@ -18,61 +18,6 @@ aliases {
+@@ -18,61 +18,6 @@
  		mmc3 = &sdmmc2;
  	};
  
@@ -73,24 +116,16 @@ index 18b9e60b6f3c..3ac13af34219 100644
  	backlight: backlight {
  		compatible = "pwm-backlight";
  		power-supply = <&vcc_sys>;
-@@ -98,106 +43,159 @@ battery: battery {
+@@ -98,105 +43,131 @@
  					<3400000 0>;
  	};
  
 -	gpio_keys_control: gpio-keys-control {
 -		compatible = "gpio-keys";
 -		pinctrl-0 = <&btn_pins_ctrl>;
-+	joypad: singleadc-joypad {
-+		compatible = "singleadc-joypad";
-+
-+		joypad-name = "retrogame_joypad";
-+		joypad-product = <0x1101>;
-+		joypad-revision = <0x0100>;
-+		joypad-vendor = <0x484B>;
-+
++	joypad: gamepad {
++		compatible = "adc-gamepad";
 +		status = "okay";
-+
-+		/* gpio pincontrol setup */
  		pinctrl-names = "default";
 +		pinctrl-0 = <&btn_pins_ctrl>;
  
@@ -99,70 +134,35 @@ index 18b9e60b6f3c..3ac13af34219 100644
 -			label = "EAST";
 -			linux,code = <BTN_EAST>;
 -		};
-+		/* Analog mux define */
-+		io-channel-names = "amux_adc";
-+		io-channels = <&saradc 3>;
++		gamepad-name = "retrogame_joypad";
++		gamepad-vendor = <0x484b>;
++		gamepad-product = <0x1101>;
++		gamepad-version = <0x0100>;
  
 -		button-b {
 -			gpios = <&gpio3 RK_PC3 GPIO_ACTIVE_LOW>;
 -			label = "SOUTH";
 -			linux,code = <BTN_SOUTH>;
-+		/* adc mux channel count */
-+		amux-count = <4>;
-+		/* adc mux select(a,b) gpio */
-+		amux-a-gpios = <&gpio0 RK_PB6 GPIO_ACTIVE_LOW>;
-+		amux-b-gpios = <&gpio0 RK_PB7 GPIO_ACTIVE_LOW>;
-+		/* adc mux enable gpio */
-+		amux-en-gpios = <&gpio0 RK_PB5 GPIO_ACTIVE_LOW>;
++		io-channels = <&saradc 3>;
++		amux-select-gpios = <&gpio0 RK_PB6 GPIO_ACTIVE_HIGH>, <&gpio0 RK_PB7 GPIO_ACTIVE_HIGH>;
++		amux-enable-gpios = <&gpio0 RK_PB5 GPIO_ACTIVE_LOW>;
++		adc-scale = <2>;
++		axis-codes = <ABS_RY ABS_RX ABS_Y ABS_X>;
++		axis-inverted = <ABS_Y ABS_X>;
++		axis-tuning-positive = <245 245 245 245>;
++		axis-tuning-negative = <245 245 245 245>;
++		abs-fuzz = <32>;
++		abs-flat = <32>;
++		deadzone = <64>;
 +
-+		/* adc calculate scale */
-+		button-adc-scale = <2>;
-+
-+
-+		/* adc deadzone range  */
-+		button-adc-deadzone = <64>;
-+
-+		/*
-+		  specifies fuzz value that is used to filter noise from
-+		  the event stream.
-+		*/
-+		button-adc-fuzz = <32>;
-+		button-adc-flat = <32>;
-+
-+		/*
-+		  Analog Stick data tuning value(precent)
-+		  p = positive direction, n = negative direction
-+		  report value = (real_adc_data * tuning_value) / 100
-+		*/
-+		abs_x-p-tuning = <245>;
-+		abs_x-n-tuning = <245>;
-+
-+		abs_y-p-tuning = <245>;
-+		abs_y-n-tuning = <245>;
-+
-+		abs_rx-p-tuning = <245>;
-+		abs_rx-n-tuning = <245>;
-+
-+		abs_ry-p-tuning = <245>;
-+		abs_ry-n-tuning = <245>;
-+
-+		/* poll device interval (ms), adc read interval */
 +		poll-interval = <10>;
 +
-+		/* required to invert x/y */
-+		invert-absx;
-+		invert-absy;
-+
-+		/* gpio button auto repeat set value : default disable */
-+		/*
-+			autorepeat;
-+		*/
 +		sw1 {
 +			gpios = <&gpio3 RK_PA3 GPIO_ACTIVE_LOW>;
 +			label = "GPIO DPAD-UP";
 +			linux,code = <BTN_DPAD_UP>;
  		};
--
+ 
 -		button-down {
 +		sw2 {
  			gpios = <&gpio3 RK_PA4 GPIO_ACTIVE_LOW>;
@@ -170,75 +170,75 @@ index 18b9e60b6f3c..3ac13af34219 100644
 +			label = "GPIO DPAD-DOWN";
  			linux,code = <BTN_DPAD_DOWN>;
  		};
--
+ 
 -		button-l1 {
 -			gpios = <&gpio3 RK_PB1 GPIO_ACTIVE_LOW>;
 -			label = "TL";
 -			linux,code = <BTN_TL>;
--		};
--
++		sw3 {
++			gpios = <&gpio3 RK_PA6 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-LEFT";
++			linux,code = <BTN_DPAD_LEFT>;
+ 		};
+ 
 -		button-l2 {
 -			gpios = <&gpio3 RK_PB2 GPIO_ACTIVE_LOW>;
 -			label = "TL2";
 -			linux,code = <BTN_TL2>;
--		};
--
--		button-left {
-+		sw3 {
- 			gpios = <&gpio3 RK_PA6 GPIO_ACTIVE_LOW>;
--			label = "DPAD-LEFT";
-+			label = "GPIO DPAD-LEFT";
- 			linux,code = <BTN_DPAD_LEFT>;
- 		};
--
--		button-r1 {
--			gpios = <&gpio3 RK_PB3 GPIO_ACTIVE_LOW>;
--			label = "TR";
--			linux,code = <BTN_TR>;
--		};
--
--		button-r2 {
--			gpios = <&gpio3 RK_PB4 GPIO_ACTIVE_LOW>;
--			label = "TR2";
--			linux,code = <BTN_TR2>;
--		};
--
--		button-right {
 +		sw4 {
- 			gpios = <&gpio3 RK_PA5 GPIO_ACTIVE_LOW>;
--			label = "DPAD-RIGHT";
++			gpios = <&gpio3 RK_PA5 GPIO_ACTIVE_LOW>;
 +			label = "GPIO DPAD-RIGHT";
- 			linux,code = <BTN_DPAD_RIGHT>;
++			linux,code = <BTN_DPAD_RIGHT>;
  		};
--
--		button-select {
+ 
+-		button-left {
+-			gpios = <&gpio3 RK_PA6 GPIO_ACTIVE_LOW>;
+-			label = "DPAD-LEFT";
+-			linux,code = <BTN_DPAD_LEFT>;
 +		sw5 {
 +			gpios = <&gpio3 RK_PC3 GPIO_ACTIVE_LOW>;
 +			label = "GPIO KEY BTN-A";
 +			linux,code = <BTN_SOUTH>;
-+		};
+ 		};
+ 
+-		button-r1 {
+-			gpios = <&gpio3 RK_PB3 GPIO_ACTIVE_LOW>;
+-			label = "TR";
+-			linux,code = <BTN_TR>;
 +		sw6 {
 +			gpios = <&gpio3 RK_PC2 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN-B";
 +			linux,code = <BTN_EAST>;
-+		};
+ 		};
+ 
+-		button-r2 {
+-			gpios = <&gpio3 RK_PB4 GPIO_ACTIVE_LOW>;
+-			label = "TR2";
+-			linux,code = <BTN_TR2>;
 +		sw7 {
 +			gpios = <&gpio3 RK_PC0 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN-X";
 +			linux,code = <BTN_NORTH>;
-+		};
+ 		};
+ 
+-		button-right {
+-			gpios = <&gpio3 RK_PA5 GPIO_ACTIVE_LOW>;
+-			label = "DPAD-RIGHT";
+-			linux,code = <BTN_DPAD_RIGHT>;
 +		sw8 {
 +			gpios = <&gpio3 RK_PC1 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN-Y";
 +			linux,code = <BTN_WEST>;
-+		};
+ 		};
+ 
+-		button-select {
 +		sw9 {
  			gpios = <&gpio3 RK_PB6 GPIO_ACTIVE_LOW>;
 -			label = "SELECT";
 +			label = "GPIO BTN_SELECT";
  			linux,code = <BTN_SELECT>;
  		};
--
+ 
 -		button-start {
 +		sw10 {
  			gpios = <&gpio3 RK_PB5 GPIO_ACTIVE_LOW>;
@@ -246,69 +246,71 @@ index 18b9e60b6f3c..3ac13af34219 100644
 +			label = "GPIO BTN_START";
  			linux,code = <BTN_START>;
  		};
--
+ 
 -		button-thumbl {
+-			gpios = <&gpio3 RK_PA1 GPIO_ACTIVE_LOW>;
+-			label = "THUMBL";
+-			linux,code = <BTN_THUMBL>;
 +		sw11 {
 +			gpios = <&gpio3 RK_PB7 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN_F";
 +			linux,code = <BTN_MODE>;
-+		};
+ 		};
+ 
+-		button-thumbr {
+-			gpios = <&gpio3 RK_PA2 GPIO_ACTIVE_LOW>;
+-			label = "THUMBR";
+-			linux,code = <BTN_THUMBR>;
 +		sw12 {
 +			gpios = <&gpio3 RK_PB1 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN_TL";
 +			linux,code = <BTN_TL>;
-+		};
+ 		};
+ 
+-		button-up {
+-			gpios = <&gpio3 RK_PA3 GPIO_ACTIVE_LOW>;
+-			label = "DPAD-UP";
+-			linux,code = <BTN_DPAD_UP>;
 +		sw13 {
 +			gpios = <&gpio3 RK_PB3 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN_TR";
 +			linux,code = <BTN_TR>;
-+		};
+ 		};
+ 
+-		button-x {
+-			gpios = <&gpio3 RK_PC0 GPIO_ACTIVE_LOW>;
+-			label = "NORTH";
+-			linux,code = <BTN_NORTH>;
 +		sw14 {
 +			gpios = <&gpio3 RK_PB2 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN_TL2";
 +			linux,code = <BTN_TL2>;
-+		};
+ 		};
+ 
+-		button-y {
+-			gpios = <&gpio3 RK_PC1 GPIO_ACTIVE_LOW>;
+-			label = "WEST";
+-			linux,code = <BTN_WEST>;
 +		sw15 {
 +			gpios = <&gpio3 RK_PB4 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN_TR2";
 +			linux,code = <BTN_TR2>;
 +		};
++
 +		sw16 {
- 			gpios = <&gpio3 RK_PA1 GPIO_ACTIVE_LOW>;
--			label = "THUMBL";
++			gpios = <&gpio3 RK_PA1 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN_THUMBL";
- 			linux,code = <BTN_THUMBL>;
- 		};
--
--		button-thumbr {
++			linux,code = <BTN_THUMBL>;
++		};
++
 +		sw17 {
- 			gpios = <&gpio3 RK_PA2 GPIO_ACTIVE_LOW>;
--			label = "THUMBR";
++			gpios = <&gpio3 RK_PA2 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN_THUMBR";
- 			linux,code = <BTN_THUMBR>;
++			linux,code = <BTN_THUMBR>;
  		};
--
--		button-up {
--			gpios = <&gpio3 RK_PA3 GPIO_ACTIVE_LOW>;
--			label = "DPAD-UP";
--			linux,code = <BTN_DPAD_UP>;
--		};
--
--		button-x {
--			gpios = <&gpio3 RK_PC0 GPIO_ACTIVE_LOW>;
--			label = "NORTH";
--			linux,code = <BTN_NORTH>;
--		};
--
--		button-y {
--			gpios = <&gpio3 RK_PC1 GPIO_ACTIVE_LOW>;
--			label = "WEST";
--			linux,code = <BTN_WEST>;
--		};
  	};
  
- 	gpio_keys_vol: gpio-keys-vol {
-@@ -219,13 +217,6 @@ button-vol-up {
+@@ -219,13 +190,6 @@
  		};
  	};
  
@@ -322,6 +324,3 @@ index 18b9e60b6f3c..3ac13af34219 100644
  	hdmi-con {
  		compatible = "hdmi-connector";
  		ddc-i2c-bus = <&i2c5>;
--- 
-2.34.1
-

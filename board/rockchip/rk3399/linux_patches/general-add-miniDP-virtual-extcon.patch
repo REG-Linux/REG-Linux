@@ -55,14 +55,14 @@ Subject: [ARCHEOLOGY] RK3399 Typec DP (#2676)
 ---
  drivers/extcon/Kconfig                  |  10 +
  drivers/extcon/Makefile                 |   1 +
- drivers/extcon/extcon-usbc-virtual-pd.c | 285 ++++++++++
- 3 files changed, 296 insertions(+)
+ drivers/extcon/extcon-usbc-virtual-pd.c | 287 ++++++++++
+ 3 files changed, 298 insertions(+)
 
 diff --git a/drivers/extcon/Kconfig b/drivers/extcon/Kconfig
 index 111111111111..222222222222 100644
 --- a/drivers/extcon/Kconfig
 +++ b/drivers/extcon/Kconfig
-@@ -214,4 +214,14 @@ config EXTCON_RTK_TYPE_C
+@@ -228,4 +228,14 @@ config EXTCON_RTK_TYPE_C
  	  The DHC (Digital Home Hub) RTD series SoC contains a type c module.
  	  This driver will detect the status of the type-c port.
  
@@ -81,7 +81,7 @@ diff --git a/drivers/extcon/Makefile b/drivers/extcon/Makefile
 index 111111111111..222222222222 100644
 --- a/drivers/extcon/Makefile
 +++ b/drivers/extcon/Makefile
-@@ -27,3 +27,4 @@ obj-$(CONFIG_EXTCON_USB_GPIO)	+= extcon-usb-gpio.o
+@@ -28,3 +28,4 @@ obj-$(CONFIG_EXTCON_USB_GPIO)	+= extcon-usb-gpio.o
  obj-$(CONFIG_EXTCON_USBC_CROS_EC) += extcon-usbc-cros-ec.o
  obj-$(CONFIG_EXTCON_USBC_TUSB320) += extcon-usbc-tusb320.o
  obj-$(CONFIG_EXTCON_RTK_TYPE_C) += extcon-rtk-type-c.o
@@ -91,7 +91,7 @@ new file mode 100644
 index 000000000000..111111111111
 --- /dev/null
 +++ b/drivers/extcon/extcon-usbc-virtual-pd.c
-@@ -0,0 +1,285 @@
+@@ -0,0 +1,287 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * Type-C Virtual PD Extcon driver
@@ -102,13 +102,15 @@ index 000000000000..111111111111
 + */
 +
 +#include <linux/extcon-provider.h>
++#include <linux/mod_devicetable.h>
++#include <linux/of.h>
++#include <linux/property.h>
 +#include <linux/gpio.h>
 +#include <linux/interrupt.h>
 +#include <linux/init.h>
 +#include <linux/irq.h>
 +#include <linux/kernel.h>
 +#include <linux/module.h>
-+#include <linux/of_gpio.h>
 +#include <linux/platform_device.h>
 +#include <linux/slab.h>
 +

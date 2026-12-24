@@ -1,3 +1,16 @@
+From: Maya Matuszczyk <maccraft123mc@gmail.com>
+Subject: [PATCH] drm/panel: add the Sharp LS054B3SX01 panel (Anbernic RG552)
+
+Link: https://github.com/ROCKNIX/distribution/commit/cdb3db4f8584
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of this Anbernic RG552 panel driver, named in its copyright line
+ and MODULE_AUTHOR. JELOS has carried it since ROCKNIX (distribution-old)
+ commit f056beab61 (2022-10-18, fewtarius), and batocera.linux since
+ a3cb74cd1f (2022-12-19, Demetris Ierokipides). The current version first
+ appears in ROCKNIX commit cdb3db4f85 (2024-02-02, brooksytech), which
+ reworked the panel orientation]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -rupN linux.orig/drivers/gpu/drm/panel/Kconfig linux/drivers/gpu/drm/panel/Kconfig
 --- linux.orig/drivers/gpu/drm/panel/Kconfig	2024-02-02 16:55:00.513150619 +0000
 +++ linux/drivers/gpu/drm/panel/Kconfig	2024-02-02 16:55:53.738422607 +0000

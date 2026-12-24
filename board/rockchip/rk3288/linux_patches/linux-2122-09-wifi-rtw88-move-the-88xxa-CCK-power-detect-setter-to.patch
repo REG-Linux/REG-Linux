@@ -1,0 +1,178 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Luka Gejak <luka.gejak@linux.dev>
+Date: Tue, 6 Oct 2026 15:06:55 +0200
+Subject: [PATCH] wifi: rtw88: move the 88xxa CCK power detect setter to phy.c
+
+commit 9f596b63010b681720106c0b0888aa60fcc5b6cb upstream.
+
+The CCK power detect setter in rtw88xxa.c programs values that are not
+specific to that chip family. The RTL8723B wants the same setter, but
+pulling in the whole rtw88_88xxa module for one helper is not worth it.
+
+Move it to phy.c as rtw_phy_cck_pd_set(), where the rest of the CCK power
+detect code and the level enum already live. rtw8812a and rtw8821a call
+the core version, so rtw88xxa.c no longer provides it. No logical
+changes have been made at all.
+
+Signed-off-by: Luka Gejak <luka.gejak@linux.dev>
+Reviewed-by: Bitterblue Smith <rtl8821cerfe2@gmail.com>
+Acked-by: Ping-Ke Shih <pkshih@realtek.com>
+Signed-off-by: Ping-Ke Shih <pkshih@realtek.com>
+Link: https://patch.msgid.link/20261006130701.120460-2-luka.gejak@linux.dev
+---
+ drivers/net/wireless/realtek/rtw88/phy.c      | 39 +++++++++++++++++++
+ drivers/net/wireless/realtek/rtw88/phy.h      |  1 +
+ drivers/net/wireless/realtek/rtw88/rtw8812a.c |  2 +-
+ drivers/net/wireless/realtek/rtw88/rtw8821a.c |  2 +-
+ drivers/net/wireless/realtek/rtw88/rtw88xxa.c | 38 ------------------
+ drivers/net/wireless/realtek/rtw88/rtw88xxa.h |  1 -
+ 6 files changed, 42 insertions(+), 41 deletions(-)
+
+diff --git a/drivers/net/wireless/realtek/rtw88/phy.c b/drivers/net/wireless/realtek/rtw88/phy.c
+index 55be0d8..7575b81 100644
+--- a/drivers/net/wireless/realtek/rtw88/phy.c
++++ b/drivers/net/wireless/realtek/rtw88/phy.c
+@@ -791,6 +791,45 @@ static void rtw_phy_cck_pd(struct rtw_dev *rtwdev)
+ 		chip->ops->cck_pd_set(rtwdev, level);
+ }
+ 
++void rtw_phy_cck_pd_set(struct rtw_dev *rtwdev, u8 new_lvl)
++{
++	static const u8 pd[CCK_PD_LV_MAX] = {0x40, 0x83, 0xcd, 0xdd, 0xed};
++	struct rtw_dm_info *dm_info = &rtwdev->dm_info;
++
++	/*
++	 * Override rtw_phy_cck_pd_lv_link(). It implements something
++	 * like type 2/3/4. We need type 1 here.
++	 */
++	if (rtw_is_assoc(rtwdev)) {
++		if (dm_info->min_rssi > 60) {
++			new_lvl = CCK_PD_LV3;
++		} else if (dm_info->min_rssi > 35) {
++			new_lvl = CCK_PD_LV2;
++		} else if (dm_info->min_rssi > 20) {
++			if (dm_info->cck_fa_avg > 500)
++				new_lvl = CCK_PD_LV2;
++			else if (dm_info->cck_fa_avg < 250)
++				new_lvl = CCK_PD_LV1;
++			else
++				return;
++		} else {
++			new_lvl = CCK_PD_LV1;
++		}
++	}
++
++	rtw_dbg(rtwdev, RTW_DBG_PHY, "lv: (%d) -> (%d)\n",
++		dm_info->cck_pd_lv[RTW_CHANNEL_WIDTH_20][RF_PATH_A], new_lvl);
++
++	if (dm_info->cck_pd_lv[RTW_CHANNEL_WIDTH_20][RF_PATH_A] == new_lvl)
++		return;
++
++	dm_info->cck_fa_avg = CCK_FA_AVG_RESET;
++	dm_info->cck_pd_lv[RTW_CHANNEL_WIDTH_20][RF_PATH_A] = new_lvl;
++
++	rtw_write8(rtwdev, REG_CCK_PD_TH, pd[new_lvl]);
++}
++EXPORT_SYMBOL(rtw_phy_cck_pd_set);
++
+ static void rtw_phy_pwr_track(struct rtw_dev *rtwdev)
+ {
+ 	rtwdev->chip->ops->pwr_track(rtwdev);
+diff --git a/drivers/net/wireless/realtek/rtw88/phy.h b/drivers/net/wireless/realtek/rtw88/phy.h
+index c9e6b86..bef7ad2 100644
+--- a/drivers/net/wireless/realtek/rtw88/phy.h
++++ b/drivers/net/wireless/realtek/rtw88/phy.h
+@@ -65,6 +65,7 @@ void rtw_phy_config_swing_table(struct rtw_dev *rtwdev,
+ 				struct rtw_swing_table *swing_table);
+ void rtw_phy_set_edcca_th(struct rtw_dev *rtwdev, u8 l2h, u8 h2l);
+ void rtw_phy_adaptivity_set_mode(struct rtw_dev *rtwdev);
++void rtw_phy_cck_pd_set(struct rtw_dev *rtwdev, u8 new_lvl);
+ void rtw_phy_parsing_cfo(struct rtw_dev *rtwdev,
+ 			 struct rtw_rx_pkt_stat *pkt_stat);
+ void rtw_phy_tx_path_diversity(struct rtw_dev *rtwdev);
+diff --git a/drivers/net/wireless/realtek/rtw88/rtw8812a.c b/drivers/net/wireless/realtek/rtw88/rtw8812a.c
+index 2078eb6..781b66c 100644
+--- a/drivers/net/wireless/realtek/rtw88/rtw8812a.c
++++ b/drivers/net/wireless/realtek/rtw88/rtw8812a.c
+@@ -929,7 +929,7 @@ static const struct rtw_chip_ops rtw8812a_ops = {
+ 	.set_ampdu_factor	= NULL,
+ 	.false_alarm_statistics	= rtw88xxa_false_alarm_statistics,
+ 	.phy_calibration	= rtw8812a_phy_calibration,
+-	.cck_pd_set		= rtw88xxa_phy_cck_pd_set,
++	.cck_pd_set		= rtw_phy_cck_pd_set,
+ 	.pwr_track		= rtw8812a_pwr_track,
+ 	.config_bfee		= NULL,
+ 	.set_gid_table		= NULL,
+diff --git a/drivers/net/wireless/realtek/rtw88/rtw8821a.c b/drivers/net/wireless/realtek/rtw88/rtw8821a.c
+index 414b77e..87eef24 100644
+--- a/drivers/net/wireless/realtek/rtw88/rtw8821a.c
++++ b/drivers/net/wireless/realtek/rtw88/rtw8821a.c
+@@ -875,7 +875,7 @@ static const struct rtw_chip_ops rtw8821a_ops = {
+ 	.set_ampdu_factor	= NULL,
+ 	.false_alarm_statistics	= rtw88xxa_false_alarm_statistics,
+ 	.phy_calibration	= rtw8821a_phy_calibration,
+-	.cck_pd_set		= rtw88xxa_phy_cck_pd_set,
++	.cck_pd_set		= rtw_phy_cck_pd_set,
+ 	.pwr_track		= rtw8821a_pwr_track,
+ 	.config_bfee		= NULL,
+ 	.set_gid_table		= NULL,
+diff --git a/drivers/net/wireless/realtek/rtw88/rtw88xxa.c b/drivers/net/wireless/realtek/rtw88/rtw88xxa.c
+index 0fa9432..586d593 100644
+--- a/drivers/net/wireless/realtek/rtw88/rtw88xxa.c
++++ b/drivers/net/wireless/realtek/rtw88/rtw88xxa.c
+@@ -1946,44 +1946,6 @@ iqk:
+ }
+ EXPORT_SYMBOL(rtw88xxa_phy_pwrtrack);
+ 
+-void rtw88xxa_phy_cck_pd_set(struct rtw_dev *rtwdev, u8 new_lvl)
+-{
+-	static const u8 pd[CCK_PD_LV_MAX] = {0x40, 0x83, 0xcd, 0xdd, 0xed};
+-	struct rtw_dm_info *dm_info = &rtwdev->dm_info;
+-
+-	/* Override rtw_phy_cck_pd_lv_link(). It implements something
+-	 * like type 2/3/4. We need type 1 here.
+-	 */
+-	if (rtw_is_assoc(rtwdev)) {
+-		if (dm_info->min_rssi > 60) {
+-			new_lvl = CCK_PD_LV3;
+-		} else if (dm_info->min_rssi > 35) {
+-			new_lvl = CCK_PD_LV2;
+-		} else if (dm_info->min_rssi > 20) {
+-			if (dm_info->cck_fa_avg > 500)
+-				new_lvl = CCK_PD_LV2;
+-			else if (dm_info->cck_fa_avg < 250)
+-				new_lvl = CCK_PD_LV1;
+-			else
+-				return;
+-		} else {
+-			new_lvl = CCK_PD_LV1;
+-		}
+-	}
+-
+-	rtw_dbg(rtwdev, RTW_DBG_PHY, "lv: (%d) -> (%d)\n",
+-		dm_info->cck_pd_lv[RTW_CHANNEL_WIDTH_20][RF_PATH_A], new_lvl);
+-
+-	if (dm_info->cck_pd_lv[RTW_CHANNEL_WIDTH_20][RF_PATH_A] == new_lvl)
+-		return;
+-
+-	dm_info->cck_fa_avg = CCK_FA_AVG_RESET;
+-	dm_info->cck_pd_lv[RTW_CHANNEL_WIDTH_20][RF_PATH_A] = new_lvl;
+-
+-	rtw_write8(rtwdev, REG_CCK_PD_TH, pd[new_lvl]);
+-}
+-EXPORT_SYMBOL(rtw88xxa_phy_cck_pd_set);
+-
+ MODULE_AUTHOR("Realtek Corporation");
+ MODULE_DESCRIPTION("Realtek 802.11ac wireless 8821a/8811a/8812a common code");
+ MODULE_LICENSE("Dual BSD/GPL");
+diff --git a/drivers/net/wireless/realtek/rtw88/rtw88xxa.h b/drivers/net/wireless/realtek/rtw88/rtw88xxa.h
+index 09a45c1..d9c8db5 100644
+--- a/drivers/net/wireless/realtek/rtw88/rtw88xxa.h
++++ b/drivers/net/wireless/realtek/rtw88/rtw88xxa.h
+@@ -170,6 +170,5 @@ bool rtw88xxa_iqk_finish(int average, int threshold,
+ void rtw88xxa_phy_pwrtrack(struct rtw_dev *rtwdev,
+ 			   void (*do_lck)(struct rtw_dev *rtwdev),
+ 			   void (*do_iqk)(struct rtw_dev *rtwdev));
+-void rtw88xxa_phy_cck_pd_set(struct rtw_dev *rtwdev, u8 new_lvl);
+ 
+ #endif

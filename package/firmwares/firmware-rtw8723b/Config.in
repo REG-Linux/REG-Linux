@@ -1,0 +1,5 @@
+config BR2_PACKAGE_FIRMWARE_RTW8723B
+	bool "firmware-rtw8723b"
+	help
+	  Realtek RTL8723BS Wi-Fi firmware for the rtw88 driver (Tinker
+	  Board), from linux-firmware.

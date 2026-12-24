@@ -1,3 +1,13 @@
+From: Demetris Ierokipides <ierokipides.dem@gmail.com>
+Subject: [PATCH] linux RK3288 1.8GHz and boost
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/a63ef6e4baef
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit a63ef6e4ba (2022-10-02), which added it;
+ the current version first appears in REG history commit a6d0fc9bd4
+ (2024-06-29, Romain TISSERAND)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/arch/arm/boot/dts/rockchip/rk3288.dtsi b/arch/arm/boot/dts/rockchip/rk3288.dtsi
 index 58bd91539..9c0dac199 100644
 --- a/arch/arm/boot/dts/rockchip/rk3288.dtsi
