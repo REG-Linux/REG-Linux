@@ -86,6 +86,9 @@ echo "Running build-fip.sh ${FIP_TARGET}"
 ./build-fip.sh "${FIP_TARGET}" "${UBOOT_SRC}/u-boot.bin" "${RESULT_DIR}/"
 popd >/dev/null
 
-if [ -f "${RESULT_DIR}/u-boot.bin" ]; then
+# Some FIP Makefiles (odroid-c2) build a real SD image themselves: the
+# Hardkernel BL1 in front of the signed U-Boot. Only fall back to the plain
+# u-boot.bin when they did not.
+if [ -f "${RESULT_DIR}/u-boot.bin" ] && [ ! -f "${RESULT_DIR}/u-boot.bin.sd.bin" ]; then
     cp "${RESULT_DIR}/u-boot.bin" "${RESULT_DIR}/u-boot.bin.sd.bin"
 fi

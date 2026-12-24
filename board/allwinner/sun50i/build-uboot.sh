@@ -5,7 +5,7 @@ usage() {
     cat <<EOF
 Usage: $0 HOST_DIR BOARD_DIR BINARIES_DIR IMAGES_DIR UBOOT_DEFCONFIG UBOOT_TARGET
 
-Compiles U-Boot 2025.01 for an Allwinner sun50i (H5/H6) board, rebuilds ARM
+Compiles U-Boot for an Allwinner sun50i (H5/H6) board, rebuilds ARM
 Trusted Firmware for the matching SoC, and stages u-boot-sunxi-with-spl.bin
 under \${IMAGES_DIR}/uboot-\${UBOOT_TARGET}/.
 EOF
@@ -30,12 +30,22 @@ SOC_NAME="$(basename "${SOC_DIR}")"
 BOARD_NAME="$(basename "${BOARD_DIR}")"
 
 default_atf_platform=""
+UBOOT_VERSION=2026.10
+ATF_VERSION="lts-v2.14.11"
+SOC_PATCH_DIR="${SOC_DIR}/uboot_patches"
 case "${BOARD_NAME}" in
     orangepi-3|orangepi-3-lts|orangepi-one-plus)
         default_atf_platform="sun50i_h6"
         ;;
-    orangepi-pc2|tritium-h5)
+    orangepi-pc2)
         default_atf_platform="sun50i_a64"
+        ;;
+    tritium-h5)
+        # Validated with these versions: stay on them.
+        default_atf_platform="sun50i_a64"
+        UBOOT_VERSION=2025.01
+        ATF_VERSION="lts-v2.10.12"
+        SOC_PATCH_DIR="${SOC_DIR}/patches/u-boot"
         ;;
 esac
 
@@ -44,19 +54,19 @@ if [ -z "${UBOOT_ATF_PLATFORM:-}" ] && [ -z "${default_atf_platform}" ]; then
     exit 1
 fi
 
-readonly UBOOT_VERSION=2025.01
+readonly UBOOT_VERSION
 readonly TOOLCHAIN_PREFIX="${HOST_DIR}/bin/aarch64-buildroot-linux-musl-"
 readonly BUILDROOT_DIR="${BR2_EXTERNAL_REGLINUX_PATH}/buildroot"
 
 readonly ATF_GIT_URL="https://git.trustedfirmware.org/TF-A/trusted-firmware-a.git"
-readonly ATF_VERSION="lts-v2.10.12"
+readonly ATF_VERSION
 readonly ATF_PLATFORM="${UBOOT_ATF_PLATFORM:-${default_atf_platform}}"
 readonly ATF_ARCH="${UBOOT_ATF_ARCH:-aarch64}"
 readonly ATF_BUILD_VARIANT="${UBOOT_ATF_VARIANT:-release}"
 readonly ATF_BUILD_TARGET="${UBOOT_ATF_TARGET:-bl31}"
 readonly ATF_PATCH_DIR="${UBOOT_ATF_PATCH_DIR:-${SOC_DIR}/patches/arm-trusted-firmware}"
 
-echo "Using ATF platform: ${ATF_PLATFORM}"
+echo "Using U-Boot ${UBOOT_VERSION}, TF-A ${ATF_VERSION}, ATF platform ${ATF_PLATFORM}"
 
 if [ ! -x "${TOOLCHAIN_PREFIX}gcc" ]; then
     echo "ERROR: ${TOOLCHAIN_PREFIX}gcc is missing; run a full Buildroot build first." >&2
@@ -82,7 +92,12 @@ if [ ! -f "${TARBALL}" ]; then
 fi
 
 if [ ! -d "${SOURCE_CACHE}" ]; then
-    tar -xjf "${TARBALL}" -C "${CACHE_DIR}"
+    # The top directory is u-boot-VERSION or u-boot-vVERSION depending on the
+    # mirror; strip it.
+    rm -rf "${SOURCE_CACHE}.tmp"
+    mkdir -p "${SOURCE_CACHE}.tmp"
+    tar -xjf "${TARBALL}" -C "${SOURCE_CACHE}.tmp" --strip-components=1
+    mv "${SOURCE_CACHE}.tmp" "${SOURCE_CACHE}"
 fi
 
 WORK_DIR="$(pwd)"
@@ -142,7 +157,7 @@ cp -a "${SOURCE_CACHE}" "${UBOOT_SRC}"
 
 UBOOT_APPLY_PATCHES="${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/uboot-apply-patches.sh"
 
-COMMON_PATCH_DIR="${SOC_DIR}/patches/u-boot"
+COMMON_PATCH_DIR="${SOC_PATCH_DIR}"
 BOARD_PATCH_DIR="${BOARD_DIR}/patches/uboot"
 
 "${UBOOT_APPLY_PATCHES}" "${UBOOT_SRC}" "${BR2_EXTERNAL_REGLINUX_PATH}/board/reglinux/uboot_patches/silence-serial-logs" "${COMMON_PATCH_DIR}"

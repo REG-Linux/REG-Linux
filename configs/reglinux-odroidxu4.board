@@ -20,7 +20,7 @@ BR2_KERNEL_HEADERS_7_3=y
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_VERSION=y
 BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="7.3.6"
-BR2_LINUX_KERNEL_PATCH="$(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/arm $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/limit-1080p $(BR2_EXTERNAL_REGLINUX_PATH)/board/samsung/exynos5422/linux_patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/sinden-v2 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/battery-quirks $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/usbhid-quirks $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/wiimote"
+BR2_LINUX_KERNEL_PATCH="$(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/limit-1080p $(BR2_EXTERNAL_REGLINUX_PATH)/board/samsung/exynos5422/linux_patches $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/sinden-v2 $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/battery-quirks $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/usbhid-quirks $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/wiimote $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/xpad-gip-announce $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/typec-altmode-desc-zero $(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux_patches/clk-post-after-pre"
 BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
 BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(BR2_EXTERNAL_REGLINUX_PATH)/board/samsung/exynos5422/linux-exynos5422-defconfig.config"
 BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_REGLINUX_PATH)/board/reglinux/linux-defconfig-reglinux.config"
@@ -51,6 +51,9 @@ BR2_TARGET_UBOOT_NEEDS_DTC=y
 # Firmware
 BR2_PACKAGE_LINUX_FIRMWARE=y
 BR2_PACKAGE_LINUX_FIRMWARE_MFC_V8=y
+BR2_PACKAGE_LINUX_FIRMWARE_RTL_815X=y
 
 # Filesystem
 BR2_TARGET_ROOTFS_CPIO_LZ4=y
+# Default dracut config, plus the ethernet firmware
+BR2_TARGET_ROOTFS_CPIO_DRACUT_CONF_FILES="fs/cpio/dracut.conf $(BR2_EXTERNAL_REGLINUX_PATH)/board/samsung/exynos5422/dracut-firmware.conf"
