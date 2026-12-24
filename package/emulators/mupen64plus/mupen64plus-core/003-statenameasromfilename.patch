@@ -5,6 +5,7 @@ Link: https://github.com/batocera-linux/batocera.linux/commit/7f7aa3abb2
 [romain.tisserand@gmail.com: the patch had no author line; From: is the
  author of batocera.linux commit 7f7aa3abb2 (2022-04-07), which first
  added it]
+[cjom@reglinux.org: include screenshot.h where it is used]
 Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
 diff --git a/src/api/frontend.c b/src/api/frontend.c
@@ -61,7 +62,15 @@ diff --git a/src/main/savestates.c b/src/main/savestates.c
 index bf3926d..5a957c3 100644
 --- a/src/main/savestates.c
 +++ b/src/main/savestates.c
-@@ -86,6 +86,12 @@ static char *savestates_generate_path(savestates_type type)
+@@ -49,6 +49,7 @@
+ #include "plugin/plugin.h"
+ #include "rom.h"
+ #include "savestates.h"
++#include "screenshot.h"
+ #include "util.h"
+ #include "workqueue.h"
+ 
+@@ -86,6 +87,12 @@ static char *savestates_generate_path(savestates_type type)
      }
      else /* Use the selected savestate slot */
      {
@@ -74,7 +83,7 @@ index bf3926d..5a957c3 100644
          char *filepath;
          size_t size = 0;
  
-@@ -93,7 +99,7 @@ static char *savestates_generate_path(savestates_type type)
+@@ -93,7 +100,7 @@ static char *savestates_generate_path(savestates_type type)
          {
              case savestates_type_m64p:
                  /* check if old file path exists, if it does then use that */
@@ -83,7 +92,7 @@ index bf3926d..5a957c3 100644
                  if (get_file_size(filepath, &size) != file_ok || size == 0)
                  {
                      /* else use new path */
-@@ -101,10 +107,10 @@ static char *savestates_generate_path(savestates_type type)
+@@ -101,10 +108,10 @@ static char *savestates_generate_path(savestates_type type)
                  }
                  break;
              case savestates_type_pj64_zip:
@@ -96,7 +105,7 @@ index bf3926d..5a957c3 100644
                  break;
              default:
                  filepath = NULL;
-@@ -2156,6 +2162,7 @@ int savestates_save(void)
+@@ -2156,6 +2163,7 @@ int savestates_save(void)
      char *filepath;
      int ret = 0;
      const struct device* dev = &g_dev;
@@ -104,7 +113,7 @@ index bf3926d..5a957c3 100644
  
      /* Can only save PJ64 savestates on VI / COMPARE interrupt.
         Otherwise try again in a little while. */
-@@ -2195,6 +2198,9 @@
+@@ -2195,6 +2199,9 @@
              case savestates_type_pj64_unc: ret = savestates_save_pj64_unc(dev, filepath); break;
              default: ret = 0; StateChanged(M64CORE_STATE_SAVECOMPLETE, ret); break;
          }
@@ -118,7 +127,15 @@ diff --git a/src/main/screenshot.c b/src/main/screenshot.c
 index a831571..12a184b 100644
 --- a/src/main/screenshot.c
 +++ b/src/main/screenshot.c
-@@ -227,6 +227,12 @@ void TakeScreenshot(int iFrameNumber)
+@@ -34,6 +34,7 @@
+ #include "api/m64p_types.h"
+ #include "main/main.h"
+ #include "main/rom.h"
++#include "main/screenshot.h"
+ #include "main/util.h"
+ #include "osal/files.h"
+ #include "osal/preproc.h"
+@@ -227,6 +228,12 @@ void TakeScreenshot(int iFrameNumber)
          return;
      }
  
@@ -131,7 +148,7 @@ index a831571..12a184b 100644
      // get the width and height
      int width = 640;
      int height = 480;
-@@ -237,7 +243,6 @@ void TakeScreenshot(int iFrameNumber)
+@@ -237,7 +244,6 @@ void TakeScreenshot(int iFrameNumber)
      if (pucFrame == NULL)
      {
          StateChanged(M64CORE_SCREENSHOT_CAPTURED, 0);
@@ -139,7 +156,7 @@ index a831571..12a184b 100644
          return;
      }
  
-@@ -248,7 +253,6 @@ void TakeScreenshot(int iFrameNumber)
+@@ -248,7 +254,6 @@ void TakeScreenshot(int iFrameNumber)
      int rval = SaveRGBBufferToFile(filename, pucFrame, width, height, width * 3);
      // free the memory
      free(pucFrame);

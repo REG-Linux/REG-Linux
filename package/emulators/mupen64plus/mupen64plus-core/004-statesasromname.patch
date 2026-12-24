@@ -5,13 +5,22 @@ Link: https://github.com/batocera-linux/batocera.linux/commit/bf684af81e
 [romain.tisserand@gmail.com: the patch had no author line; From: is the
  author of batocera.linux commit bf684af81e (2023-07-08), which first
  added it]
+[cjom@reglinux.org: include libgen.h, basename() was undeclared and its
+ result was cut to 32 bits on musl]
 Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
 diff --git a/src/main/main.c b/src/main/main.c
-index 487d288..49e255d 100644
 --- a/src/main/main.c
 +++ b/src/main/main.c
-@@ -169,6 +169,18 @@ static char *get_save_filename(void)
+@@ -34,6 +34,7 @@
+ #include <stddef.h>
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <libgen.h>
+ #include <string.h>
+ 
+ #define M64P_CORE_PROTOTYPES 1
+@@ -169,6 +170,18 @@
  
      if (format == 0) {
          snprintf(filename, 256, "%s", ROM_PARAMS.headername);
