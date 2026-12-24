@@ -57,9 +57,9 @@ Adjust partition sizes here if you need a different boot/userdata ratio; `genima
 
 `linux_patches/` holds the patch series applied on top of the kernel. Highlights include:
 
-- input/gamepad support (`gameforce-joypad`, generic joypad drivers, RGB20S/XU10 patches, Odroid Go2/Go3 patches)
+- input/gamepad support: every handheld, GameForce Chi included, uses the shared `adc-gamepad` driver from `board/reglinux/linux_patches/joypad`
 - Rockchip-specific DT offsets and display fixes (`gameforce-dts`, `panel-r36s`, `batlexp-g350-dts`, etc.)
-- RK817 battery and RTC handling (`rk817-*.patch`, `rocknix` series)
+- RK817 battery node rename, from the shared `rk817-battery-name` folder in `board/reglinux/linux_patches`
 - DMC driver tuning and GPU governor tweaks (`dmc-driver`, `dmc-fdi-devfreq-px30`)
 - Wi-Fi/input driver updates for esp8089 and other clones
 

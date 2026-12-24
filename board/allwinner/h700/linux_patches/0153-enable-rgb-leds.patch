@@ -4,25 +4,25 @@ Date: Mon, 20 Jan 2025 12:23:51 +0100
 Subject: [PATCH] enable uart5
 
 ---
- .../allwinner/sun50i-h700-anbernic-rg35xx-2024.dts |  9 ++++++++-
- .../allwinner/sun50i-h700-anbernic-rg40xx-h.dts    | 14 ++++++++++++++
- .../allwinner/sun50i-h700-anbernic-rg40xx-v.dts    | 14 ++++++++++++++
- .../allwinner/sun50i-h700-anbernic-rgcubexx.dts    | 14 ++++++++++++++
+ .../dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts     |  9 ++++++++-
+ .../boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts   | 14 ++++++++++++++
+ .../boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-v.dts   | 14 ++++++++++++++
+ .../boot/dts/allwinner/sun50i-h700-anbernic-rgcubexx.dts   | 14 ++++++++++++++
  4 files changed, 50 insertions(+), 1 deletion(-)
 
 diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
-index 7d89c5a19..6988f3ce4 100644
+index 1b97c708a..731eae619 100644
 --- a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
-@@ -23,6 +23,7 @@ aliases {
+@@ -22,6 +22,7 @@ aliases {
  		mmc1 = &mmc2;
  		mmc2 = &mmc1;
  		serial0 = &uart0;
 +		serial1 = &uart5;
  	};
  
- 	battery: battery {
-@@ -225,7 +226,7 @@ button-vol-down {
+ 	backlight: backlight {
+@@ -196,7 +197,7 @@ button-vol-down {
  		};
  	};
  
@@ -31,7 +31,7 @@ index 7d89c5a19..6988f3ce4 100644
  		compatible = "gpio-leds";
  
  		led-0 {
-@@ -442,6 +443,12 @@ joy_mux_pin: joy-mux-pin {
+@@ -413,6 +414,12 @@ joy_mux_pin: joy-mux-pin {
  		pins = "PI0";
  		function = "gpio_out";
  	};
@@ -45,10 +45,10 @@ index 7d89c5a19..6988f3ce4 100644
  
  &gpadc {
 diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts
-index 0686b983d..71258c263 100644
+index aeb718af7..5499ab719 100644
 --- a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts
-@@ -19,6 +19,20 @@ &joypad {
+@@ -16,6 +16,20 @@ &joypad {
  	pinctrl-0 = <&joy_mux_pin>, <&pwm3_pin>;
  };
  
@@ -67,13 +67,13 @@ index 0686b983d..71258c263 100644
 +};
 +
  &panel {
- 	compatible = "anbernic,rg40xx-panel";
+ 	compatible = "anbernic,rg40xx-panel", "panel-mipi-dpi-spi";
  };
 diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-v.dts b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-v.dts
-index 79dc542af..1d109ca8c 100644
+index 992d9d63e..281dfc7ce 100644
 --- a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-v.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-v.dts
-@@ -17,6 +17,20 @@ &joypad {
+@@ -16,6 +16,20 @@ &joypad {
  	pinctrl-0 = <&joy_mux_pin>, <&pwm3_pin>;
  };
  
@@ -92,13 +92,13 @@ index 79dc542af..1d109ca8c 100644
 +};
 +
  &panel {
- 	compatible = "anbernic,rg40xx-panel";
+ 	compatible = "anbernic,rg40xx-panel", "panel-mipi-dpi-spi";
  };
 diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rgcubexx.dts b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rgcubexx.dts
-index 98f44cb48..b92412284 100644
+index e6afd2601..bdca5d2cd 100644
 --- a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rgcubexx.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rgcubexx.dts
-@@ -20,6 +20,20 @@ &joypad {
+@@ -17,6 +17,20 @@ &joypad {
  	pinctrl-0 = <&joy_mux_pin>, <&pwm3_pin>;
  };
  
@@ -119,6 +119,3 @@ index 98f44cb48..b92412284 100644
  &reg_lcd {
  	regulator-min-microvolt = <2800000>;
  	regulator-max-microvolt = <2800000>;
--- 
-2.47.1
-

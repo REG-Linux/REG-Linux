@@ -4,6 +4,9 @@ Date: Mon, 9 Jun 2025 10:46:02 +0800
 Subject: drm/msm/dpu: Add missing caps and blocks to sc7280 catalog
 
 This enables 4K@30 via DisplayPort.
+[romain.tisserand@gmail.com: refreshed for Linux 6.18.48 (REG commit
+ 163d304732); the sc7280_merge_3d table is no longer added]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
  drivers/gpu/drm/msm/disp/dpu1/catalog/dpu_7_2_sc7280.h | 28 ++++++++--
  1 file changed, 23 insertions(+), 5 deletions(-)
@@ -33,7 +36,7 @@ index 111111111111..222222222222 100644
  	},
  };
  
-@@ -128,29 +131,42 @@ static const struct dpu_pingpong_cfg sc7280_pp[] = {
+@@ -126,13 +126,13 @@
  		.name = "pingpong_0", .id = PINGPONG_0,
  		.base = 0x69000, .len = 0,
  		.sblk = &sc7280_pp_sblk,
@@ -49,34 +52,21 @@ index 111111111111..222222222222 100644
  		.intr_done = DPU_IRQ_IDX(MDP_SSPP_TOP0_INTR, 9),
  	}, {
  		.name = "pingpong_2", .id = PINGPONG_2,
- 		.base = 0x6b000, .len = 0,
- 		.sblk = &sc7280_pp_sblk,
--		.merge_3d = 0,
-+		.merge_3d = MERGE_3D_1,
- 		.intr_done = DPU_IRQ_IDX(MDP_SSPP_TOP0_INTR, 10),
- 	}, {
- 		.name = "pingpong_3", .id = PINGPONG_3,
- 		.base = 0x6c000, .len = 0,
- 		.sblk = &sc7280_pp_sblk,
--		.merge_3d = 0,
-+		.merge_3d = MERGE_3D_1,
- 		.intr_done = DPU_IRQ_IDX(MDP_SSPP_TOP0_INTR, 11),
- 	},
- };
+@@ -151,8 +151,14 @@
  
-+static const struct dpu_merge_3d_cfg sc7280_merge_3d[] = {
-+	{
+ static const struct dpu_merge_3d_cfg sc7280_merge_3d[] = {
+ 	{
 +		.name = "merge_3d_0", .id = MERGE_3D_0,
 +		.base = 0x4e000, .len = 0x8,
 +	}, {
-+		.name = "merge_3d_1", .id = MERGE_3D_1,
-+		.base = 0x4f000, .len = 0x8,
+ 		.name = "merge_3d_1", .id = MERGE_3D_1,
+ 		.base = 0x4f000, .len = 0x8,
 +	}, {
 +		.name = "merge_3d_2", .id = MERGE_3D_2,
 +		.base = 0x50000, .len = 0x8,
-+	},
-+};
-+
+ 	},
+ };
+ 
  /* NOTE: sc7280 only has one DSC hard slice encoder */
  static const struct dpu_dsc_cfg sc7280_dsc[] = {
  	{
@@ -91,4 +81,4 @@ index 111111111111..222222222222 100644
  	.intf_count = ARRAY_SIZE(sc7280_intf),
 -- 
 Armbian
-
+ 

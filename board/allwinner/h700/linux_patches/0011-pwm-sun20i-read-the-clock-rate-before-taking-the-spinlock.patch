@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kdog <12409537+cdeletre@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 22:20:31 -0500
+Subject: [PATCH] pwm: sun20i: read the clock rate before taking the spinlock
+
+sun20i_pwm_apply() called clk_get_rate() under ctrl_lock. clk_get_rate()
+takes the clk prepare mutex, so when that mutex was contended the
+backlight write slept with the spinlock held: "BUG: scheduling while
+atomic" in brightness_store -> pwm_backlight_update_status ->
+sun20i_pwm_apply -> clk_get_rate -> clk_prepare_lock, after which the
+system stopped taking input (seen on an RG40XX H while changing the
+brightness).
+
+Read the rate before taking the lock. The register writes stay under
+ctrl_lock, and the PWM core already serializes .apply() for this
+non-atomic chip.
+
+Signed-off-by: Kdog <12409537+cdeletre@users.noreply.github.com>
+---
+ drivers/pwm/pwm-sun20i.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/pwm/pwm-sun20i.c b/drivers/pwm/pwm-sun20i.c
+index 1c4ddaa..637dac0 100644
+--- a/drivers/pwm/pwm-sun20i.c
++++ b/drivers/pwm/pwm-sun20i.c
+@@ -222,15 +222,15 @@ static inline unsigned long sun20i_pwm_find_prescale_k(unsigned long long ent_cy
+ static int sun20i_pwm_apply(struct pwm_chip *chip, struct pwm_device *pwm, const struct pwm_state *state)
+ {
+ 	struct sun20i_pwm_chip *sun20i_chip = to_sun20i_pwm_chip(chip);
+-	u64 clk_rate;
++	unsigned int idx = pwm->hwpwm / 2;
++	/* clk_get_rate() takes the clk prepare mutex: never under ctrl_lock */
++	u64 clk_rate = sun20i_pwm_get_clock_rate(sun20i_chip, sun20i_chip->clk_src[idx]);
+ 	u32 ctrl;
+ 
+ 	spin_lock(&sun20i_chip->ctrl_lock);
+ 
+ 	// Period and Duty cycle
+ 	if (state->duty_cycle != pwm->state.duty_cycle || state->period != pwm->state.period) {
+-		unsigned int idx = pwm->hwpwm / 2;
+-		clk_rate = sun20i_pwm_get_clock_rate(sun20i_chip, sun20i_chip->clk_src[idx]);
+ 		unsigned long div_m = 1U << sun20i_chip->div_m_shift[idx];
+ 		unsigned long long ent_cycle = DIV_ROUND_CLOSEST(state->period * clk_rate, NSEC_PER_SEC * div_m);
+ 		unsigned long long act_cycle = min(DIV_ROUND_CLOSEST(state->duty_cycle * clk_rate, NSEC_PER_SEC * div_m), ent_cycle);
+-- 
+2.56.1
+

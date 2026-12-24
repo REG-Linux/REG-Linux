@@ -1,8 +1,17 @@
+From: Juliano Dorigão <jdorigao@gmail.com>
+Subject: [PATCH] arm64: dts: rockchip: gameforce-chi: gamepad
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 42bdabfda5 (2024-11-23), which added it. REG moved
+ the gamepad to adc-gamepad in commits 1f16e5e33c and 16ee74ea62]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+
 diff --git a/arch/arm64/boot/dts/rockchip/rk3326-gameforce-chi.dts b/arch/arm64/boot/dts/rockchip/rk3326-gameforce-chi.dts
-index 579261b3a..1c83be858 100644
+index 4d30608..24f7fd5 100644
 --- a/arch/arm64/boot/dts/rockchip/rk3326-gameforce-chi.dts
 +++ b/arch/arm64/boot/dts/rockchip/rk3326-gameforce-chi.dts
-@@ -24,35 +24,8 @@ chosen {
+@@ -24,51 +24,6 @@
  		stdout-path = "serial2:115200n8";
  	};
  
@@ -31,23 +40,38 @@ index 579261b3a..1c83be858 100644
 -		};
 -	};
 -
- 	adc_keys: adc-keys {
+-	adc_keys: adc-keys {
 -		compatible = "adc-keys";
 -		io-channels = <&saradc 2>;
 -		io-channel-names = "buttons";
-+		compatible = "volume-keys";
- 		keyup-threshold-microvolt = <1800000>;
- 		poll-interval = <60>;
- 
-@@ -127,99 +100,114 @@ chg_led: led-4 {
+-		keyup-threshold-microvolt = <1800000>;
+-		poll-interval = <60>;
+-
+-		button-1 {
+-			label = "HAPPY1";
+-			linux,code = <BTN_TRIGGER_HAPPY1>;
+-			press-threshold-microvolt = <15000>;
+-		};
+-
+-		button-2 {
+-			label = "HAPPY2";
+-			linux,code = <BTN_TRIGGER_HAPPY2>;
+-			press-threshold-microvolt = <300000>;
+-		};
+-	};
+-
+ 	backlight: backlight {
+ 		compatible = "pwm-backlight";
+ 		power-supply = <&vcc_bl>;
+@@ -127,99 +82,145 @@
  
  	};
  
 -	gpio_keys: gpio-keys {
 -		compatible = "gpio-keys";
 -		pinctrl-0 = <&btn_pins_ctrl>;
-+	joypad: gameforce-gamepad {
-+		compatible = "gameforce-gamepad";
++	joypad: gamepad {
++		compatible = "adc-gamepad";
  		pinctrl-names = "default";
 +		pinctrl-0 = <&btn_pins_ctrl>;
  
@@ -55,33 +79,63 @@ index 579261b3a..1c83be858 100644
 -			gpios = <&gpio2 RK_PB0 GPIO_ACTIVE_LOW>;
 -			label = "EAST";
 -			linux,code = <BTN_EAST>;
--		};
-+		io-channel-names = "joy_x", "joy_y", "volume-buttons";
-+		io-channels = <&saradc 0>, <&saradc 1>, <&saradc 2>;
++		/* the identity of the gameforce_gamepad driver this replaces */
++		gamepad-name = "gameforce_gamepad";
++		gamepad-vendor = <0x0003>;
++		gamepad-product = <0x0003>;
++		gamepad-version = <0x0302>;
++
++		io-channel-names = "joy_x", "joy_y";
++		io-channels = <&saradc 0>, <&saradc 1>;
++		adc-processed;
++		adc-scale = <2>;
++		axis-codes = <ABS_X ABS_Y>;
++		axis-inverted = <ABS_Y>;
++		abs-range = <(-900) 899>;
++		abs-fuzz = <32>;
++		abs-flat = <32>;
++		deadzone = <20>;
++		poll-interval = <10>;
++
++		/* the left and right pwm-vibrator motors, as strong and weak */
++		pwms = <&pwm4 0 25000 0>, <&pwm5 0 25000 0>;
++		pwm-names = "strong", "weak";
++
++		/*
++		 * Two keys on a noisy SARADC ladder: only steady readings count,
++		 * transitional ones keep the previous state.
++		 */
++		button-happy1 {
++			io-channels = <&saradc 2>;
++			keyup-threshold-microvolt = <1800000>;
++			keyup-min-microvolt = <1700000>;
++			press-threshold-microvolt = <15000>;
++			press-range-microvolt = <0 157000>;
++			label = "HAPPY1";
++			linux,code = <BTN_TRIGGER_HAPPY1>;
+ 		};
  
 -		button-b {
 -			gpios = <&gpio2 RK_PB1 GPIO_ACTIVE_LOW>;
 -			label = "SOUTH";
 -			linux,code = <BTN_SOUTH>;
-+		button-adc-count = <2>;
-+		button-adc-scale = <2>;
-+		button-adc-deadzone = <20>;
-+
-+		button-adc-x-range = <1800>;
-+		button-adc-y-range = <1800>;
-+
-+		button-adc-fuzz = <32>;
-+		button-adc-flat = <32>;
-+
-+		poll-interval = <10>;
-+
++		button-happy2 {
++			io-channels = <&saradc 2>;
++			keyup-threshold-microvolt = <1800000>;
++			keyup-min-microvolt = <1700000>;
++			press-threshold-microvolt = <300000>;
++			press-range-microvolt = <300000 320000>;
++			label = "HAPPY2";
++			linux,code = <BTN_TRIGGER_HAPPY2>;
+ 		};
+ 
+-		button-down {
 +		button-sw1 {
 +			gpios = <&gpio1 RK_PB4 GPIO_ACTIVE_LOW>;
 +			label = "DPAD-UP";
 +			linux,code = <BTN_DPAD_UP>;
- 		};
- 
--		button-down {
++		};
++
 +		button-sw2 {
  			gpios = <&gpio1 RK_PB5 GPIO_ACTIVE_LOW>;
  			label = "DPAD-DOWN";
@@ -211,3 +265,22 @@ index 579261b3a..1c83be858 100644
  		};
  	};
  
+@@ -270,18 +271,6 @@
+ 		};
+ 	};
+ 
+-	vibrator_left: pwm-vibrator-l {
+-		compatible = "pwm-vibrator";
+-		pwm-names = "enable";
+-		pwms = <&pwm4 0 25000 0>;
+-	};
+-
+-	vibrator_right: pwm-vibrator-r {
+-		compatible = "pwm-vibrator";
+-		pwm-names = "enable";
+-		pwms = <&pwm5 0 25000 0>;
+-	};
+-
+ 	sdio_pwrseq: sdio-pwrseq {
+ 		compatible = "mmc-pwrseq-simple";
+ 		clocks = <&rk817 1>;

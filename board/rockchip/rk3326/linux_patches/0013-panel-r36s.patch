@@ -1,3 +1,15 @@
+From: Oendaril <oendaril@Bepo.bepo.virtualbox.org>
+Subject: [PATCH] drm/panel: st7703: add the R36S panel
+
+Link: https://github.com/ROCKNIX/distribution-old/commit/15fc28378c2f
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of ROCKNIX (distribution-old) commit 15fc28378c (2024-01-21), which
+ added the R36S panel to its 001-panel-updates.patch; the current version
+ follows ROCKNIX (distribution-old) commit 9cb799606a (2024-10-19,
+ spycat88). REG added it in commit 13080bb2aa with generic writes in place
+ of the DCS writes]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/drivers/gpu/drm/panel/panel-sitronix-st7703.c	2025-07-27 23:26:38.000000000 +0200
 +++ b/drivers/gpu/drm/panel/panel-sitronix-st7703.c	2025-08-17 23:45:23.432035633 +0200
 @@ -915,8 +915,100 @@

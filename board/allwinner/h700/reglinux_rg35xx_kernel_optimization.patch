@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] reglinux rg35xx kernel optimization
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit d74ec00db9 (2025-08-14), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- original.config
 +++ optimized.config
 @@ -2,17 +2,9 @@
@@ -652,13 +659,9 @@
  # CONFIG_USB_PEGASUS is not set
 
 -CONFIG_USB_RTL8150=m
-
 -CONFIG_USB_RTL8152=m
-
 +# CONFIG_USB_RTL8150 is not set
-
-+# CONFIG_USB_RTL8152 is not set
-
++CONFIG_USB_RTL8152=m
  # CONFIG_USB_LAN78XX is not set
 
 -CONFIG_USB_USBNET=m
@@ -2588,5 +2591,3 @@
  # CONFIG_RCU_CPU_STALL_CPUTIME is not set
 
  # end of RCU Debugging
-
- 

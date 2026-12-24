@@ -1,262 +1,249 @@
-From a0e931952dc69378bb50fcf673ac94c4fb4fc78c Mon Sep 17 00:00:00 2001
-From: Philippe Simons <simons.philippe@gmail.com>
-Date: Tue, 17 Dec 2024 13:40:16 +0100
-Subject: [PATCH] rg35xx-2024 use rocknix joypad driver
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] rg35xx-2024: use the adc-gamepad driver
 
+Describe the RG35XX-2024 family gamepad with the adc-gamepad driver: the
+analog mux, the buttons and the rumble motor on PWM channel 2 (PH2).
+
+Based on Philippe Simons' ROCKNIX patch "rg35xx-2024 use rocknix joypad
+driver" (2024-12-17), which this replaces; the stick mux
+pins, GPIO buttons and tuning come from it.
+
+Link: https://github.com/ROCKNIX/distribution/blob/2d342567194c/projects/ROCKNIX/devices/H700/patches/linux/0140-rg35xx-2024-use-rocknix-joypad-driver.patch
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
- .../sun50i-h700-anbernic-rg35xx-2024.dts      | 228 +++++++++++-------
- .../sun50i-h700-anbernic-rg35xx-h.dts         |  95 --------
- 2 files changed, 144 insertions(+), 179 deletions(-)
+ .../allwinner/sun50i-h700-anbernic-rg35xx-2024.dts | 198 +++++++++++++--------
+ .../allwinner/sun50i-h700-anbernic-rg35xx-h.dts    |  95 ----------
+ 2 files changed, 121 insertions(+), 172 deletions(-)
 
 diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
-index a8f36c4f1..1c2637d21 100644
+index f103737d9..6a3bd9d12 100644
 --- a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
-@@ -47,111 +47,156 @@ chosen {
- 		stdout-path = "serial0:115200n8";
+@@ -52,111 +52,131 @@ hdmi_con_in: endpoint {
+ 		};
  	};
  
 -	gpio_keys_gamepad: gpio-keys-gamepad {
 -		compatible = "gpio-keys";
-+	joypad: singleadc-joypad {
-+		compatible = "singleadc-joypad";
-+		hw_info = <0x01>;
++	joypad: gamepad {
++		compatible = "adc-gamepad";
++		status = "okay";
++		pinctrl-names = "default";
++		pinctrl-0 = <&joy_mux_pin>, <&pwm2_pin>;
++
++		gamepad-name = "H700 Gamepad";
++		gamepad-vendor = <0x484b>;
++		gamepad-product = <0x14DF>;
++		gamepad-version = <0x0100>;
++
++		/* rumble motor, PWM channel 2 (PH2) */
++		pwms = <&pwm 2 1000000 0>;
++
++		io-channels = <&gpadc 0>;
++		amux-select-gpios = <&pio 8 1 GPIO_ACTIVE_HIGH>, <&pio 8 2 GPIO_ACTIVE_HIGH>;
++		adc-scale = <2>;
++		axis-tuning-positive = <70 70 70 70>;
++		axis-tuning-negative = <70 70 70 70>;
++		abs-fuzz = <32>;
++		abs-flat = <32>;
++		deadzone = <128>;
++
++		poll-interval = <10>;
++
++		sw1 {
++			gpios = <&pio 0 6 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-UP";
++			linux,code = <BTN_DPAD_UP>;
++		};
  
 -		button-a {
 -			label = "Action-Pad A";
 -			gpios = <&pio 0 0 GPIO_ACTIVE_LOW>; /* PA0 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_EAST>;
--		};
-+		joypad-name = "H700 Gamepad";
-+		joypad-product = <0x14DF>;
-+		joypad-revision = <0x0100>;
-+		joypad-vendor = <0x484B>;
++		sw2 {
++			gpios = <&pio 4 0 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-DOWN";
++			linux,code = <BTN_DPAD_DOWN>;
+ 		};
  
 -		button-b {
 -			label = "Action-Pad B";
 -			gpios = <&pio 0 1 GPIO_ACTIVE_LOW>; /* PA1 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_SOUTH>;
--		};
-+		status = "okay";
++		sw3 {
++			gpios = <&pio 0 8 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-LEFT";
++			linux,code = <BTN_DPAD_LEFT>;
+ 		};
  
 -		button-down {
 -			label = "D-Pad Down";
 -			gpios = <&pio 4 0 GPIO_ACTIVE_LOW>; /* PE0 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_DPAD_DOWN>;
--		};
-+		/* gpio pincontrol setup */
-+		pinctrl-names = "default";
-+		pinctrl-0 = <&joy_mux_pin>;
++		sw4 {
++			gpios = <&pio 0 9 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-RIGHT";
++			linux,code = <BTN_DPAD_RIGHT>;
+ 		};
  
 -		button-l1 {
 -			label = "Key L1";
 -			gpios = <&pio 0 10 GPIO_ACTIVE_LOW>; /* PA10 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_TL>;
--		};
-+		/* Analog mux define */
-+		io-channel-names = "amux_adc";
-+		io-channels = <&gpadc 0>;
++		sw5 {
++			gpios = <&pio 0 0 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-A";
++			linux,code = <BTN_EAST>;
+ 		};
  
 -		button-l2 {
 -			label = "Key L2";
 -			gpios = <&pio 0 11 GPIO_ACTIVE_LOW>; /* PA11 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_TL2>;
--		};
-+		/* adc mux channel count */
-+		amux-count = <0>;
-+		/* ABS_RY ABS_RX ABS_Y ABS_X */
-+		amux-channel-mapping = <0 2 1 3>;
++		sw6 {
++			gpios = <&pio 0 1 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-B";
++			linux,code = <BTN_SOUTH>;
+ 		};
  
 -		button-left {
 -			label = "D-Pad left";
 -			gpios = <&pio 0 8 GPIO_ACTIVE_LOW>; /* PA8 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_DPAD_LEFT>;
--		};
-+		/* adc mux select(a,b) gpio */
-+		amux-a-gpios = <&pio 8 1 GPIO_ACTIVE_LOW>;
-+		amux-b-gpios = <&pio 8 2 GPIO_ACTIVE_LOW>;
++		sw7 {
++			gpios = <&pio 0 3 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-X";
++			linux,code = <BTN_NORTH>;
+ 		};
  
 -		button-menu {
 -			label = "Key Menu";
 -			gpios = <&pio 4 3 GPIO_ACTIVE_LOW>; /* PE3 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_MODE>;
--		};
-+		/* adc calculate scale */
-+		button-adc-scale = <2>;
++		sw8 {
++			gpios = <&pio 0 2 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-Y";
++			linux,code = <BTN_WEST>;
+ 		};
  
 -		button-r1 {
 -			label = "Key R1";
 -			gpios = <&pio 0 12 GPIO_ACTIVE_LOW>; /* PA12 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_TR>;
--		};
-+		/* adc deadzone range  */
-+		button-adc-deadzone = <128>;
++		sw9 {
++			gpios = <&pio 0 5 GPIO_ACTIVE_LOW>;
++			label = "BTN_SELECT";
++			linux,code = <BTN_SELECT>;
+ 		};
  
 -		button-r2 {
 -			label = "Key R2";
 -			gpios = <&pio 0 7 GPIO_ACTIVE_LOW>; /* PA7 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_TR2>;
--		};
-+		/*
-+			specifies fuzz value that is used to filter noise from
-+			the event stream.
-+		*/
-+		button-adc-fuzz = <32>;
-+		button-adc-flat = <32>;
-+
-+		/*
-+			Analog Stick data tuning value(precent)
-+			p = positive direction, n = negative direction
-+			report value = (real_adc_data * tuning_value) / 100
-+		*/
-+		abs_x-p-tuning = <70>;
-+		abs_x-n-tuning = <70>;
-+		invert-absx;
-+
-+		abs_y-p-tuning = <70>;
-+		abs_y-n-tuning = <70>;
-+		invert-absy;
-+
-+		abs_rx-p-tuning = <70>;
-+		abs_rx-n-tuning = <70>;
-+
-+		abs_ry-p-tuning = <70>;
-+		abs_ry-n-tuning = <70>;
-+
-+		/* poll device interval (ms), adc read interval */
-+		poll-interval = <10>;
++		sw10 {
++			gpios = <&pio 0 4 GPIO_ACTIVE_LOW>;
++			label = "BTN_START";
++			linux,code = <BTN_START>;
+ 		};
  
 -		button-right {
 -			label = "D-Pad Right";
-+		/* gpio button auto repeat set value : default disable */
-+		/* autorepeat; */
-+
-+		sw1 {
-+			gpios = <&pio 0 6 GPIO_ACTIVE_LOW>; /* PA6 */
-+			label = "GPIO DPAD-UP";
-+			linux,code = <BTN_DPAD_UP>;
-+		};
-+		sw2 {
-+			gpios = <&pio 4 0 GPIO_ACTIVE_LOW>; /* PE0 */
-+			label = "GPIO DPAD-DOWN";
-+			linux,code = <BTN_DPAD_DOWN>;
-+		};
-+		sw3 {
-+			gpios = <&pio 0 8 GPIO_ACTIVE_LOW>; /* PA8 */
-+			label = "GPIO DPAD-LEFT";
-+			linux,code = <BTN_DPAD_LEFT>;
-+		};
-+		sw4 {
- 			gpios = <&pio 0 9 GPIO_ACTIVE_LOW>; /* PA9 */
+-			gpios = <&pio 0 9 GPIO_ACTIVE_LOW>; /* PA9 */
 -			linux,input-type = <EV_KEY>;
-+			label = "GPIO DPAD-RIGHT";
- 			linux,code = <BTN_DPAD_RIGHT>;
+-			linux,code = <BTN_DPAD_RIGHT>;
++		sw11 {
++			gpios = <&pio 4 3 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN_F";
++			linux,code = <BTN_MODE>;
  		};
--
+ 
 -		button-select {
 -			label = "Key Select";
-+		sw5 {
-+			gpios = <&pio 0 0 GPIO_ACTIVE_LOW>; /* PA0 */
-+			label = "GPIO BTN-A";
-+			linux,code = <BTN_EAST>;
-+		};
-+		sw6 {
-+			gpios = <&pio 0 1 GPIO_ACTIVE_LOW>; /* PA1 */
-+			label = "GPIO BTN-B";
-+			linux,code = <BTN_SOUTH>;
-+		};
-+		sw7 {
-+			gpios = <&pio 0 3 GPIO_ACTIVE_LOW>; /* PA2 */
-+			label = "GPIO BTN-X";
-+			linux,code = <BTN_NORTH>;
-+		};
-+		sw8 {
-+			gpios = <&pio 0 2 GPIO_ACTIVE_LOW>; /* PA3 */
-+			label = "GPIO BTN-Y";
-+			linux,code = <BTN_WEST>;
-+		};
-+		sw9 {
- 			gpios = <&pio 0 5 GPIO_ACTIVE_LOW>; /* PA5 */
+-			gpios = <&pio 0 5 GPIO_ACTIVE_LOW>; /* PA5 */
 -			linux,input-type = <EV_KEY>;
-+			label = "BTN_SELECT";
- 			linux,code = <BTN_SELECT>;
+-			linux,code = <BTN_SELECT>;
++		sw12 {
++			gpios = <&pio 4 8 GPIO_ACTIVE_LOW>;
++			label = "BTN_THUMBL";
++			linux,code = <BTN_THUMBL>;
  		};
 -		button-start {
 -			label = "Key Start";
-+		sw10 {
- 			gpios = <&pio 0 4 GPIO_ACTIVE_LOW>; /* PA4 */
+-			gpios = <&pio 0 4 GPIO_ACTIVE_LOW>; /* PA4 */
 -			linux,input-type = <EV_KEY>;
-+			label = "BTN_START";
- 			linux,code = <BTN_START>;
+-			linux,code = <BTN_START>;
++
++		sw13 {
++			gpios = <&pio 4 9 GPIO_ACTIVE_LOW>;
++			label = "BTN_THUMBR";
++			linux,code = <BTN_THUMBR>;
  		};
--
+ 
 -		button-up {
 -			label = "D-Pad Up";
 -			gpios = <&pio 0 6 GPIO_ACTIVE_LOW>; /* PA6 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_DPAD_UP>;
-+		sw11 {
-+			gpios = <&pio 4 3 GPIO_ACTIVE_LOW>; /* PE3 */
-+			label = "GPIO BTN_F";
-+			linux,code = <BTN_MODE>;
++		sw14 {
++			gpios = <&pio 0 12 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN_TR";
++			linux,code = <BTN_TR>;
  		};
--
+ 
 -		button-x {
 -			label = "Action-Pad X";
 -			gpios = <&pio 0 3 GPIO_ACTIVE_LOW>; /* PA3 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_NORTH>;
-+		sw12 {
-+			gpios = <&pio 4 8 GPIO_ACTIVE_LOW>; /* PE8 */
-+			label = "BTN_THUMBL";
-+			linux,code = <BTN_THUMBL>;
++		sw15 {
++			gpios = <&pio 0 7 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN_TR2";
++			linux,code = <BTN_TR2>;
  		};
--
+ 
 -		button-y {
 -			label = "Action Pad Y";
 -			gpios = <&pio 0 2 GPIO_ACTIVE_LOW>; /* PA2 */
 -			linux,input-type = <EV_KEY>;
 -			linux,code = <BTN_WEST>;
-+		sw13 {
-+			gpios = <&pio 4 9 GPIO_ACTIVE_LOW>; /* PE9 */
-+			label = "BTN_THUMBR";
-+			linux,code = <BTN_THUMBR>;
-+		};
-+		sw14 {
-+			gpios = <&pio 0 12 GPIO_ACTIVE_LOW>; /* PA12 */
-+			label = "GPIO BTN_TR";
-+			linux,code = <BTN_TR>;
-+		};
-+		sw15 {
-+			gpios = <&pio 0 7 GPIO_ACTIVE_LOW>; /* PA7 */
-+			label = "GPIO BTN_TR2";
-+			linux,code = <BTN_TR2>;
-+		};
 +		sw16 {
-+			gpios = <&pio 0 10 GPIO_ACTIVE_LOW>; /* PA10 */
++			gpios = <&pio 0 10 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN_TL";
 +			linux,code = <BTN_TL>;
 +		};
++
 +		sw17 {
-+			gpios = <&pio 0 11 GPIO_ACTIVE_LOW>; /* PA11 */
++			gpios = <&pio 0 11 GPIO_ACTIVE_LOW>;
 +			label = "GPIO BTN_TL2";
 +			linux,code = <BTN_TL2>;
  		};
  	};
  
-@@ -351,6 +396,21 @@ lcd_backlight_pin: pwm0-pin {
+@@ -369,6 +386,33 @@ lcd_backlight_pin: pwm0-pin {
  		pins = "PD28";
  		function = "pwm0";
  	};
++
++	/omit-if-no-ref/
++	pwm2_pin: pwm2-pin {
++		pins = "PH2";
++		function = "pwm2";
++	};
++
++	/omit-if-no-ref/
++	pwm3_pin: pwm3-pin {
++		pins = "PI13";
++		function = "pwm3";
++	};
 +
 +	joy_mux_pin: joy-mux-pin {
 +		pins = "PI0";
@@ -276,7 +263,7 @@ index a8f36c4f1..1c2637d21 100644
  
  &r_i2c {
 diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts
-index bef4d1074..83bdbeef6 100644
+index 9e5bd7249..6df77e92c 100644
 --- a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts
 @@ -10,68 +10,6 @@ / {
@@ -348,7 +335,7 @@ index bef4d1074..83bdbeef6 100644
  	reg_vcc3v8_usb: regulator-vcc3v8-usb {
  		compatible = "regulator-fixed";
  		enable-active-high;
-@@ -92,32 +30,6 @@ reg_vcc5v0_usb: regulator-vcc5v0-usb {
+@@ -111,32 +49,6 @@ reg_usb1_vbus: regulator-usb1-vbus {
  	};
  };
  
@@ -381,7 +368,7 @@ index bef4d1074..83bdbeef6 100644
  &ehci1 {
  	status = "okay";
  };
-@@ -126,13 +38,6 @@ &ohci1 {
+@@ -145,13 +57,6 @@ &ohci1 {
  	status = "okay";
  };
  
@@ -395,6 +382,3 @@ index bef4d1074..83bdbeef6 100644
  &usbphy {
  	usb1_vbus-supply = <&reg_vcc5v0_usb>;
  };
--- 
-2.47.1
-

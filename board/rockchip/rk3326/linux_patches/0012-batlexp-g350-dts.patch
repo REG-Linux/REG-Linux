@@ -1,7 +1,28 @@
-diff -rupN linux.orig/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dts linux/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dts
---- linux.orig/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dts	1970-01-01 00:00:00.000000000 +0000
-+++ linux/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dts	2024-02-17 06:32:20.483322663 +0000
-@@ -0,0 +1,209 @@
+From: brooksytech <1673861+brooksytech@users.noreply.github.com>
+Subject: [PATCH] arm64: dts: rockchip: add the BatleXP G350
+
+Link: https://github.com/ROCKNIX/distribution-old/commit/fa7c912b8b82
+[romain.tisserand@gmail.com: the patch had no author line. The G350 device
+ tree is the JELOS Game Console R36S device tree under a new name; From: is
+ the author of ROCKNIX (distribution-old) commit fa7c912b8b (2024-01-27),
+ which added the R33S device tree, and of c79cff7994 (2024-02-08), which
+ split it into rk3326-gameconsole-r3xs.dtsi and added the R36S board. REG's
+ first import is closest to ROCKNIX (distribution-old) commit 7e560e1809
+ (2024-04-10, sydarn). REG renamed it for the G350 in commit 13080bb2aa,
+ fixed the hotkey in b15d5e7ce9 and moved the gamepad to adc-gamepad in
+ 1f16e5e33c]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+ .../boot/dts/rockchip/rk3326-batlexp-g350.dts      | 170 +++++++
+ .../boot/dts/rockchip/rk3326-batlexp-g350.dtsi     | 545 +++++++++++++++++++++
+ 2 files changed, 715 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dts b/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dts
+new file mode 100644
+index 000000000..68d6d2f56
+--- /dev/null
++++ b/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dts
+@@ -0,0 +1,170 @@
 +// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 +/*
 + * # Copyright (C) 2024-present JELOS (https://github.com/JustEnoughLinuxOS)
@@ -14,174 +35,135 @@ diff -rupN linux.orig/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dts linux
 +	model = "BatleXP G350";
 +	compatible = "gameconsole,r35s", "gameconsole,r36s", "rockchip,rk3326";
 +
-+	joypad: odroidgo3-joypad {
-+                compatible = "odroidgo3-joypad";
-+                pwms = <&pwm0 0 200000000 0>;		 
-+                pwm-names = "enable";
-+                rumble-boost-weak = <0x0000>;
-+                rumble-boost-strong = <0x0000>;
-+		 
-+                joypad-name = "r36s_Gamepad";
-+                joypad-product = <0x1188>;
-+                joypad-revision = <0x0188>;
-+
++	joypad: gamepad {
++		compatible = "adc-gamepad";
 +		status = "okay";
++		pinctrl-names = "default";
++		pinctrl-0 = <&btn_pins>;
++		pinctrl-1 = <&pwm0_pin>;
 +
-+		/* gpio pincontrol setup */
-+                pinctrl-names = "default";
-+                pinctrl-0 = <&btn_pins>;
-+                pinctrl-1 = <&pwm0_pin>;
++		gamepad-name = "r36s_Gamepad";
++		gamepad-vendor = <0x484b>;
++		gamepad-product = <0x1188>;
++		gamepad-version = <0x0188>;
 +
-+		/* Analog mux define */
-+		io-channel-names = "amux_adc";
 +		io-channels = <&saradc 1>;
++		amux-select-gpios = <&gpio3 RK_PB3 GPIO_ACTIVE_HIGH>, <&gpio3 RK_PB0 GPIO_ACTIVE_HIGH>;
++		amux-enable-gpios = <&gpio3 RK_PB5 GPIO_ACTIVE_LOW>;
++		amux-settle-time-us = <1>;
++		adc-processed;
++		adc-scale = <2>;
++		axis-codes = <ABS_RX ABS_RY ABS_Y ABS_X>;
++		axis-inverted = <ABS_RX ABS_Y ABS_X>;
++		axis-tuning-positive = <200 200 200 200>;
++		axis-tuning-negative = <200 200 200 200>;
++		abs-fuzz = <32>;
++		abs-flat = <32>;
++		deadzone = <64>;
 +
-+		/* adc mux channel count */
-+		amux-count = <4>;
-+		/* adc mux select(a,b) gpio */
-+		amux-a-gpios = <&gpio3 RK_PB3 GPIO_ACTIVE_LOW>;
-+		amux-b-gpios = <&gpio3 RK_PB0 GPIO_ACTIVE_LOW>;
-+		/* adc mux enable gpio */
-+		amux-en-gpios = <&gpio3 RK_PB5 GPIO_ACTIVE_LOW>;
-+
-+		/* adc calculate scale */
-+		button-adc-scale = <2>;
-+
-+		/* adc deadzone range  */
-+		button-adc-deadzone = <64>;
-+
-+		/*
-+		  specifies fuzz value that is used to filter noise from
-+		  the event stream.
-+		*/
-+		button-adc-fuzz = <32>;
-+		button-adc-flat = <32>;
-+
-+		/*
-+		  Analog Stick data tuning value(precent)
-+		  p = positive direction, n = negative direction
-+		  report value = (real_adc_data * tuning_value) / 100
-+		*/
-+		abs_x-p-tuning = <200>;
-+		abs_x-n-tuning = <200>;
-+
-+		abs_y-p-tuning = <200>;
-+		abs_y-n-tuning = <200>;
-+
-+		abs_rx-p-tuning = <200>;
-+		abs_rx-n-tuning = <200>;
-+
-+		abs_ry-p-tuning = <200>;
-+		abs_ry-n-tuning = <200>;
-+
-+		/* poll device interval (ms), adc read interval */
 +		poll-interval = <10>;
 +
-+		/* required for RG36S */
-+		invert-absx;
-+		invert-absy;
-+       invert-absrx;
-+   turn-absr;
-+		
-+		/* gpio button auto repeat set value : default disable */
-+		/*
-+			autorepeat;
-+		*/
++		sw1 {
++			gpios = <&gpio1 RK_PB4 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-UP";
++			linux,code = <BTN_DPAD_UP>;
++		};
 +
-+                /*
-+                    joypad driver is poll-device driver.
-+                    poll-device is does not support wakeup-source.
-+		*/
-+                sw1 {
-+                        gpios = <&gpio1 RK_PB4 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO DPAD-UP";
-+                        linux,code = <BTN_DPAD_UP>; // 0x220
-+                };
-+                sw2 {
-+                        gpios = <&gpio1 RK_PB5 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO DPAD-DOWN";
-+                        linux,code = <BTN_DPAD_DOWN>; // 0x221
-+                };
-+                sw3 {
-+                        gpios = <&gpio1 RK_PB6 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO DPAD-LEFT";
-+                        linux,code = <BTN_DPAD_LEFT>; // 0x222
-+                };
-+                sw4 {
-+                        gpios = <&gpio1 RK_PB7 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO DPAD-RIGHT";
-+                        linux,code = <BTN_DPAD_RIGHT>; // 0x223
-+                };
-+                sw5 {
-+                        gpios = <&gpio1 RK_PA2 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO KEY BTN-A";
-+                        linux,code = <BTN_EAST>; // 0x131
-+                };
-+                sw6 {
-+                        gpios = <&gpio1 RK_PA5 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO BTN-B";
-+                        linux,code = <BTN_SOUTH>; // 0x130
-+                };
-+                sw7 {
-+                        gpios = <&gpio1 RK_PA6 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO BTN-Y";
-+                        linux,code = <BTN_WEST>; // 0x134
-+                };
-+                sw8 {
-+                        gpios = <&gpio1 RK_PA7 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO BTN-X";
-+                        linux,code = <BTN_NORTH>; // 0x133
-+                };
-+                sw11 {
-+                        gpios = <&gpio2 RK_PA2 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO BTN_THUMBL";
-+                        linux,code = <BTN_THUMBL>; // 0x2c2
-+                };
-+                sw12 {
-+                        gpios = <&gpio2 RK_PA3 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO BTN_THUMBR";
-+                        linux,code = <BTN_THUMBR>; // 0x2c3
-+                };
-+                sw13 {
-+                        gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO BTN_FN";
-+                        linux,code = <BTN_MODE>; // 0x2c4
-+                };
-+                /*sw14 {
-+                        gpios = <&gpio2 RK_PA5 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO F6";
-+                        linux,code = <BTN_TRIGGER_HAPPY6>; // 0x13c
-+                };*/
-+                sw15 {
-+                        gpios = <&gpio2 RK_PA6 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO TOP-LEFT";
-+                        linux,code = <BTN_TL>; // 0x02
-+                };
-+                sw16 {
-+                        gpios = <&gpio2 RK_PA7 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO TOP-RIGHT";
-+                        linux,code = <BTN_TR>; // 0x05
-+                };
-+                sw19 {
-+                        gpios = <&gpio3 RK_PB1 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO BTN_SELECT";
-+                        linux,code = <BTN_SELECT>;
-+                };
-+                sw20 {
-+                        gpios = <&gpio3 RK_PB7 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO TOP-RIGHT2";
-+                        linux,code = <BTN_TR2>;
-+                };
-+                sw21 {
-+                        gpios = <&gpio3 RK_PB2 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO TOP-LEFT2";
-+                        linux,code = <BTN_TL2>;
-+                };
-+                sw22 {
-+                        gpios = <&gpio3 RK_PB4 GPIO_ACTIVE_LOW>;
-+                        label = "GPIO BTN_START";
-+                        linux,code = <BTN_START>;
-+                };
++		sw2 {
++			gpios = <&gpio1 RK_PB5 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-DOWN";
++			linux,code = <BTN_DPAD_DOWN>;
++		};
++
++		sw3 {
++			gpios = <&gpio1 RK_PB6 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-LEFT";
++			linux,code = <BTN_DPAD_LEFT>;
++		};
++
++		sw4 {
++			gpios = <&gpio1 RK_PB7 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-RIGHT";
++			linux,code = <BTN_DPAD_RIGHT>;
++		};
++
++		sw5 {
++			gpios = <&gpio1 RK_PA2 GPIO_ACTIVE_LOW>;
++			label = "GPIO KEY BTN-A";
++			linux,code = <BTN_EAST>;
++		};
++
++		sw6 {
++			gpios = <&gpio1 RK_PA5 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-B";
++			linux,code = <BTN_SOUTH>;
++		};
++
++		sw7 {
++			gpios = <&gpio1 RK_PA6 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-Y";
++			linux,code = <BTN_WEST>;
++		};
++
++		sw8 {
++			gpios = <&gpio1 RK_PA7 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-X";
++			linux,code = <BTN_NORTH>;
++		};
++
++		sw11 {
++			gpios = <&gpio2 RK_PA2 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN_THUMBL";
++			linux,code = <BTN_THUMBL>;
++		};
++
++		sw12 {
++			gpios = <&gpio2 RK_PA3 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN_THUMBR";
++			linux,code = <BTN_THUMBR>;
++		};
++
++		sw13 {
++			gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN_FN";
++			linux,code = <BTN_MODE>;
++		};
++
++		sw15 {
++			gpios = <&gpio2 RK_PA6 GPIO_ACTIVE_LOW>;
++			label = "GPIO TOP-LEFT";
++			linux,code = <BTN_TL>;
++		};
++
++		sw16 {
++			gpios = <&gpio2 RK_PA7 GPIO_ACTIVE_LOW>;
++			label = "GPIO TOP-RIGHT";
++			linux,code = <BTN_TR>;
++		};
++
++		sw19 {
++			gpios = <&gpio3 RK_PB1 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN_SELECT";
++			linux,code = <BTN_SELECT>;
++		};
++
++		sw20 {
++			gpios = <&gpio3 RK_PB7 GPIO_ACTIVE_LOW>;
++			label = "GPIO TOP-RIGHT2";
++			linux,code = <BTN_TR2>;
++		};
++
++		sw21 {
++			gpios = <&gpio3 RK_PB2 GPIO_ACTIVE_LOW>;
++			label = "GPIO TOP-LEFT2";
++			linux,code = <BTN_TL2>;
++		};
++
++		sw22 {
++			gpios = <&gpio3 RK_PB4 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN_START";
++			linux,code = <BTN_START>;
++		};
 +        };
 +};
 +
@@ -211,9 +193,11 @@ diff -rupN linux.orig/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dts linux
 +		
 +	};
 +};
-diff -rupN linux.orig/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dtsi linux/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dtsi
---- linux.orig/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dtsi	1970-01-01 00:00:00.000000000 +0000
-+++ linux/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dtsi	2024-02-17 06:32:20.483322663 +0000
+diff --git a/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dtsi b/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dtsi
+new file mode 100644
+index 000000000..899090372
+--- /dev/null
++++ b/arch/arm64/boot/dts/rockchip/rk3326-batlexp-g350.dtsi
 @@ -0,0 +1,545 @@
 +// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 +/*

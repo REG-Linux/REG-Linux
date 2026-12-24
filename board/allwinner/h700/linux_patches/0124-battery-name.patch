@@ -1,3 +1,11 @@
+From: brooksytech <1673861+brooksytech@users.noreply.github.com>
+Subject: [PATCH] power: supply: axp20x_battery: name the battery "battery"
+
+Link: https://github.com/ROCKNIX/distribution/commit/84d7c107b5
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of ROCKNIX commit 84d7c107b5 (2024-08-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -rupN linux.orig/drivers/power/supply/axp20x_battery.c linux/drivers/power/supply/axp20x_battery.c
 --- linux.orig/drivers/power/supply/axp20x_battery.c	2024-08-20 17:25:33.216043505 +0000
 +++ linux/drivers/power/supply/axp20x_battery.c	2024-08-22 02:55:33.532868038 +0000
