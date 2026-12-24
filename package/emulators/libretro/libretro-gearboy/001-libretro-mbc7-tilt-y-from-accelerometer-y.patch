@@ -1,0 +1,29 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] The libretro MBC7 sensor tilt reads forward/back from accelerometer Z.
+
+The desktop frontend uses SDL Z, which points toward the player, but
+libretro's Z points out of the screen: lying flat it reads 1 g, a
+constant full tilt, and tilting it forward/back barely changes it.
+Libretro's Y points to the top edge (= -SDL Z), so use -Y, which matches
+the desktop build and mGBA's MBC7 latch.
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 8bdc10b8e7 (2026-11-25), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/platforms/libretro/libretro.cpp
++++ b/platforms/libretro/libretro.cpp
+@@ -566,11 +566,11 @@
+         if (sensor_interface.get_sensor_input)
+         {
+             float ax = sensor_interface.get_sensor_input(port, RETRO_SENSOR_ACCELEROMETER_X);
+-            float az = sensor_interface.get_sensor_input(port, RETRO_SENSOR_ACCELEROMETER_Z);
++            float ay = -sensor_interface.get_sensor_input(port, RETRO_SENSOR_ACCELEROMETER_Y);
+             int sx = MAX(sensor_sensitivity_x, 1);
+             int sy = MAX(sensor_sensitivity_y, 1);
+             libretro_tilt_x[port] = ax * (float)sx / 5.0f;
+-            libretro_tilt_y[port] = az * (float)sy / 5.0f;
++            libretro_tilt_y[port] = ay * (float)sy / 5.0f;
+             if (sensor_invert_x)
+                 libretro_tilt_x[port] = -libretro_tilt_x[port];
+             if (sensor_invert_y)

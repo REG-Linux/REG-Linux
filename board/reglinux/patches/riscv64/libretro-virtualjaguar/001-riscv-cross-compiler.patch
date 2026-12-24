@@ -1,0 +1,21 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Makefile.common: treat riscv compilers as cross compilers
+
+BLITTER_CROSS_CC only knows arm, aarch64, mips and powerpc cross
+compilers. A riscv64 cross build on an x86_64 host then takes the native
+`uname -m` fallback, selects the SSE2 blitter and passes -msse2, which
+riscv GCC rejects. Add riscv so it falls through to the scalar blitter.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/Makefile.common
++++ b/Makefile.common
+@@ -213,7 +213,7 @@
+ # native-build platforms (unix/osx/win). Cross-compile targets (vita, ps3,
+ # libnx, etc.) set platform explicitly and should not use host detection.
+ # Also skip when CC looks like a cross-compiler (e.g. arm-webos-linux-gnueabi-gcc).
+-BLITTER_CROSS_CC := $(findstring arm-,$(CC))$(findstring aarch64-,$(CC))$(findstring mips,$(CC))$(findstring powerpc,$(CC))
++BLITTER_CROSS_CC := $(findstring arm-,$(CC))$(findstring aarch64-,$(CC))$(findstring mips,$(CC))$(findstring powerpc,$(CC))$(findstring riscv,$(CC))
+ ifeq ($(BLITTER_SIMD_SRC),)
+ ifeq ($(BLITTER_CROSS_CC),)
+ ifneq (,$(filter unix osx win,$(platform)))
