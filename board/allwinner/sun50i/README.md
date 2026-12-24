@@ -30,7 +30,7 @@ For rapid iteration, mount the generated `boot.vfat` and swap `/boot/linux` or
 | `patches/` | Package-specific fixes required by these boards. |
 | `patches/arm-trusted-firmware/` | TF-A patches applied before building BL31. |
 | `patches/u-boot/` | Shared U-Boot patches for H5 and H6 boards. |
-| `build-uboot.sh` | Shared helper that rebuilds TF-A (H5 uses `sun50i_a64`, H6 uses `sun50i_h6`) plus U-Boot 2025.01 and stores the SPL under `reglinux/uboot-<target>/`. |
+| `build-uboot.sh` | Shared helper that rebuilds TF-A (H5 uses `sun50i_a64`, H6 uses `sun50i_h6`) plus U-Boot (2026.10; Tritium H5: 2025.01) and stores the SPL under `reglinux/uboot-<target>/`. |
 | `uboot.config.fragment` | Common U-Boot config fragment (boot delay, ident string). |
 | `<board>/boot/` | Extlinux stanza for the board (and optional extra scripts). |
 | `<board>/create-boot-script.sh` | Post-image helper that invokes `../build-uboot.sh`, then stages kernel, initrd, update bundle, firmware, modules, DTB, and extlinux. |
@@ -79,7 +79,8 @@ image is packed.
 - `ppsspp/002-force-gles20-lima.patch` forces PPSSPP to request a GLES 2.0 context
   and keeps the SDL window visible.
 - `u-boot/0001-Libretech-H5-set-ddr3-to-744Mhz.patch` tunes DRAM for the Tritium H5.
-- `u-boot/0001-OrangePi-3-LTS-support.patch` adds Orange Pi 3 LTS support.
+- `../orangepi-3-lts/patches/uboot/` adds Orange Pi 3 LTS support.
+- `../uboot_patches/` holds the U-Boot patches of all the boards but the Tritium H5.
 - `u-boot/0002-Silence-uboot-serial-logs.patch` quiets U-Boot serial output.
 
 Drop additional fixes as `patches/<package>/<description>.patch` and reference

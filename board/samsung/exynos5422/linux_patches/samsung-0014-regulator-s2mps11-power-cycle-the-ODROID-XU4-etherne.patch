@@ -1,0 +1,82 @@
+From: MastaG <mastag@gmail.com>
+Date: Mon, 5 Aug 2024 09:21:44 +0000
+Subject: [PATCH] regulator: s2mps11: power cycle the ODROID XU4 ethernet chip
+ on shutdown
+
+The on-board RTL8153 USB ethernet chip has no reset line and keeps its
+power across a warm reboot. It is then sometimes stuck: the USB link comes
+up, but the chip does not answer until its supplies are cut:
+
+  usb 6-1: device not accepting address 2, error -62
+
+Cycle LDO15 and LDO17, which supply it, when the system goes down.
+
+Original patch by Memeka.
+Origin: https://github.com/hardkernel/linux/commit/ee0a8c1c4461e80875a0a41db459842660b2bf64
+
+[Romain: port to 7.3. Clear the enable bits to really switch the supplies
+off, instead of only lowering their voltage. Limit it to the XU4 and HC1.
+Drop the PWRHOLD handling, which sec_pmic_shutdown() already does.]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+ drivers/regulator/s2mps11.c | 35 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)
+
+--- a/drivers/regulator/s2mps11.c
++++ b/drivers/regulator/s2mps11.c
+@@ -6,6 +6,7 @@
+ #include <dt-bindings/regulator/samsung,s2mpg10-regulator.h>
+ #include <linux/bug.h>
+ #include <linux/cleanup.h>
++#include <linux/delay.h>
+ #include <linux/err.h>
+ #include <linux/gpio/consumer.h>
+ #include <linux/slab.h>
+@@ -2265,6 +2266,39 @@
+ 	return 0;
+ }
+ 
++/*
++ * The on-board RTL8153 USB ethernet chip of these boards has no reset line. It
++ * keeps its power across a warm reboot and is then sometimes stuck: the USB link
++ * comes up but the chip does not answer until it is power cycled. LDO15 and
++ * LDO17 supply it, so cycle them when the system goes down.
++ */
++static void s2mps11_odroid_reset_ethernet(struct platform_device *pdev)
++{
++	struct sec_pmic_dev *iodev = dev_get_drvdata(pdev->dev.parent);
++	struct regmap *regmap = iodev->regmap_pmic;
++	int ret;
++
++	ret = regmap_clear_bits(regmap, S2MPS11_REG_L15CTRL, S2MPS11_ENABLE_MASK);
++	ret |= regmap_clear_bits(regmap, S2MPS11_REG_L17CTRL, S2MPS11_ENABLE_MASK);
++	msleep(100);
++	ret |= regmap_set_bits(regmap, S2MPS11_REG_L15CTRL, S2MPS11_ENABLE_MASK);
++	ret |= regmap_set_bits(regmap, S2MPS11_REG_L17CTRL, S2MPS11_ENABLE_MASK);
++	if (ret)
++		dev_err(&pdev->dev, "failed to power cycle the ethernet chip\n");
++	else
++		dev_info(&pdev->dev, "ethernet chip power cycled\n");
++}
++
++static void s2mps11_pmic_shutdown(struct platform_device *pdev)
++{
++	struct s2mps11_info *s2mps11 = platform_get_drvdata(pdev);
++
++	if (s2mps11->dev_type == S2MPS11X &&
++	    (of_machine_is_compatible("hardkernel,odroid-xu4") ||
++	     of_machine_is_compatible("hardkernel,odroid-hc1")))
++		s2mps11_odroid_reset_ethernet(pdev);
++}
++
+ static const struct platform_device_id s2mps11_pmic_id[] = {
+ 	{ .name = "s2mpg10-regulator", .driver_data = S2MPG10 },
+ 	{ .name = "s2mpg11-regulator", .driver_data = S2MPG11 },
+@@ -2284,6 +2318,7 @@
+ 		.probe_type = PROBE_PREFER_ASYNCHRONOUS,
+ 	},
+ 	.probe = s2mps11_pmic_probe,
++	.shutdown = s2mps11_pmic_shutdown,
+ 	.id_table = s2mps11_pmic_id,
+ };
+ 

@@ -1,0 +1,57 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] clk: always follow PRE_RATE_CHANGE with POST_RATE_CHANGE
+
+clk_propagate_rate_change() sends PRE_RATE_CHANGE when the predicted
+rate differs, but clk_change_rate() sends POST_RATE_CHANGE only when the
+recalculated rate changed. When a set_rate leaves the rate as it was,
+notifiers get a PRE with no POST or ABORT to match.
+
+On RK3588 the CRU assigns AUPLL 786432000 Hz, a rate table entry whose
+registers recalc to 786431991 Hz, so every boot hits this. The Rockchip
+fractional divider notifier moves its mux to the frac on PRE and only
+moves it back on POST, which leaves clk_spdif2_dp0 on a gated frac while
+the framework still has it on clk_spdif2_dp0_src: spdif_tx2 gets no
+mclk, its FIFO never drains and DP audio fails with EIO.
+
+Remember that a PRE went out and send the POST for it.
+
+---
+diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
+--- a/drivers/clk/clk.c
++++ b/drivers/clk/clk.c
+@@ -91,6 +91,7 @@
+  *                     `clk framework flags`.
+  * @orphan:            True if this clk is currently orphaned.
+  * @rpm_enabled:       True if runtime power management is enabled for this clk.
++ * @pre_notified:      True if PRE_RATE_CHANGE was sent and POST is still due.
+  * @enable_count:      Reference count of enables.
+  * @prepare_count:     Reference count of prepares.
+  * @protect_count:     Protection reference count against disable.
+@@ -134,6 +135,7 @@
+ 	unsigned long		flags;
+ 	bool			orphan;
+ 	bool			rpm_enabled;
++	bool			pre_notified;
+ 	unsigned int		enable_count;
+ 	unsigned int		prepare_count;
+ 	unsigned int		protect_count;
+@@ -2428,6 +2430,8 @@
+ 		ret = __clk_notify(core, event, core->rate, core->new_rate);
+ 		if (ret & NOTIFY_STOP_MASK)
+ 			fail_clk = core;
++		/* a PRE must be followed by a POST, even if the rate ends up unchanged */
++		core->pre_notified = event == PRE_RATE_CHANGE;
+ 	}
+ 
+ 	hlist_for_each_entry(child, &core->children, child_node) {
+@@ -2518,8 +2522,9 @@
+ 	if (core->flags & CLK_OPS_PARENT_ENABLE)
+ 		clk_core_disable_unprepare(parent);
+ 
+-	if (core->notifier_count && old_rate != core->rate)
++	if (core->notifier_count && (old_rate != core->rate || core->pre_notified))
+ 		__clk_notify(core, POST_RATE_CHANGE, old_rate, core->rate);
++	core->pre_notified = false;
+ 
+ 	if (core->flags & CLK_RECALC_NEW_RATES)
+ 		(void)clk_calc_new_rates(core, core->new_rate);

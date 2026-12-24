@@ -1,0 +1,80 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] Input: xpad - acknowledge GIP announce packets
+
+An Xbox One pad announces itself (GIP command 0x02) every ~0.5 s until
+the host starts it. xpad sends its init sequence (power on, LED, ...)
+once, when the input device is first opened, and only uses an announce
+to start the few pads flagged FLAG_DELAY_INIT.
+
+The PDP Wired Controller (0e6f:02a8) ignores that power on when it has
+already been announcing for a while: at boot the device is enumerated
+seconds before anything opens it, so it never starts and its LED stays
+off until it is replugged. Tested over usbfs on the stuck pad: power on
+alone (with any sequence number) is ignored, while acknowledging one
+of its announce packets starts it at once (status report, LED on with
+the next LED command), whether the ack comes before or after the
+power on.
+
+Acknowledge every announce with the same mechanism as the mode report
+ack, ahead of the delayed init. A pad that is started never announces
+again, so this costs nothing on working pads.
+
+--- a/drivers/input/joystick/xpad.c
++++ b/drivers/input/joystick/xpad.c
+@@ -799,6 +799,7 @@
+ static void xpad_deinit_input(struct usb_xpad *xpad);
+ static int xpad_start_input(struct usb_xpad *xpad);
+ static void xpadone_ack_mode_report(struct usb_xpad *xpad, u8 seq_num);
++static void xpadone_ack_announce(struct usb_xpad *xpad, u8 seq_num, u8 len);
+ static void xpad360w_poweroff_controller(struct usb_xpad *xpad);
+ 
+ /*
+@@ -1085,6 +1086,16 @@
+ 	} else if (data[0] == GIP_CMD_ANNOUNCE) {
+ 		int error;
+ 
++		/*
++		 * A pad keeps announcing until it is started. Some (PDP
++		 * 0e6f:02a8) ignore the power-on of the init sequence once
++		 * they have announced unanswered for a while, e.g. when the
++		 * input device is first opened seconds after enumeration at
++		 * boot, and only start after their announce is acknowledged.
++		 */
++		if (len >= 4)
++			xpadone_ack_announce(xpad, data[2], data[3]);
++
+ 		if (xpad->delay_init && !xpad->delayed_init_done) {
+ 			xpad->delayed_init_done = true;
+ 			error = xpad_start_input(xpad);
+@@ -1518,6 +1529,31 @@
+ 	return xpad_try_sending_next_out_packet(xpad);
+ }
+ 
++static void xpadone_ack_announce(struct usb_xpad *xpad, u8 seq_num, u8 len)
++{
++	unsigned long flags;
++	struct xpad_output_packet *packet =
++			&xpad->out_packets[XPAD_OUT_CMD_IDX];
++	static const u8 announce_ack[] = {
++		GIP_CMD_ACK, GIP_OPT_INTERNAL, GIP_SEQ0, GIP_PL_LEN(9),
++		0x00, GIP_CMD_ANNOUNCE, GIP_OPT_INTERNAL, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
++	};
++
++	spin_lock_irqsave(&xpad->odata_lock, flags);
++
++	packet->len = sizeof(announce_ack);
++	memcpy(packet->data, announce_ack, packet->len);
++	packet->data[2] = seq_num;
++	packet->data[7] = len;
++	packet->pending = true;
++
++	/* Reset the sequence so we send out the ack now */
++	xpad->last_out_packet = -1;
++	xpad_try_sending_next_out_packet(xpad);
++
++	spin_unlock_irqrestore(&xpad->odata_lock, flags);
++}
++
+ static void xpadone_ack_mode_report(struct usb_xpad *xpad, u8 seq_num)
+ {
+ 	struct xpad_output_packet *packet =

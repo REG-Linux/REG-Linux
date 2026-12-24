@@ -1,0 +1,64 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Date: Thu, 24 Dec 2026 13:00:00 +0100
+Subject: [PATCH] drm/sun4i: dw-hdmi: Clean up when bind fails
+
+When something fails after dw_hdmi_probe(), for example attaching the
+bridge while the HDMI connector has not probed yet (-EPROBE_DEFER),
+sun8i_dw_hdmi_bind() returns without calling dw_hdmi_remove(). The DDC
+I2C adapter stays registered as a child of the HDMI device while devres
+frees its memory. The next deferred probe then walks the freed child:
+
+  Unable to handle kernel NULL pointer dereference at virtual address
+  0000000000000344
+  Workqueue: events_unbound deferred_probe_work_func
+  pc : device_reorder_to_tail+0x90/0x150
+
+The bridge and the encoder, which live in the same freed memory, are
+left on their lists too. Remove all three in the error path.
+
+Seen on the Orange Pi 3 LTS, which did not boot.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c	2026-12-24 12:58:48.949863018 +0100
++++ b/drivers/gpu/drm/sun4i/sun8i_dw_hdmi.c	2026-12-24 12:58:48.989948886 +0100
+@@ -392,18 +392,18 @@
+ 	ret = drm_encoder_init(drm, encoder, &sun8i_dw_hdmi_encoder_funcs,
+ 			       DRM_MODE_ENCODER_TMDS, NULL);
+ 	if (ret)
+-		goto err_deinit_phy;
++		goto err_remove_hdmi;
+ 
+ 	ret = drm_bridge_attach(encoder, &hdmi->bridge, NULL,
+ 				DRM_BRIDGE_ATTACH_NO_CONNECTOR);
+ 	if (ret)
+-		goto err_deinit_phy;
++		goto err_cleanup_encoder;
+ 
+ 	connector = drm_bridge_connector_init(drm, encoder);
+ 	if (IS_ERR(connector)) {
+ 		dev_err(dev, "Unable to create HDMI bridge connector\n");
+ 		ret = PTR_ERR(connector);
+-		goto err_deinit_phy;
++		goto err_cleanup_encoder;
+ 	}
+ 
+ 	hdmi->connector = connector;
+@@ -427,11 +427,16 @@
+ 							&conn_info);
+ 	if (!hdmi->cec_notifier) {
+ 		ret = -ENOMEM;
+-		goto err_deinit_phy;
++		goto err_cleanup_encoder;
+ 	}
+ 
+ 	return 0;
+ 
++err_cleanup_encoder:
++	drm_encoder_cleanup(encoder);
++err_remove_hdmi:
++	drm_bridge_remove(&hdmi->bridge);
++	dw_hdmi_remove(hdmi->hdmi);
+ err_deinit_phy:
+ 	sun8i_hdmi_phy_deinit(phy);
+ err_disable_clk_tmds:
