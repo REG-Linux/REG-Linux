@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] gles fallback when no desktop opengl
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit a80bf1c52a (2026-07-15), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index 1111111..2222222 100644
 --- a/CMakeLists.txt

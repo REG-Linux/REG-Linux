@@ -67,6 +67,12 @@ FTEQW_CONF_OPTS += -DFTE_DEP_SDL3=ON
 # content, not optional extras) invoke the freshly built fteqcc as a
 # host-side QuakeC compiler during the build. Disabling it breaks the
 # main build ("No rule to make target 'fteqcc', needed by 'menusys'").
+# GCC predefines the non-standard macro `mips` (= 1) on MIPS, and FTE has
+# function parameters named `mips`: undefine it (__mips__ stays).
+ifeq ($(BR2_mips)$(BR2_mipsel),y)
+FTEQW_CONF_OPTS += -DCMAKE_C_FLAGS="$(TARGET_CFLAGS) -Umips"
+endif
+
 FTEQW_CONF_OPTS += -DFTE_ENGINE=ON
 FTEQW_CONF_OPTS += -DFTE_ENGINE_SERVER_ONLY=OFF
 FTEQW_CONF_OPTS += -DFTE_ENGINE_CLIENT_ONLY=OFF

@@ -1,0 +1,113 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] Q_strcasecmp/QC_strcasecmp: no 0x7fffffff length limit
+
+Q_strcasecmp, Q_stricmp and QC_strcasecmp call the strncasecmp variant
+with n = 0x7fffffff. Once inlined with a string literal (for example
+Q_strcasecmp(com_token, "R") in COM_InitBiDi), GCC 15 and later turn
+the length counter into an end pointer: "literal + 0x7fffffff". That
+address is about 2 GiB away from the code, so on riscv64 the linker
+fails with "relocation truncated to fit: R_RISCV_HI20" (or
+R_RISCV_PCREL_HI20 with -mcmodel=medany) against the .LC constant.
+LTO inlines it in many more places, hence more errors there.
+
+Give the no-limit variants their own loop, with the same return values.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/engine/common/common.c
++++ b/engine/common/common.c
+@@ -388,13 +388,33 @@ int Q_strncasecmp (const char *s1, const char *s2, int n)
+ 	return -1;
+ }
+ 
++//no length limit: passing 0x7fffffff to Q_strncasecmp lets gcc 15+ build a
++//"string constant + 0x7fffffff" end pointer, which does not link on riscv64.
+ int Q_strcasecmp (const char *s1, const char *s2)
+ {
+-	return Q_strncasecmp (s1, s2, 0x7fffffff);
++	int		c1, c2;
++
++	do
++	{
++		c1 = *s1++;
++		c2 = *s2++;
++
++		if (c1 != c2)
++		{
++			if (c1 >= 'a' && c1 <= 'z')
++				c1 -= ('a' - 'A');
++			if (c2 >= 'a' && c2 <= 'z')
++				c2 -= ('a' - 'A');
++			if (c1 != c2)
++				return (c1 > c2)?1:-1;	// strings not equal
++		}
++	} while (c1);
++
++	return 0;		// strings are equal
+ }
+ int QDECL Q_stricmp (const char *s1, const char *s2)
+ {
+-	return Q_strncasecmp (s1, s2, 0x7fffffff);
++	return Q_strcasecmp (s1, s2);
+ }
+ int Q_strstopcasecmp(const char *s1start, const char *s1end, const char *s2)
+ {	//safer version of strncasecmp, where s1 is the one with the length, and must exactly match s2 (which is null terminated and probably an immediate.
+--- a/engine/qclib/qcc_cmdlib.c
++++ b/engine/qclib/qcc_cmdlib.c
+@@ -266,16 +266,54 @@ int QC_strncasecmp (const char *s1, const char *s2, int n)
+ 	return -1;
+ }
+ 
++//no length limit: see Q_strcasecmp (gcc 15+ riscv64 link failure).
+ int QC_strcasecmp (const char *s1, const char *s2)
+ {
+-	return QC_strncasecmp(s1, s2, 0x7fffffff);
++	int             c1, c2;
++
++	do
++	{
++		c1 = *s1++;
++		c2 = *s2++;
++
++		if (c1 != c2)
++		{
++			if (c1 >= 'a' && c1 <= 'z')
++				c1 -= ('a' - 'A');
++			if (c2 >= 'a' && c2 <= 'z')
++				c2 -= ('a' - 'A');
++			if (c1 != c2)
++				return -1;              // strings not equal
++		}
++	} while (c1);
++
++	return 0;               // strings are equal
+ }
+ 
+ #else
+ int QC_strncasecmp(const char *s1, const char *s2, int n);
++//no length limit: see Q_strcasecmp (gcc 15+ riscv64 link failure).
+ int QC_strcasecmp (const char *s1, const char *s2)
+ {
+-	return QC_strncasecmp(s1, s2, 0x7fffffff);
++	int             c1, c2;
++
++	do
++	{
++		c1 = *s1++;
++		c2 = *s2++;
++
++		if (c1 != c2)
++		{
++			if (c1 >= 'a' && c1 <= 'z')
++				c1 -= ('a' - 'A');
++			if (c2 >= 'a' && c2 <= 'z')
++				c2 -= ('a' - 'A');
++			if (c1 != c2)
++				return -1;              // strings not equal
++		}
++	} while (c1);
++
++	return 0;               // strings are equal
+ }
+ 
+ #endif

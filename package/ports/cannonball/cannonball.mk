@@ -47,10 +47,10 @@ CANNONBALL_LDFLAGS_RELEASE += -latomic
 endif
 CANNONBALL_CONF_OPTS += -DCMAKE_EXE_LINKER_FLAGS_RELEASE="$(CANNONBALL_LDFLAGS_RELEASE)"
 
-# RISC-V RVV support (optional, requires proper toolchain)
-ifeq ($(BR2_riscv64),y)
-CANNONBALL_CONF_OPTS += -DWITH_RVV=ON
-endif
+# RISC-V: no WITH_RVV. It adds -march=rv64gcv, which overrides the board's
+# -march and puts RVV 1.0 code on cores without it (jh7110 U74, th1520 C910).
+# snes_ntsc picks its RVV backend from __riscv_v, i.e. from the board -march;
+# board/reglinux/patches/riscv64/cannonball makes that backend build.
 
 # We need to build out-of-tree
 CANNONBALL_SUPPORTS_IN_SOURCE_BUILD = NO

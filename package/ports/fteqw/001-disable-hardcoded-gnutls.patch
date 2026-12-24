@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] disable hardcoded gnutls
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit a80bf1c52a (2026-07-15), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/engine/common/config_fteqw.h b/engine/common/config_fteqw.h
 index 1111111..2222222 100644
 --- a/engine/common/config_fteqw.h

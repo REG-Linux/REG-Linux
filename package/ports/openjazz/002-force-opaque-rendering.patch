@@ -1,3 +1,10 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] force opaque rendering
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 01e0094b83 (2026-07-22), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/src/io/gfx/video.cpp
 +++ b/src/io/gfx/video.cpp
 @@ -468,6 +468,10 @@
