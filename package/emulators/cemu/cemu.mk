@@ -5,16 +5,16 @@
 ################################################################################
 
 # Unstable because of WIP aarch64 upstreamed support
-CEMU_VERSION = a04eb53822d306435f4efaba36225bc3bd297f5d
+CEMU_VERSION = 2a7f632d26fb1e3d02a07d6a8055c1bb2a391c13
 CEMU_SITE = https://github.com/cemu-project/Cemu
 CEMU_LICENSE = GPLv2
 CEMU_SITE_METHOD=git
 CEMU_GIT_SUBMODULES=YES
 
 # Target dependencies
-# hidapi and bluez5_utils are required for Wiimote support (selected in Config.in)
-CEMU_DEPENDENCIES = sdl2 pugixml rapidjson boost libpng libcurl libzip zlib zstd \
-                    wxwidgets fmt glm upower libusb bluez5_utils webp cubeb hidapi \
+# bluez5_utils is required for Wiimote support; HIDAPI comes from SDL3
+CEMU_DEPENDENCIES = sdl3 pugixml rapidjson boost libpng libcurl libzip zlib zstd \
+                    wxwidgets fmt glm upower libusb bluez5_utils webp cubeb \
                     host-glslang glslang host-nasm host-zstd host-libusb
 
 CEMU_CONF_OPTS += -DCMAKE_BUILD_TYPE=Release
@@ -31,7 +31,6 @@ CEMU_CONF_OPTS += -DBUILD_TESTING=OFF -DCMAKE_POLICY_DEFAULT_CMP0069=NEW
 # Ensure CMake finds system cubeb (not bundled submodule)
 CEMU_CONF_ENV += PKG_CONFIG_PATH=$(STAGING_DIR)/usr/lib/pkgconfig
 
-# Suppress hidapi find_package warning (name mismatch)
 CEMU_CONF_OPTS += -Wno-dev
 
 # aarch64 requires lax vector conversions

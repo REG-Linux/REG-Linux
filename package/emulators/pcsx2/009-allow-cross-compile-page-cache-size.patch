@@ -1,0 +1,35 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] allow cross compile page cache size
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 17a9c783e7 (2026-08-31), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/cmake/Pcsx2Utils.cmake
++++ b/cmake/Pcsx2Utils.cmake
+@@ -224,6 +224,12 @@
+ endfunction()
+ 
+ function(detect_page_size)
++	# A cross build cannot run the probe below, so take a supplied value
++	# instead of failing on CMAKE_CROSSCOMPILING.
++	if(DEFINED HOST_PAGE_SIZE AND NOT "${HOST_PAGE_SIZE}" STREQUAL "")
++		message(STATUS "Host page size (supplied): ${HOST_PAGE_SIZE}")
++		return()
++	endif()
+ 	message(STATUS "Determining host page size")
+ 	set(detect_page_size_file ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/src.c)
+ 	file(WRITE ${detect_page_size_file} "
+@@ -250,6 +256,12 @@
+ endfunction()
+ 
+ function(detect_cache_line_size)
++	# A cross build cannot run the probe below, so take a supplied value
++	# instead of failing on CMAKE_CROSSCOMPILING.
++	if(DEFINED HOST_CACHE_LINE_SIZE AND NOT "${HOST_CACHE_LINE_SIZE}" STREQUAL "")
++		message(STATUS "Host cache line size (supplied): ${HOST_CACHE_LINE_SIZE}")
++		return()
++	endif()
+ 	message(STATUS "Determining host cache line size")
+ 	set(detect_cache_line_size_file ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/src.c)
+ 	file(WRITE ${detect_cache_line_size_file} "

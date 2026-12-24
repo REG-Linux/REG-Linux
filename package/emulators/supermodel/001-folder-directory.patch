@@ -5,10 +5,12 @@ Link: https://github.com/batocera-linux/batocera.linux/commit/93dac9146d
 [romain.tisserand@gmail.com: the patch had no author line; From: is the
  author of batocera.linux commit 93dac9146d (2021-01-10), which first
  added it]
+[romain.tisserand@gmail.com: dropped the Analysis path type, removed
+ upstream by Supermodel 4eb6418]
 Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
---- a/Src/OSD/Unix/FileSystemPath.cpp	2025-01-26 14:01:56.205877165 +0100
-+++ b/Src/OSD/Unix/FileSystemPath.cpp	2025-01-26 14:08:27.194516623 +0100
+--- a/Src/OSD/Unix/FileSystemPath.cpp
++++ b/Src/OSD/Unix/FileSystemPath.cpp
 @@ -53,6 +53,8 @@
          std::string finalPath;
          std::string homePath;
@@ -18,17 +20,13 @@ Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
          struct passwd* pwd = getpwuid(getuid());
  
          // Resolve pathType to string for later use
-@@ -81,10 +83,14 @@
+@@ -81,76 +83,46 @@
              break;
          }
  
 -        // Get user's HOME directory
 -        if (pwd)
 +        // Use custom directories
-+        if (pathType == Analysis)
-+        {
-+            finalPath = Util::Format() << homePath << "/system/configs/supermodel/" << strPathType;
-+        }
 +        if (pathType == Config)
          {
 -            homePath = pwd->pw_dir;
@@ -36,7 +34,7 @@ Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
          }
          else
          {
-@@ -92,65 +98,35 @@
+             const char *envHome = getenv("HOME");
 -            homePath = envHome == NULL ? std::string() : envHome;
 +            // REG: keep homePath = "/userdata" for every path type
 +            (void)envHome;

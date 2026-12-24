@@ -1,0 +1,51 @@
+From: REG-Linux <cjom@reglinux.org>
+Subject: [PATCH] link the system SDL3 and SDL3_ttf
+
+On Linux the sdl3-sys and sdl3-ttf-sys crates were built from source and
+linked statically. Use their default instead, the libraries pkg-config
+finds, so gopher64 runs on the SDL3 the rest of the system uses. build.rs
+only adds the source build's include folders when there is one.
+
+Signed-off-by: REG-Linux <cjom@reglinux.org>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+index 715e836..9bf1bd4 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -45,8 +45,8 @@ slint = { version = "1.16", default-features = false, features = ["compat-1-2",
+ rfd = {version = "0.18", optional = true }
+ dirs = "7.0"
+ open = { version = "5.3", optional = true }
+-sdl3-sys = { version = "0.7", features = ["build-from-source-static"] }
+-sdl3-ttf-sys = { version = "0.7", features = ["build-static-vendored", "no-sdlttf-harfbuzz", "no-sdlttf-plutosvg"] }
++sdl3-sys = "0.7"
++sdl3-ttf-sys = "0.7"
+ 
+ [target.'cfg(target_os = "android")'.dependencies]
+ slint = { version = "1.16", default-features = false, features = ["compat-1-2", "std", "backend-android-activity-06", "accessibility"], optional = true }
+diff --git a/build.rs b/build.rs
+index d4bd4a1..958a776 100644
+--- a/build.rs
++++ b/build.rs
+@@ -73,14 +73,13 @@ fn main() {
+         .include("parallel-rdp/parallel-rdp-standalone/volk")
+         .include("parallel-rdp/parallel-rdp-standalone/vulkan")
+         .include("parallel-rdp/parallel-rdp-standalone/vulkan-headers/include")
+-        .include("parallel-rdp/parallel-rdp-standalone/util")
+-        .include(
+-            std::path::PathBuf::from(std::env::var("DEP_SDL3_OUT_DIR").unwrap()).join("include"),
+-        )
+-        .include(
+-            std::path::PathBuf::from(std::env::var("DEP_SDL3_TTF_OUT_DIR").unwrap())
+-                .join("include"),
+-        );
++        .include("parallel-rdp/parallel-rdp-standalone/util");
++    // (built from source only: the system's headers are in the sysroot)
++    for dep in ["DEP_SDL3_OUT_DIR", "DEP_SDL3_TTF_OUT_DIR"] {
++        if let Ok(dir) = std::env::var(dep) {
++            rdp_build.include(std::path::PathBuf::from(dir).join("include"));
++        }
++    }
+ 
+     let mut retroachievements_build = cc::Build::new();
+     retroachievements_build

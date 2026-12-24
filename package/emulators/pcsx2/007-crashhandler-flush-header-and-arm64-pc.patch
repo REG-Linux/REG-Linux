@@ -1,0 +1,67 @@
+From: cjom <cjom@reglinux.org>
+Subject: [PATCH] CrashHandler: flush the header before libbacktrace, and report the ARM64 PC
+
+Two defects that together make a hard crash on ARM64 produce no diagnostic
+output whatsoever -- the process prints only "Aborting application." and dies,
+with nothing in dmesg either (the signal was handled, so the kernel does not
+log it).
+
+1) LogCallstack() builds the whole report in a buffer and write()s it exactly
+   once, *after* backtrace_full() returns. But this runs inside a signal
+   handler installed with SA_NODEFER, so if backtrace_full() faults -- which it
+   does when s_backtrace_state is null, or when it trips over the ELF -- the
+   handler is re-entered, sees s_in_signal_handler already set, skips straight
+   to abort(), and the buffer (banner included) is never written. Flush the
+   header as soon as it is formatted so a crash always reports at least the
+   signal and the faulting PC.
+
+2) exception_pc was hardcoded to nullptr on anything that is not x86_64, so
+   every ARM64 crash reported "at (nil)". PageFaultHandler::SignalHandler in
+   common/Linux/LnxHostSys.cpp already reads uc_mcontext.pc for _M_ARM64; use
+   the same accessor here. The PC is the one field that makes resolving the
+   crash with addr2line against the unstripped binary possible.
+
+Found while investigating a PCSX2 abort reproducible on two unrelated aarch64
+targets (ODROID-C5 / Mali, Retroid Pocket 5 / Adreno): the emulator aborts
+during IOP execution with no callstack, which left nothing to work from.
+
+Signed-off-by: REG-Linux <reglinux@reglinux.org>
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 3e965e6aa4 (2026-08-10), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/common/CrashHandler.cpp
++++ b/common/CrashHandler.cpp
+@@ -281,6 +281,19 @@
+ 	else
+ 		AppendToBuffer(&buf, "*******************************************************************\n");
+ 
++	// Flush the header before entering libbacktrace. This function runs inside a
++	// signal handler installed with SA_NODEFER, so if backtrace_full() itself
++	// faults -- which it does when s_backtrace_state is null, or when it trips
++	// over the ELF -- the handler is re-entered, short-circuits on
++	// s_in_signal_handler, and aborts. The single write() below is never
++	// reached and the entire buffer is lost, so a hard crash prints nothing at
++	// all but "Aborting application." Observed on aarch64 (odroidc5, sm8250).
++	if (buf.used > 0)
++	{
++		write(STDERR_FILENO, buf.buffer, buf.used);
++		buf.used = 0;
++	}
++
+ 	const int rc = backtrace_full(s_backtrace_state, 0, BacktraceFullCallback, nullptr, &buf);
+ 	if (rc != 0)
+ 		AppendToBuffer(&buf, "  backtrace_full() failed: %d\n");
+@@ -308,6 +321,11 @@
+ 		void* const exception_pc = reinterpret_cast<void*>(static_cast<ucontext_t*>(ctx)->uc_mcontext.mc_rip);
+ #elif defined(__x86_64__)
+ 		void* const exception_pc = reinterpret_cast<void*>(static_cast<ucontext_t*>(ctx)->uc_mcontext.gregs[REG_RIP]);
++#elif defined(__linux__) && defined(__aarch64__)
++		// Same accessor PageFaultHandler::SignalHandler already uses for _M_ARM64.
++		// Without this the faulting PC was reported as (nil) on every ARM64 crash,
++		// which is the one field that makes an addr2line worthwhile.
++		void* const exception_pc = reinterpret_cast<void*>(static_cast<ucontext_t*>(ctx)->uc_mcontext.pc);
+ #else
+ 		void* const exception_pc = nullptr;
+ #endif

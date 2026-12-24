@@ -1,3 +1,12 @@
+From: Daniel Martin <dmanlfc@gmail.com>
+Subject: [PATCH] fix linux detection
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/a65e046b6e
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit a65e046b6e (2024-01-29), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/cmake/Pcsx2Utils.cmake b/cmake/Pcsx2Utils.cmake.new
 index 4c2d126e95..9f00c3be0f 100644
 --- a/cmake/Pcsx2Utils.cmake

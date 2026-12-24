@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix apple aarch64
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 30478ad02f (2025-06-18), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/dependencies/ih264d/common/armv8/ih264_intra_pred_luma_16x16_av8.s	2025-06-18 19:46:42.510333646 +0200
 +++ b/dependencies/ih264d/common/armv8/ih264_intra_pred_luma_16x16_av8.s	2025-06-18 19:46:55.957668753 +0200
 @@ -431,13 +431,8 @@

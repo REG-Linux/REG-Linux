@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] supermodel: fix ioapi
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 31bc1cd52c (2025-09-12), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/Src/Pkgs/ioapi.c	2025-04-25 02:44:21.000000000 +0200
 +++ b/Src/Pkgs/ioapi.c	2025-09-12 08:27:20.181284870 +0200
 @@ -14,16 +14,10 @@

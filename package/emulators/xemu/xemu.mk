@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XEMU_VERSION = v0.8.140
+XEMU_VERSION = v0.8.141
 XEMU_SITE = $(call github,xemu-project,xemu,$(XEMU_VERSION))
 #XEMU_SITE_METHOD = git
 #XEMU_GIT_SUBMODULES = YES
@@ -123,7 +123,7 @@ XEMU_IMGUI_REV = b911105fca3ca1b025706dd168e5798070f143a1
 XEMU_IMPLOT_REV = 8553562dbb2025fd520f4bed57b094767b96c670
 XEMU_GENCONFIG_REV = 42f85f9a2457e61d7e32542c07723565a284fcd6
 XEMU_TOMLPLUSPLUS_VERSION = 3.5.1
-XEMU_GLSLANG_VERSION = 16.6.0
+XEMU_GLSLANG_VERSION = 16.7.0
 XEMU_XXHASH_VERSION = 0.8.3
 XEMU_XXHASH_WRAP = xxhash_$(XEMU_XXHASH_VERSION)-1
 XEMU_KEYCODEMAPDB_REV = f5772a62ec52591ff6870b7e8ef32482371f22c6
@@ -133,6 +133,8 @@ XEMU_TESTFLOAT_REV = e7af9751d9f9fd3b47911f51a5cfd08af256a9ab
 XEMU_VOLK_VERSION = 1.4.350
 XEMU_SPIRV_REFLECT_VERSION = vulkan-sdk-1.4.363.0
 XEMU_VMA_VERSION = 3.5.0
+# libchdr for CHD support (005 patch, subprojects/libchdr.wrap)
+XEMU_LIBCHDR_REV = 72db197125ab29f1ef3bec4066884ec0e10851c8
 
 XEMU_SUBPROJECTS = \
 	https://github.com/xemu-project/imgui/archive/$(XEMU_IMGUI_REV)/imgui-$(XEMU_IMGUI_REV).tar.gz \
@@ -147,7 +149,8 @@ XEMU_SUBPROJECTS = \
 	https://gitlab.com/qemu-project/berkeley-testfloat-3/-/archive/$(XEMU_TESTFLOAT_REV)/berkeley-testfloat-3-$(XEMU_TESTFLOAT_REV).tar.gz \
 	https://github.com/zeux/volk/archive/refs/tags/$(XEMU_VOLK_VERSION)/volk-$(XEMU_VOLK_VERSION).tar.gz \
 	https://github.com/KhronosGroup/SPIRV-Reflect/archive/refs/tags/$(XEMU_SPIRV_REFLECT_VERSION)/SPIRV-Reflect-$(XEMU_SPIRV_REFLECT_VERSION).tar.gz \
-	https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/archive/refs/tags/v$(XEMU_VMA_VERSION)/VulkanMemoryAllocator-$(XEMU_VMA_VERSION).tar.gz
+	https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/archive/refs/tags/v$(XEMU_VMA_VERSION)/VulkanMemoryAllocator-$(XEMU_VMA_VERSION).tar.gz \
+	https://github.com/rtissera/libchdr/archive/$(XEMU_LIBCHDR_REV)/libchdr-$(XEMU_LIBCHDR_REV).tar.gz
 
 XEMU_EXTRA_DOWNLOADS += $(XEMU_SUBPROJECTS) \
 	https://github.com/mesonbuild/wrapdb/releases/download/$(XEMU_XXHASH_WRAP)/$(XEMU_XXHASH_WRAP)_patch.zip
@@ -175,8 +178,18 @@ define XEMU_EXTRACT_SUBPROJECTS
 	$(call XEMU_EXTRACT_SUBPROJECT,volk,volk-$(XEMU_VOLK_VERSION).tar.gz)
 	$(call XEMU_EXTRACT_SUBPROJECT,SPIRV-Reflect,SPIRV-Reflect-$(XEMU_SPIRV_REFLECT_VERSION).tar.gz)
 	$(call XEMU_EXTRACT_SUBPROJECT,VulkanMemoryAllocator,VulkanMemoryAllocator-$(XEMU_VMA_VERSION).tar.gz)
+	$(call XEMU_EXTRACT_SUBPROJECT,libchdr,libchdr-$(XEMU_LIBCHDR_REV).tar.gz)
 endef
 
 XEMU_POST_EXTRACT_HOOKS += XEMU_EXTRACT_SUBPROJECTS
+
+# libchdr has no meson.build; meson only applies the wrap's patch_directory
+# when it fetches the subproject itself, so copy it in. Post-patch: the
+# packagefiles come from the 005 patch.
+define XEMU_LIBCHDR_MESON_BUILD
+	cp $(@D)/subprojects/packagefiles/libchdr/meson.build $(@D)/subprojects/libchdr/
+endef
+
+XEMU_POST_PATCH_HOOKS += XEMU_LIBCHDR_MESON_BUILD
 
 $(eval $(autotools-package))

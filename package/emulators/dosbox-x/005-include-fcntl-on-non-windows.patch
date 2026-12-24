@@ -1,0 +1,22 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] dos_programs: include fcntl.h on non-Windows builds
+
+e765c6cf12 ("Fix image file lock inheritance during reboot") calls
+fcntl(F_GETFD/F_SETFD, FD_CLOEXEC) in the non-Windows branch, but
+<fcntl.h> is only included for WIN32. glibc pulls it in through other
+headers, musl does not:
+
+  dos_programs.cpp:2007:33: error: 'F_GETFD' was not declared in this scope
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/src/dos/dos_programs.cpp
++++ b/src/dos/dos_programs.cpp
+@@ -1976,6 +1976,7 @@
+ #define _DARWIN_C_SOURCE
+ #endif
+ #include <sys/file.h>
++#include <fcntl.h>
+ #if defined(__linux__) && !defined(__GLIBC__)
+ // musl libc does not need 64 suffix to work with files > 2 GiB
+ #define fopen64 fopen

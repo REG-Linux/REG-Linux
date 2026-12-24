@@ -1,3 +1,10 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] fix cmake pure wayland
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 4c29a5080e (2024-07-15), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/common/CMakeLists.txt	2024-07-15 17:37:22.361418681 +0200
 +++ /Bcommon/CMakeLists.txt	2024-07-15 17:37:57.210212472 +0200
 @@ -166,10 +166,14 @@

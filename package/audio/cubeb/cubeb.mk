@@ -13,48 +13,39 @@ CUBEB_SITE_METHOD = git
 CUBEB_GIT_SUBMODULES = YES
 
 # Core dependencies
-CUBEB_DEPENDENCIES = alsa-lib speexdsp
-
-# Optional backends
-ifeq ($(BR2_PACKAGE_CUBEB_BACKEND_PULSEAUDIO),y)
-    CUBEB_DEPENDENCIES += pulseaudio
-endif
-
-ifeq ($(BR2_PACKAGE_CUBEB_BACKEND_JACK),y)
-    CUBEB_DEPENDENCIES += jack2
-endif
-
-# Build configuration
+CUBEB_DEPENDENCIES = speexdsp
 CUBEB_CONF_OPTS = -DCMAKE_BUILD_TYPE=Release
 CUBEB_CONF_OPTS += -DBUILD_SHARED_LIBS=ON
 CUBEB_CONF_OPTS += -DBUILD_TESTS=OFF
-CUBEB_CONF_OPTS += -DENABLE_SANITIZERS=OFF
+CUBEB_CONF_OPTS += -DBUILD_TOOLS=OFF
+CUBEB_CONF_OPTS += -DUSE_SANITIZERS=OFF
+CUBEB_CONF_OPTS += -DBUILD_RUST_LIBS=OFF
 
-# Backend selection
+# cubeb has no per-backend options: it builds every backend whose header it
+# finds. Pre-set the USE_* results so the Kconfig choice decides.
 ifeq ($(BR2_PACKAGE_CUBEB_BACKEND_ALSA),y)
-    CUBEB_CONF_OPTS += -DBUILD_BACKEND_ALSA=ON
+CUBEB_DEPENDENCIES += alsa-lib
+CUBEB_CONF_OPTS += -DUSE_ALSA=ON
 else
-    CUBEB_CONF_OPTS += -DBUILD_BACKEND_ALSA=OFF
+CUBEB_CONF_OPTS += -DUSE_ALSA=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_CUBEB_BACKEND_PULSEAUDIO),y)
-    CUBEB_CONF_OPTS += -DBUILD_BACKEND_PULSEAUDIO=ON
+CUBEB_DEPENDENCIES += pulseaudio
+CUBEB_CONF_OPTS += -DUSE_PULSE=ON
 else
-    CUBEB_CONF_OPTS += -DBUILD_BACKEND_PULSEAUDIO=OFF
+CUBEB_CONF_OPTS += -DUSE_PULSE=OFF
 endif
 
 ifeq ($(BR2_PACKAGE_CUBEB_BACKEND_JACK),y)
-    CUBEB_CONF_OPTS += -DBUILD_BACKEND_JACK=ON
+CUBEB_DEPENDENCIES += jack2
+CUBEB_CONF_OPTS += -DUSE_JACK=ON
 else
-    CUBEB_CONF_OPTS += -DBUILD_BACKEND_JACK=OFF
+CUBEB_CONF_OPTS += -DUSE_JACK=OFF
 endif
 
-# Rust backends (optional, requires Rust toolchain)
-# Note: PulseAudio Rust backend provides better support but requires Rust
-# For now, we use C backends to avoid Rust dependency
-CUBEB_CONF_OPTS += -DBUILD_RUST_LIBS=OFF
+CUBEB_CONF_OPTS += -DUSE_SNDIO=OFF -DUSE_AAUDIO=OFF
 
-# Install staging for development
 CUBEB_INSTALL_STAGING = YES
 
 $(eval $(cmake-package))

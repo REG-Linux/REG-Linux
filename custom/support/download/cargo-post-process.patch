@@ -1,0 +1,31 @@
+diff --git a/support/download/cargo-post-process b/support/download/cargo-post-process
+index 12198051a4..292a6925a7 100755
+--- a/support/download/cargo-post-process
++++ b/support/download/cargo-post-process
+@@ -11,11 +11,13 @@ if [ "${BR_CARGO_MANIFEST_PATH}" ]; then
+ fi
+ 
+ manifest=Cargo.toml
+-while getopts "n:o:m:" OPT; do
++patches=()
++while getopts "n:o:m:x:" OPT; do
+     case "${OPT}" in
+     o)  output="${OPTARG}";;
+     n)  base_name="${OPTARG}";;
+     m)  manifest="${OPTARG}";;
++    x)  patches+=( "${OPTARG}" );;
+     :)  error "option '%s' expects a mandatory argument\n" "${OPTARG}";;
+     \?) error "unknown option '%s'\n" "${OPTARG}";;
+     esac
+@@ -31,6 +33,11 @@ post_process_unpack "${base_name}" "${output}"
+ # Do the Cargo vendoring
+ pushd "${base_name}" > /dev/null
+ 
++# Patches cargo needs before it can read the manifests (-x, repeatable)
++for p in "${patches[@]}"; do
++    patch -p1 --no-backup-if-mismatch < "${p}"
++done
++
+ # Create the local .cargo/config with vendor info
+ mkdir -p .cargo/
+ mkdir -p "${CARGO_HOME}"

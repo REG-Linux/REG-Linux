@@ -1,3 +1,12 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] patches in bios folder
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/c025c99836
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit c025c99836 (2023-10-01), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 --- a/pcsx2/Patch.cpp	2023-10-01 12:11:29.837825347 +0200
 +++ b/pcsx2/Patch.cpp	2023-10-01 12:11:48.690284822 +0200
 @@ -288,7 +288,7 @@

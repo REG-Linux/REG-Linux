@@ -1,0 +1,47 @@
+From: Bryan Forbes <bryan@reigndropsfall.net>
+Subject: [PATCH] fix cross compile arch detection
+
+Link: https://github.com/batocera-linux/batocera.linux/commit/1ac0b35fe0
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of batocera.linux commit 1ac0b35fe0 (2024-08-29), which first
+ added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/cmake/BuildParameters.cmake
++++ b/cmake/BuildParameters.cmake
+@@ -77,9 +77,15 @@
+ 
+ #-------------------------------------------------------------------------------
+ # Select the architecture
++#
++# This selects the *target* architecture, so it must test CMAKE_SYSTEM_PROCESSOR.
++# CMAKE_HOST_SYSTEM_PROCESSOR is the machine running the build, and when they
++# differ the x86 branch below was taken for every cross build: an aarch64 target
++# got _M_X86=1, ARCH_X86 and -march=native, and died in the 3rdparty libraries
++# with "cc1: error: unknown value 'native' for '-march'".
+ #-------------------------------------------------------------------------------
+-if("${CMAKE_HOST_SYSTEM_PROCESSOR}" STREQUAL "x86_64" OR "${CMAKE_HOST_SYSTEM_PROCESSOR}" STREQUAL "amd64" OR
+-   "${CMAKE_HOST_SYSTEM_PROCESSOR}" STREQUAL "AMD64" OR "${CMAKE_OSX_ARCHITECTURES}" STREQUAL "x86_64")
++if("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "x86_64" OR "${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "amd64" OR
++   "${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "AMD64" OR "${CMAKE_OSX_ARCHITECTURES}" STREQUAL "x86_64")
+ 	# Multi-ISA only exists on x86.
+ 	option(DISABLE_ADVANCE_SIMD "Disable advance use of SIMD (SSE2+ & AVX)" OFF)
+ 
+@@ -110,7 +116,7 @@
+ 			endif()
+ 		endif()
+ 	endif()
+-elseif("${CMAKE_HOST_SYSTEM_PROCESSOR}" STREQUAL "arm64" OR "${CMAKE_HOST_SYSTEM_PROCESSOR}" STREQUAL "aarch64" OR
++elseif("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "arm64" OR "${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "aarch64" OR
+        "${CMAKE_OSX_ARCHITECTURES}" STREQUAL "arm64")
+ 	message(STATUS "Building for Apple Silicon (ARM64).")
+ 	set(ARCH_ARM64 TRUE)
+@@ -138,7 +144,7 @@
+ 		list(APPEND PCSX2_DEFS OVERRIDE_HOST_CACHE_LINE_SIZE=64)
+ 	endif()
+ else()
+-	message(FATAL_ERROR "Unsupported architecture: ${CMAKE_HOST_SYSTEM_PROCESSOR}")
++	message(FATAL_ERROR "Unsupported architecture: ${CMAKE_SYSTEM_PROCESSOR}")
+ endif()
+ 
+ # Require C++20.
