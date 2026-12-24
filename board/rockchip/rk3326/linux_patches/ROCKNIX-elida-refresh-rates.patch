@@ -1,3 +1,14 @@
+From: sydarn <sydarn@proton.me>
+Subject: [PATCH] ROCKNIX elida refresh rates
+
+Link: https://github.com/ROCKNIX/distribution/commit/3c584117e570
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of ROCKNIX commit 3c584117e5 (2024-03-27), which added it, and of
+ 70ab924ec9 (2024-07-25), which fixed the refresh rates. The current
+ version first appears in ROCKNIX commit 9cb799606a (2024-10-19, spycat88),
+ which rebased it onto Linux 6.11 without other changes]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/drivers/gpu/drm/panel/panel-elida-kd35t133.c b/drivers/gpu/drm/panel/panel-elida-kd35t133.c
 index b904d5437444..abbeb18eb6b4 100644
 --- a/drivers/gpu/drm/panel/panel-elida-kd35t133.c

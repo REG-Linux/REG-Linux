@@ -1,3 +1,11 @@
+From: rmake <macebrooks@gmail.com>
+Subject: [PATCH] ROCKNIX ogs panel timings
+
+Link: https://github.com/ROCKNIX/distribution/commit/8ff2bb35f5ec
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of ROCKNIX commit 8ff2bb35f5 (2025-01-15), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff -rupbN linux.orig/drivers/gpu/drm/panel/panel-sitronix-st7701.c linux/drivers/gpu/drm/panel/panel-sitronix-st7701.c
 --- linux.orig/drivers/gpu/drm/panel/panel-sitronix-st7701.c	2025-01-09 12:33:55.000000000 +0000
 +++ linux/drivers/gpu/drm/panel/panel-sitronix-st7701.c	2025-01-15 14:14:08.794990319 +0000

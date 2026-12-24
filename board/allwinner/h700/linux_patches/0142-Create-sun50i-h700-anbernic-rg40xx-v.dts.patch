@@ -3,17 +3,22 @@ From: Philippe Simons <simons.philippe@gmail.com>
 Date: Tue, 17 Dec 2024 13:49:03 +0100
 Subject: [PATCH] Create sun50i-h700-anbernic-rg40xx-v.dts
 
+[romain.tisserand@gmail.com: drop rocknix-dt-id; replace the rocknix-joypad
+ properties with adc-gamepad axis-codes and axis-inverted; add the rumble
+ motor on PWM channel 3 (PI13), since PH2 carries uart5 on this board]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
- .../allwinner/sun50i-h700-anbernic-rg40xx-v.dts   | 20 +++++++++++++++
- 1 file changed, 20 insertions(+)
  create mode 100644 arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-v.dts
+---
+ .../dts/allwinner/sun50i-h700-anbernic-rg40xx-v.dts | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-v.dts b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-v.dts
 new file mode 100644
-index 000000000..3d6b14783
+index 000000000..992d9d63e
 --- /dev/null
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg40xx-v.dts
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,23 @@
 +// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 +/*
 + * Copyright (C) 2024 Philippe Simons <simons.philippe@gmail.com>.
@@ -24,16 +29,16 @@ index 000000000..3d6b14783
 +/ {
 +	model = "Anbernic RG40XX V";
 +	compatible = "anbernic,rg40xx-V", "allwinner,sun50i-h700";
-+	rocknix-dt-id = "sun50i-h700-anbernic-rg40xx-v";
 +};
 +
 +&joypad {
-+	amux-count = <4>;
++	axis-codes = <ABS_RY ABS_RX ABS_Y ABS_X>;
++	axis-inverted = <ABS_Y ABS_X>;
++	pinctrl-0 = <&joy_mux_pin>, <&pwm3_pin>;
++	/* rumble motor on PWM channel 3 (PI13): PH2 carries uart5 here */
++	pwms = <&pwm 3 1000000 0>;
 +};
 +
 +&panel {
 +	compatible = "anbernic,rg40xx-panel", "panel-mipi-dpi-spi";
 +};
--- 
-2.47.1
-

@@ -1,0 +1,447 @@
+From e426d41a4fbb77e495c424ca1bd90456c245c73a Mon Sep 17 00:00:00 2001
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Date: Wed, 7 Feb 2024 12:02:49 -0400
+Subject: [PATCH] arm64: dts: rockchip: odroid-go2: use the adc-gamepad driver
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 1f16e5e33c (2026-09-27), which rewrote Juliano
+ Dorigão's odroidgo2 joypad patch (REG commit c0a9b29586) for adc-gamepad;
+ the Date: line is from that patch]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+ create mode 100644 drivers/input/joystick/odroidgo2-joypad.c
+---
+ arch/arm64/boot/dts/rockchip/rk3326-odroid-go.dtsi |  87 -----------
+ .../boot/dts/rockchip/rk3326-odroid-go2-v11.dts    | 162 ++++++++++++++++-----
+ arch/arm64/boot/dts/rockchip/rk3326-odroid-go2.dts | 139 +++++++++++++++---
+ 3 files changed, 245 insertions(+), 143 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/rockchip/rk3326-odroid-go.dtsi b/arch/arm64/boot/dts/rockchip/rk3326-odroid-go.dtsi
+index 80fc53c80..1e21c8c4d 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3326-odroid-go.dtsi
++++ b/arch/arm64/boot/dts/rockchip/rk3326-odroid-go.dtsi
+@@ -27,93 +27,6 @@ backlight: backlight {
+ 		pwms = <&pwm1 0 25000 0>;
+ 	};
+ 
+-	builtin_gamepad: gpio-keys {
+-		compatible = "gpio-keys";
+-		pinctrl-names = "default";
+-		pinctrl-0 = <&btn_pins>;
+-
+-		button-sw1 {
+-			gpios = <&gpio1 RK_PB4 GPIO_ACTIVE_LOW>;
+-			label = "DPAD-UP";
+-			linux,code = <BTN_DPAD_UP>;
+-		};
+-		button-sw2 {
+-			gpios = <&gpio1 RK_PB5 GPIO_ACTIVE_LOW>;
+-			label = "DPAD-DOWN";
+-			linux,code = <BTN_DPAD_DOWN>;
+-		};
+-		button-sw3 {
+-			gpios = <&gpio1 RK_PB6 GPIO_ACTIVE_LOW>;
+-			label = "DPAD-LEFT";
+-			linux,code = <BTN_DPAD_LEFT>;
+-		};
+-		button-sw4 {
+-			gpios = <&gpio1 RK_PB7 GPIO_ACTIVE_LOW>;
+-			label = "DPAD-RIGHT";
+-			linux,code = <BTN_DPAD_RIGHT>;
+-		};
+-		button-sw5 {
+-			gpios = <&gpio1 RK_PA2 GPIO_ACTIVE_LOW>;
+-			label = "BTN-A";
+-			linux,code = <BTN_EAST>;
+-		};
+-		button-sw6 {
+-			gpios = <&gpio1 RK_PA5 GPIO_ACTIVE_LOW>;
+-			label = "BTN-B";
+-			linux,code = <BTN_SOUTH>;
+-		};
+-		button-sw7 {
+-			gpios = <&gpio1 RK_PA6 GPIO_ACTIVE_LOW>;
+-			label = "BTN-Y";
+-			linux,code = <BTN_WEST>;
+-		};
+-		button-sw8 {
+-			gpios = <&gpio1 RK_PA7 GPIO_ACTIVE_LOW>;
+-			label = "BTN-X";
+-			linux,code = <BTN_NORTH>;
+-		};
+-		btn_f1: button-sw9 {
+-			gpios = <&gpio2 RK_PA0 GPIO_ACTIVE_LOW>;
+-			label = "F1";
+-			linux,code = <BTN_TRIGGER_HAPPY1>;
+-		};
+-		btn_f2: button-sw10 {
+-			gpios = <&gpio2 RK_PA1 GPIO_ACTIVE_LOW>;
+-			label = "F2";
+-			linux,code = <BTN_TRIGGER_HAPPY2>;
+-		};
+-		btn_f3: button-sw11 {
+-			gpios = <&gpio2 RK_PA2 GPIO_ACTIVE_LOW>;
+-			label = "F3";
+-			linux,code = <BTN_TRIGGER_HAPPY3>;
+-		};
+-		btn_f4: button-sw12 {
+-			gpios = <&gpio2 RK_PA3 GPIO_ACTIVE_LOW>;
+-			label = "F4";
+-			linux,code = <BTN_TRIGGER_HAPPY4>;
+-		};
+-		btn_f5: button-sw13 {
+-			gpios = <&gpio2 RK_PA4 GPIO_ACTIVE_LOW>;
+-			label = "F5";
+-			linux,code = <BTN_TRIGGER_HAPPY5>;
+-		};
+-		btn_f6: button-sw14 {
+-			gpios = <&gpio2 RK_PA5 GPIO_ACTIVE_LOW>;
+-			label = "F6";
+-			linux,code = <BTN_TRIGGER_HAPPY6>;
+-		};
+-		button-sw15 {
+-			gpios = <&gpio2 RK_PA6 GPIO_ACTIVE_LOW>;
+-			label = "TOP-LEFT";
+-			linux,code = <BTN_TL>;
+-		};
+-		button-sw16 {
+-			gpios = <&gpio2 RK_PA7 GPIO_ACTIVE_LOW>;
+-			label = "TOP-RIGHT";
+-			linux,code = <BTN_TR>;
+-		};
+-	};
+-
+ 	/* led-1 is wired directly to output of always-on regulator */
+ 
+ 	gpio_led: gpio-leds {
+diff --git a/arch/arm64/boot/dts/rockchip/rk3326-odroid-go2-v11.dts b/arch/arm64/boot/dts/rockchip/rk3326-odroid-go2-v11.dts
+index d94ac81eb..acef8c05d 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3326-odroid-go2-v11.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3326-odroid-go2-v11.dts
+@@ -16,28 +16,135 @@ aliases {
+ 		mmc1 = &sdio;
+ 	};
+ 
+-	analog_sticks: adc-joystick {
+-		compatible = "adc-joystick";
+-		io-channels = <&saradc 1>,
+-			      <&saradc 2>;
+-		poll-interval = <60>;
+-		#address-cells = <1>;
+-		#size-cells = <0>;
+-
+-		axis@0 {
+-			reg = <0>;
+-			abs-flat = <10>;
+-			abs-fuzz = <10>;
+-			abs-range = <172 772>;
+-			linux,code = <ABS_X>;
+-			};
++	joypad: gamepad {
++		compatible = "adc-gamepad";
++		pinctrl-names = "default";
++		pinctrl-0 = <&btn_pins>;
++
++		gamepad-name = "GO-Advance Gamepad (rev 1.1)";
++		gamepad-vendor = <0x484b>;
++		gamepad-product = <0x1000>;
++		gamepad-version = <0x0101>;
++
++		io-channels = <&saradc 1>, <&saradc 2>;
++		io-channel-names = "joy_x", "joy_y";
++		adc-processed;
++		adc-scale = <2>;
++		axis-codes = <ABS_X ABS_Y>;
++		axis-inverted = <ABS_X>;
++		abs-range = <(-900) 899>;
++		abs-fuzz = <32>;
++		abs-flat = <32>;
++		deadzone = <20>;
++
++		poll-interval = <10>;
++
++		sw1 {
++			gpios = <&gpio1 RK_PB4 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-UP";
++			linux,code = <BTN_DPAD_UP>;
++		};
++
++		sw2 {
++			gpios = <&gpio1 RK_PB5 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-DOWN";
++			linux,code = <BTN_DPAD_DOWN>;
++		};
++
++		sw3 {
++			gpios = <&gpio1 RK_PB6 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-LEFT";
++			linux,code = <BTN_DPAD_LEFT>;
++		};
++
++		sw4 {
++			gpios = <&gpio1 RK_PB7 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-RIGHT";
++			linux,code = <BTN_DPAD_RIGHT>;
++		};
++
++		sw5 {
++			gpios = <&gpio1 RK_PA2 GPIO_ACTIVE_LOW>;
++			label = "GPIO KEY BTN-A";
++			linux,code = <BTN_EAST>;
++		};
++
++		sw6 {
++			gpios = <&gpio1 RK_PA5 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-B";
++			linux,code = <BTN_SOUTH>;
++		};
++
++		sw7 {
++			gpios = <&gpio1 RK_PA6 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-Y";
++			linux,code = <BTN_WEST>;
++		};
+ 
+-		axis@1 {
+-			reg = <1>;
+-			abs-flat = <10>;
+-			abs-fuzz = <10>;
+-			abs-range = <278 815>;
+-			linux,code = <ABS_Y>;
++		sw8 {
++			gpios = <&gpio1 RK_PA7 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-X";
++			linux,code = <BTN_NORTH>;
++		};
++
++		sw9 {
++			gpios = <&gpio2 RK_PA0 GPIO_ACTIVE_LOW>;
++			label = "GPIO F1";
++			linux,code = <BTN_TRIGGER_HAPPY1>;
++		};
++
++		sw10 {
++			gpios = <&gpio2 RK_PA1 GPIO_ACTIVE_LOW>;
++			label = "GPIO F2";
++			linux,code = <BTN_TRIGGER_HAPPY2>;
++		};
++
++		sw11 {
++			gpios = <&gpio2 RK_PA2 GPIO_ACTIVE_LOW>;
++			label = "GPIO F3";
++			linux,code = <BTN_TRIGGER_HAPPY3>;
++		};
++
++		sw12 {
++			gpios = <&gpio2 RK_PA3 GPIO_ACTIVE_LOW>;
++			label = "GPIO F4";
++			linux,code = <BTN_TRIGGER_HAPPY4>;
++		};
++
++		sw13 {
++			gpios = <&gpio2 RK_PA4 GPIO_ACTIVE_LOW>;
++			label = "GPIO F5";
++			linux,code = <BTN_TRIGGER_HAPPY5>;
++		};
++
++		sw14 {
++			gpios = <&gpio2 RK_PA5 GPIO_ACTIVE_LOW>;
++			label = "GPIO F6";
++			linux,code = <BTN_TRIGGER_HAPPY6>;
++		};
++
++		sw15 {
++			gpios = <&gpio2 RK_PA6 GPIO_ACTIVE_LOW>;
++			label = "GPIO TOP-LEFT";
++			linux,code = <BTN_TL>;
++		};
++
++		sw16 {
++			gpios = <&gpio2 RK_PA7 GPIO_ACTIVE_LOW>;
++			label = "GPIO TOP-RIGHT";
++			linux,code = <BTN_TR>;
++		};
++
++		sw20 {
++			gpios = <&gpio3 RK_PB7 GPIO_ACTIVE_LOW>;
++			label = "GPIO TOP-LEFT2";
++			linux,code = <BTN_TL2>;
++		};
++
++		sw21 {
++			gpios = <&gpio3 RK_PB2 GPIO_ACTIVE_LOW>;
++			label = "GPIO TOP-RIGHT2";
++			linux,code = <BTN_TR2>;
+ 		};
+ 	};
+ 
+@@ -68,19 +175,6 @@ wifi_pwrseq: wifi-pwrseq {
+ 	};
+ };
+ 
+-&builtin_gamepad {
+-	button-sw20 {
+-		gpios = <&gpio3 RK_PB7 GPIO_ACTIVE_LOW>;
+-		label = "TOP-LEFT 2";
+-		linux,code = <BTN_TL2>;
+-	};
+-	button-sw21 {
+-		gpios = <&gpio3 RK_PB2 GPIO_ACTIVE_LOW>;
+-		label = "TOP-RIGHT 2";
+-		linux,code = <BTN_TR2>;
+-	};
+-};
+-
+ &internal_display {
+ 	compatible = "elida,kd35t133";
+ 	iovcc-supply = <&vcc_lcd>;
+diff --git a/arch/arm64/boot/dts/rockchip/rk3326-odroid-go2.dts b/arch/arm64/boot/dts/rockchip/rk3326-odroid-go2.dts
+index aa6f5b122..692ca62a2 100644
+--- a/arch/arm64/boot/dts/rockchip/rk3326-odroid-go2.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3326-odroid-go2.dts
+@@ -12,28 +12,123 @@ / {
+ 	model = "ODROID-GO Advance";
+ 	compatible = "hardkernel,rk3326-odroid-go2", "rockchip,rk3326";
+ 
+-	analog_sticks: adc-joystick {
+-		compatible = "adc-joystick";
+-		io-channels = <&saradc 1>,
+-			      <&saradc 2>;
+-		poll-interval = <60>;
+-		#address-cells = <1>;
+-		#size-cells = <0>;
+-
+-		axis@0 {
+-			reg = <0>;
+-			abs-flat = <10>;
+-			abs-fuzz = <10>;
+-			abs-range = <172 772>;
+-			linux,code = <ABS_X>;
+-		};
+-
+-		axis@1 {
+-			reg = <1>;
+-			abs-flat = <10>;
+-			abs-fuzz = <10>;
+-			abs-range = <278 815>;
+-			linux,code = <ABS_Y>;
++	joypad: gamepad {
++		compatible = "adc-gamepad";
++		pinctrl-names = "default";
++		pinctrl-0 = <&btn_pins>;
++
++		gamepad-name = "GO-Advance Gamepad";
++		gamepad-vendor = <0x484b>;
++		gamepad-product = <0x1000>;
++		gamepad-version = <0x0100>;
++
++		io-channels = <&saradc 1>, <&saradc 2>;
++		io-channel-names = "joy_x", "joy_y";
++		adc-processed;
++		adc-scale = <2>;
++		axis-codes = <ABS_X ABS_Y>;
++		axis-inverted = <ABS_X>;
++		abs-range = <(-900) 899>;
++		abs-fuzz = <32>;
++		abs-flat = <32>;
++		deadzone = <20>;
++
++		poll-interval = <10>;
++
++		sw1 {
++			gpios = <&gpio1 RK_PB4 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-UP";
++			linux,code = <BTN_DPAD_UP>;
++		};
++
++		sw2 {
++			gpios = <&gpio1 RK_PB5 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-DOWN";
++			linux,code = <BTN_DPAD_DOWN>;
++		};
++
++		sw3 {
++			gpios = <&gpio1 RK_PB6 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-LEFT";
++			linux,code = <BTN_DPAD_LEFT>;
++		};
++
++		sw4 {
++			gpios = <&gpio1 RK_PB7 GPIO_ACTIVE_LOW>;
++			label = "GPIO DPAD-RIGHT";
++			linux,code = <BTN_DPAD_RIGHT>;
++		};
++
++		sw5 {
++			gpios = <&gpio1 RK_PA2 GPIO_ACTIVE_LOW>;
++			label = "GPIO KEY BTN-A";
++			linux,code = <BTN_EAST>;
++		};
++
++		sw6 {
++			gpios = <&gpio1 RK_PA5 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-B";
++			linux,code = <BTN_SOUTH>;
++		};
++
++		sw7 {
++			gpios = <&gpio1 RK_PA6 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-Y";
++			linux,code = <BTN_WEST>;
++		};
++
++		sw8 {
++			gpios = <&gpio1 RK_PA7 GPIO_ACTIVE_LOW>;
++			label = "GPIO BTN-X";
++			linux,code = <BTN_NORTH>;
++		};
++
++		sw9 {
++			gpios = <&gpio2 RK_PA0 GPIO_ACTIVE_LOW>;
++			label = "GPIO F1";
++			linux,code = <BTN_TRIGGER_HAPPY1>;
++		};
++
++		sw10 {
++			gpios = <&gpio2 RK_PA1 GPIO_ACTIVE_LOW>;
++			label = "GPIO F2";
++			linux,code = <BTN_TRIGGER_HAPPY2>;
++		};
++
++		sw11 {
++			gpios = <&gpio2 RK_PA2 GPIO_ACTIVE_LOW>;
++			label = "GPIO F3";
++			linux,code = <BTN_TRIGGER_HAPPY3>;
++		};
++
++		sw12 {
++			gpios = <&gpio2 RK_PA3 GPIO_ACTIVE_LOW>;
++			label = "GPIO F4";
++			linux,code = <BTN_TRIGGER_HAPPY4>;
++		};
++
++		sw13 {
++			gpios = <&gpio2 RK_PA4 GPIO_ACTIVE_LOW>;
++			label = "GPIO F5";
++			linux,code = <BTN_TRIGGER_HAPPY5>;
++		};
++
++		sw14 {
++			gpios = <&gpio2 RK_PA5 GPIO_ACTIVE_LOW>;
++			label = "GPIO F6";
++			linux,code = <BTN_TRIGGER_HAPPY6>;
++		};
++
++		sw15 {
++			gpios = <&gpio2 RK_PA6 GPIO_ACTIVE_LOW>;
++			label = "GPIO TOP-LEFT";
++			linux,code = <BTN_TL>;
++		};
++
++		sw16 {
++			gpios = <&gpio2 RK_PA7 GPIO_ACTIVE_LOW>;
++			label = "GPIO TOP-RIGHT";
++			linux,code = <BTN_TR>;
+ 		};
+ 	};
+ 

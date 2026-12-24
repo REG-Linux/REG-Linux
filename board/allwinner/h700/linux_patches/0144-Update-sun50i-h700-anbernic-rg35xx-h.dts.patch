@@ -3,25 +3,26 @@ From: Philippe Simons <simons.philippe@gmail.com>
 Date: Wed, 18 Dec 2024 10:30:24 +0100
 Subject: [PATCH] Update sun50i-h700-anbernic-rg35xx-h.dts
 
+[romain.tisserand@gmail.com: replace the rocknix-joypad properties with
+ adc-gamepad axis-codes and axis-inverted]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
- .../boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts      | 4 ++++
- 1 file changed, 4 insertions(+)
+ arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts | 5 +++++
+ 1 file changed, 5 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts
-index 83bdbeef6..f4bfd11be 100644
+index 6df77e92c..c9f540e93 100644
 --- a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts
-@@ -30,6 +30,10 @@ reg_vcc5v0_usb: regulator-vcc5v0-usb {
+@@ -49,6 +49,11 @@ reg_usb1_vbus: regulator-usb1-vbus {
  	};
  };
  
 +&joypad {
-+	amux-count = <4>;
++	axis-codes = <ABS_RY ABS_RX ABS_Y ABS_X>;
++	axis-inverted = <ABS_Y ABS_X>;
 +};
 +
  &ehci1 {
  	status = "okay";
  };
--- 
-2.47.1
-
