@@ -52,6 +52,14 @@ ifeq ($(BR2_PACKAGE_HAS_LIBGLES),y)
 REGLINUX_QT6_DEPENDENCIES += libgles
 endif
 
+# The prebuilt Qt6Gui(Private) CMake config requires XKB (libxkbcommon, also
+# used by the Wayland plugin), not only when Xwayland is on: WSL2 runs plain
+# Wayland, and with per-package directories kddockwidgets' configure did not
+# see libxkbcommon ("Qt6GuiPrivate could not be found because dependency XKB
+# could not be found").
+ifeq ($(BR2_PACKAGE_LIBXKBCOMMON),y)
+REGLINUX_QT6_DEPENDENCIES += libxkbcommon
+endif
 ifeq ($(BR2_PACKAGE_REGLINUX_XWAYLAND),y)
 REGLINUX_QT6_DEPENDENCIES += libxkbcommon xcb-util-cursor xcb-util-keysyms
 endif
