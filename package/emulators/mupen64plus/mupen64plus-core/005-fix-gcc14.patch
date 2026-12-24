@@ -3,6 +3,8 @@ Subject: [PATCH] fix gcc14
 
 [romain.tisserand@gmail.com: the patch had no author line; From: is the
  author of REG commit 123dad2b62 (2025-01-22), which added it]
+[cjom@reglinux.org: keep undeclared functions an error, their pointers
+ are cut to 32 bits; include osal/files.h where 32-bit ARM needs it]
 Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
 --- a/projects/unix/Makefile	2025-01-22 19:53:56.441226176 +0100
@@ -12,8 +14,18 @@ Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
  endif
  
 +# GCC 14 workaround
-+CFLAGS +=-Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types -Wno-error=int-conversion
++CFLAGS +=-Wno-error=incompatible-pointer-types -Wno-error=int-conversion
 +
  # detect system architecture
  HOST_CPU ?= $(shell uname -m)
  CPU := NONE
+--- a/src/device/r4300/new_dynarec/arm/arm_cpu_features.c
++++ b/src/device/r4300/new_dynarec/arm/arm_cpu_features.c
+@@ -25,6 +25,7 @@
+ 
+ #include "api/callbacks.h"
+ #include "arm_cpu_features.h"
++#include "osal/files.h"
+ 
+ arm_cpu_features_t arm_cpu_features;
+ 
