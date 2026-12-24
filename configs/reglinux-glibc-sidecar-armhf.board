@@ -1,7 +1,7 @@
 include toolchain-gcc14-glibc.common
 include reglinux-glibc-sidecar.common
 # glibc-armhf.squashfs, mounted on /usr/glibc32. Two uses:
-#  - the ARMv7 musl boards (h3, mini, cha, rk3128, s812, rk3288, odroidxu4,
+#  - the ARMv7 musl boards (h3, cha, rk3128, s812, rk3288, odroidxu4,
 #    bcm2836, de10nano)
 #  - 32-bit PortMaster ports (old GameMaker gmloader, box86) on the aarch64
 #    musl boards, which run AArch32 code
