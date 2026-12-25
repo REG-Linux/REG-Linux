@@ -10,7 +10,7 @@
 # the private source nor the binaries may be published by legal-info.
 REGLINUX_MSG_LICENSE = Proprietary, MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0, CDLA-Permissive-2.0
 REGLINUX_MSG_REDISTRIBUTE = NO
-REGLINUX_MSG_VERSION = 8d6576102f903d74367356a3a1f633eebfd9e1a9
+REGLINUX_MSG_VERSION = d3e6efaf632415b9a546a32876e0adb9dbb9b4d8
 
 # regmsgd embeds a BLAKE3 self-hash (integrity feature) written in by a
 # post-install step (see REGLINUX_MSG_SELFHASH below). Buildroot's global
@@ -179,45 +179,27 @@ $(eval $(cargo-package))
 else
 # Download pre compiled files
 
+# One prebuilt per ABI family, not per CPU:
+# - 32-bit ARM: armv6 (arm1176) apart, every armv7 board runs cortex_a9
+# - aarch64 musl boards: cortex_a53
+# - aarch64 glibc, ARMv8.2+ big cores: cortex_a76_a55 (also runs on 16K pages)
+# - other aarch64 glibc boards: cortex_a72_a53
+# - x86_64_v3 boards run the x86_64 build
 REGLINUX_MSG_CPU = unknown
 ifeq ($(BR2_arm1176jzf_s),y)
 	REGLINUX_MSG_CPU = arm1176jzf_s
-else ifeq ($(BR2_cortex_a7),y)
-	REGLINUX_MSG_CPU = cortex_a7
-else ifeq ($(BR2_cortex_a9),y)
+else ifeq ($(BR2_arm),y)
 	REGLINUX_MSG_CPU = cortex_a9
-else ifeq ($(BR2_cortex_a15_a7),y)
-	REGLINUX_MSG_CPU = cortex_a15_a7
-else ifeq ($(BR2_cortex_a17),y)
-	REGLINUX_MSG_CPU = cortex_a17
-else ifeq ($(BR2_cortex_a35),y)
-	REGLINUX_MSG_CPU = cortex_a35
-else ifeq ($(BR2_cortex_a53),y)
+else ifeq ($(BR2_aarch64)$(BR2_TOOLCHAIN_USES_MUSL),yy)
 	REGLINUX_MSG_CPU = cortex_a53
+else ifneq ($(BR2_cortex_a76)$(BR2_cortex_a76_a55)$(BR2_cortex_x3)$(BR2_ARM_CPU_ARMV9A)$(BR2_saphira)$(BR2_ARM64_PAGE_SIZE_16K),)
+	REGLINUX_MSG_CPU = cortex_a76_a55
+else ifeq ($(BR2_aarch64),y)
+	REGLINUX_MSG_CPU = cortex_a72_a53
 else ifeq ($(BR2_mips_xburst),y)
 	REGLINUX_MSG_CPU = xburst
-else ifeq ($(BR2_cortex_a55),y)
-	REGLINUX_MSG_CPU = cortex_a55
-else ifeq ($(BR2_cortex_a72),y)
-	REGLINUX_MSG_CPU = cortex_a72
-else ifeq ($(BR2_cortex_a72_a53),y)
-	REGLINUX_MSG_CPU = cortex_a72_a53
-else ifeq ($(BR2_cortex_a73_a53),y)
-	REGLINUX_MSG_CPU = cortex_a73_a53
-else ifeq ($(BR2_cortex_a75_a55),y)
-	REGLINUX_MSG_CPU = cortex_a75_a55
-else ifeq ($(BR2_cortex_a76),y)
-	REGLINUX_MSG_CPU = cortex_a76
-else ifeq ($(BR2_cortex_a76_a55),y)
-	REGLINUX_MSG_CPU = cortex_a76_a55
-else ifeq ($(BR2_ARM_CPU_ARMV9A),y) # TODO
-	REGLINUX_MSG_CPU = cortex_a76_a55
 else ifeq ($(BR2_riscv),y)
 	REGLINUX_MSG_CPU = riscv
-else ifeq ($(BR2_saphira),y)
-	REGLINUX_MSG_CPU = saphira
-else ifeq ($(BR2_x86_x86_64_v3),y)
-	REGLINUX_MSG_CPU = x86_64_v3
 else ifeq ($(BR2_x86_64),y)
 	REGLINUX_MSG_CPU = x86_64
 endif
