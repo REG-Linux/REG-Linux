@@ -1,5 +1,7 @@
+# Always n: the source is private, the prebuilt is used. No prompt, so a board
+# config or the command line cannot turn it on.
 config BR2_PACKAGE_REGLINUX_MSG_BUILD_FROM_SOURCE
-	bool "reglinux-msg-build-from-source"
+	bool
 	default n
 
 config BR2_PACKAGE_REGLINUX_MSG
