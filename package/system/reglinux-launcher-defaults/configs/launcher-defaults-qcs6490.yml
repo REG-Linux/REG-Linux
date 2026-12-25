@@ -10,9 +10,6 @@ advision:
 lcdgames:
   emulator: mame
   core:     mame
-n64:
-  emulator: libretro
-  core:     mupen64plus-next
 nds:
   emulator: melonds
   core:     melonds

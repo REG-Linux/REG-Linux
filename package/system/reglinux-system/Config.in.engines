@@ -46,13 +46,8 @@ config BR2_PACKAGE_REGLINUX_SCUMMVM_SYSTEMS
 config BR2_PACKAGE_REGLINUX_HOMEBREW_SYSTEMS
 	bool "REG-Linux homebrew systems"
 
-	# OpenBOR
-	select BR2_PACKAGE_OPENBOR4432		# ALL
-	#select BR2_PACKAGE_OPENBOR6330		# ALL
-	select BR2_PACKAGE_OPENBOR6412		# ALL
-	#select BR2_PACKAGE_OPENBOR6510		# ALL
-	select BR2_PACKAGE_OPENBOR7142		# ALL
-	select BR2_PACKAGE_OPENBOR7530		# ALL
+	# OpenBOR: one libretro core for every engine build
+	select BR2_PACKAGE_LIBRETRO_ANYBOR	if  BR2_PACKAGE_LIBRETRO_ANYBOR_ARCH_SUPPORTS
 
 	# RPG engine : Solarus
 	# Note: experimental LuaJIT RISC-V 64 support

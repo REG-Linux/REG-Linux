@@ -110,7 +110,7 @@ config BR2_PACKAGE_REGLINUX_SYSTEM
 	select BR2_PACKAGE_REGSTATION			# frontend
 	select BR2_PACKAGE_ES_THEME_CANVAS		# regstation theme
 	select BR2_PACKAGE_RS_BACKGROUND_MUSICS		# regstation musics
-	select BR2_PACKAGE_ES_SYSTEM			# regstation rs_systems.cfg generator + default roms
+	select BR2_PACKAGE_REGLINUX_SYSTEMS			# regstation rs_systems.cfg generator + default roms
 	select BR2_PACKAGE_REGLINUX_LAUNCHER_DEFAULTS	# launcher system -> emulator/core defaults
 	select BR2_PACKAGE_REGLINUX_TRIGGERHAPPY	# multimedia/power buttons
 	select BR2_PACKAGE_BATOCERA_UDEV_RULES		# extra udev rules for specifics joysticks/devices

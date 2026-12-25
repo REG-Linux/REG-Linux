@@ -13,7 +13,7 @@ REGSTATION_REDISTRIBUTE = NO
 REGSTATION_DEPENDENCIES = sdl3 sdl3_mixer libyuv webp giflib
 REGSTATION_DEPENDENCIES += freetype libcurl rapidjson libarchive
 REGSTATION_DEPENDENCIES += lunasvg pugixml gettext host-gettext
-REGSTATION_DEPENDENCIES += es-system gamecontrollerdb jpeg host-python3
+REGSTATION_DEPENDENCIES += reglinux-systems gamecontrollerdb jpeg host-python3
 REGSTATION_DEPENDENCIES += flatbuffers
 
 ifeq ($(BR2_PACKAGE_REGSTATION_BUILD_FROM_SOURCE),y)
