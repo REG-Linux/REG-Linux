@@ -1,5 +1,14 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] musl rpmalloc
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 0068650b6a (2025-08-26), which added it.
+ src/malloc/rpmalloc/rpmalloc.c and rpmalloc.h are rpmalloc by Mattias
+ Jansson (https://github.com/mjansson/rpmalloc, public domain)]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
 diff --git a/Makefile b/Makefile
-index e8cc4436..77fc6016 100644
+index 3ad88b3..e5adff2 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -44,7 +44,7 @@ LIBCC = -lgcc
@@ -12,7 +21,7 @@ index e8cc4436..77fc6016 100644
  CFLAGS_ALL = $(CFLAGS_C99FSE)
  CFLAGS_ALL += -D_XOPEN_SOURCE=700 -I$(srcdir)/arch/$(ARCH) -I$(srcdir)/arch/generic -Iobj/src/internal -I$(srcdir)/src/include -I$(srcdir)/src/internal -Iobj/include -I$(srcdir)/include
 diff --git a/README b/README
-index a30eb112..50f3e8ef 100644
+index a30eb11..50f3e8e 100644
 --- a/README
 +++ b/README
 @@ -1,4 +1,6 @@
@@ -23,10 +32,10 @@ index a30eb112..50f3e8ef 100644
  
  musl, pronounced like the word "mussel", is an MIT-licensed
 diff --git a/configure b/configure
-index ca5cbc0b..24f4122d 100755
+index bc9fbe4..4a053f1 100755
 --- a/configure
 +++ b/configure
-@@ -347,6 +347,7 @@ esac
+@@ -349,6 +349,7 @@ esac
  #
  tryflag CFLAGS_C99FSE -std=c99
  tryflag CFLAGS_C99FSE -nostdinc
@@ -35,18 +44,18 @@ index ca5cbc0b..24f4122d 100755
  || tryflag CFLAGS_C99FSE -fno-builtin
  tryflag CFLAGS_C99FSE -fexcess-precision=standard \
 diff --git a/ldso/dynlink.c b/ldso/dynlink.c
-index 5b9c8be4..20627170 100644
+index 715948f..5e97a5e 100644
 --- a/ldso/dynlink.c
 +++ b/ldso/dynlink.c
-@@ -150,6 +150,7 @@ static struct fdpic_dummy_loadmap app_dummy_loadmap;
- struct debug *_dl_debug_addr = &debug;
+@@ -162,6 +162,7 @@ struct debug *_dl_debug_addr = &debug;
+ extern weak hidden char __ehdr_start[];
  
  extern hidden int __malloc_replaced;
 +extern hidden int __malloc_process_init();
  
  hidden void (*const __init_array_start)(void)=0, (*const __fini_array_start)(void)=0;
  
-@@ -1550,6 +1551,11 @@ static void do_init_fini(struct dso **queue)
+@@ -1616,6 +1617,11 @@ static void do_init_fini(struct dso **queue)
  
  void __libc_start_init(void)
  {
@@ -58,7 +67,7 @@ index 5b9c8be4..20627170 100644
  	do_init_fini(main_ctor_queue);
  	if (!__malloc_replaced && main_ctor_queue != builtin_ctor_queue)
  		free(main_ctor_queue);
-@@ -1886,6 +1892,12 @@ void __dls3(size_t *sp, size_t *auxv)
+@@ -1956,6 +1962,12 @@ void __dls3(size_t *sp, size_t *auxv)
  	reclaim_gaps(&app);
  	reclaim_gaps(&ldso);
  
@@ -72,7 +81,7 @@ index 5b9c8be4..20627170 100644
  	ldso.deps = (struct dso **)no_deps;
  	if (env_preload) load_preload(env_preload);
 diff --git a/src/env/__libc_start_main.c b/src/env/__libc_start_main.c
-index c5b277bd..2da2db71 100644
+index c5b277b..2da2db7 100644
 --- a/src/env/__libc_start_main.c
 +++ b/src/env/__libc_start_main.c
 @@ -7,6 +7,8 @@
@@ -94,7 +103,7 @@ index c5b277bd..2da2db71 100644
  	uintptr_t a = (uintptr_t)&__init_array_start;
  	for (; a<(uintptr_t)&__init_array_end; a+=sizeof(void(*)()))
 diff --git a/src/internal/pthread_impl.h b/src/internal/pthread_impl.h
-index de2b9d8b..84adf894 100644
+index de2b9d8..84adf89 100644
 --- a/src/internal/pthread_impl.h
 +++ b/src/internal/pthread_impl.h
 @@ -58,6 +58,7 @@ struct pthread {
@@ -106,21 +115,25 @@ index de2b9d8b..84adf894 100644
  	/* Part 3 -- the positions of these fields relative to
  	 * the end of the structure is external and internal ABI. */
 diff --git a/src/malloc/lite_malloc.c b/src/malloc/lite_malloc.c
-index 43a988fb..ae0f6370 100644
+index 43a988f..a2555c9 100644
 --- a/src/malloc/lite_malloc.c
 +++ b/src/malloc/lite_malloc.c
-@@ -116,3 +116,8 @@ static void *default_malloc(size_t n)
+@@ -116,3 +116,12 @@ static void *default_malloc(size_t n)
  }
  
  weak_alias(default_malloc, malloc);
 +
 +static void dummy(void) {}
-+weak_alias(dummy, __malloc_process_init);
++/* callers test the result (< 0 = failure): a void dummy leaves garbage in
++ * the return register, and PIE programs then exit with "failed to
++ * initialize malloc" when built with mallocng */
++static int dummy_process_init(void) { return 0; }
++weak_alias(dummy_process_init, __malloc_process_init);
 +weak_alias(dummy, __malloc_thread_init);
 +weak_alias(dummy, __malloc_thread_finalize);
 diff --git a/src/malloc/rpmalloc/glue.h b/src/malloc/rpmalloc/glue.h
 new file mode 100644
-index 00000000..96b70a0d
+index 0000000..96b70a0
 --- /dev/null
 +++ b/src/malloc/rpmalloc/glue.h
 @@ -0,0 +1,46 @@
@@ -172,7 +185,7 @@ index 00000000..96b70a0d
 +}
 diff --git a/src/malloc/rpmalloc/rpmalloc.c b/src/malloc/rpmalloc/rpmalloc.c
 new file mode 100644
-index 00000000..05e563c6
+index 0000000..05e563c
 --- /dev/null
 +++ b/src/malloc/rpmalloc/rpmalloc.c
 @@ -0,0 +1,3422 @@
@@ -3600,7 +3613,7 @@ index 00000000..05e563c6
 +#include "glue.h"
 diff --git a/src/malloc/rpmalloc/rpmalloc.h b/src/malloc/rpmalloc/rpmalloc.h
 new file mode 100644
-index 00000000..de00e30f
+index 0000000..de00e30
 --- /dev/null
 +++ b/src/malloc/rpmalloc/rpmalloc.h
 @@ -0,0 +1,362 @@
@@ -3967,7 +3980,7 @@ index 00000000..de00e30f
 +}
 +#endif
 diff --git a/src/thread/pthread_create.c b/src/thread/pthread_create.c
-index 6f187ee8..4a917914 100644
+index 087f620..0cb72f6 100644
 --- a/src/thread/pthread_create.c
 +++ b/src/thread/pthread_create.c
 @@ -7,6 +7,9 @@
@@ -3989,7 +4002,7 @@ index 6f187ee8..4a917914 100644
  	__block_app_sigs(&set);
  
  	/* This atomic potentially competes with a concurrent pthread_detach
-@@ -200,6 +205,7 @@ static int start(void *p)
+@@ -204,6 +209,7 @@ static int start(void *p)
  		}
  	}
  	__syscall(SYS_rt_sigprocmask, SIG_SETMASK, &args->sig_mask, 0, _NSIG/8);
