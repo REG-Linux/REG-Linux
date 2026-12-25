@@ -1,0 +1,62 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] util: map_file_extents: sync, and do not drop extents
+
+On a busy build machine, genimage produced an x86_64 disk image whose
+boot partition was only valid for its first ~290 MB: everything after
+read as zeros, although boot.vfat itself had been filled correctly by
+mcopy. The vfat image is inserted through FIEMAP. The extent count is
+read first, then the extents with an array of exactly that size; the
+file, just written, is still being written back, its extent layout
+changes between the two calls, and the extents that do not fit are
+silently dropped. They become holes in the output image.
+
+Ask for FIEMAP_FLAG_SYNC so the mapping is taken after writeback, and
+retry with a larger array as long as the returned one is full.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/util.c
++++ b/util.c
+@@ -384,19 +384,35 @@
+ 	struct fiemap *fiemap;
+ 	unsigned i;
+ 
+-	/* Get extent count */
++	/*
++	 * Get extent count. FIEMAP_FLAG_SYNC writes the file back first: on a
++	 * busy machine, a freshly written file (e.g. a vfat image just filled
++	 * by mcopy) is still being written back, its extents change between
++	 * two calls, and a list sized by the first call silently drops the
++	 * last extents, which then read as holes (zeros) in the output image.
++	 */
+ 	fiemap = xzalloc(sizeof(struct fiemap));
+ 	fiemap->fm_length = size;
++	fiemap->fm_flags = FIEMAP_FLAG_SYNC;
+ 	ret = ioctl(f, FS_IOC_FIEMAP, fiemap);
+ 	if (ret == -1)
+ 		goto err_out;
+ 
+-	/* Get extents */
+-	fiemap = xrealloc(fiemap, sizeof(struct fiemap) + fiemap->fm_mapped_extents * sizeof(struct fiemap_extent));
+-	fiemap->fm_extent_count = fiemap->fm_mapped_extents;
+-	ret = ioctl(f, FS_IOC_FIEMAP, fiemap);
+-	if (ret == -1)
+-		goto err_out;
++	/* Get extents; grow the array until it is not full (none dropped) */
++	for (;;) {
++		__u32 count = fiemap->fm_mapped_extents + 16;
++
++		fiemap = xrealloc(fiemap, sizeof(struct fiemap) + count * sizeof(struct fiemap_extent));
++		memset(fiemap, 0, sizeof(struct fiemap));
++		fiemap->fm_length = size;
++		fiemap->fm_flags = FIEMAP_FLAG_SYNC;
++		fiemap->fm_extent_count = count;
++		ret = ioctl(f, FS_IOC_FIEMAP, fiemap);
++		if (ret == -1)
++			goto err_out;
++		if (fiemap->fm_mapped_extents < count)
++			break;
++	}
+ 
+ 	/* Build extent array */
+ 	*extent_count = fiemap->fm_mapped_extents;
