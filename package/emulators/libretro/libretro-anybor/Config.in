@@ -1,0 +1,22 @@
+config BR2_PACKAGE_LIBRETRO_ANYBOR_ARCH_SUPPORTS
+	bool
+	# fixed arena and engine image addresses: 64-bit, or 32-bit ARM
+	# and MIPS on musl (glibc renames stat/stdio past the file wrappers)
+	default y if BR2_ARCH_IS_64
+	default y if BR2_arm && BR2_ARM_EABIHF && BR2_TOOLCHAIN_USES_MUSL
+	default y if BR2_mipsel && BR2_TOOLCHAIN_USES_MUSL
+
+config BR2_PACKAGE_LIBRETRO_ANYBOR
+	bool "libretro-anybor"
+	depends on BR2_PACKAGE_LIBRETRO_ANYBOR_ARCH_SUPPORTS
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  AnyBOR: an OpenBOR libretro core carrying several engine
+	  builds (3400 to 8028), picked per game from build tags and
+	  content, or forced with a core option.
+
+	  https://github.com/retrodiv/AnyBOR-libretro
+
+comment "libretro-anybor needs a toolchain w/ C++"
+	depends on BR2_PACKAGE_LIBRETRO_ANYBOR_ARCH_SUPPORTS
+	depends on !BR2_INSTALL_LIBSTDCPP

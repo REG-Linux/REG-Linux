@@ -120,13 +120,6 @@ PACKAGES_MUPEN="mupen64plus-audio-sdl
                 mupen64plus-video-glide64mk2
                 mupen64plus-video-rice"
 
-PACKAGES_OPENBOR="openbor4432
-                  openbor6330
-                  openbor6412
-                  openbor6510
-                  openbor7142
-                  openbor7530"
-
 PACKAGES_EMULATORS="86Box
                     amiberry
                     amiberry-lite
@@ -274,7 +267,7 @@ PACKAGES_CONTROLLERS="aelightgun
                       xpadneo
                       xpad-noone"
 
-PACKAGES_ALLGROUPS="RETROARCH LIBRETRO MUPEN OPENBOR EMULATORS PORTS CONTROLLERS"
+PACKAGES_ALLGROUPS="RETROARCH LIBRETRO MUPEN EMULATORS PORTS CONTROLLERS"
 ### ############# ###
 
 # COLORS ##
@@ -297,11 +290,11 @@ show_help() {
   echo "[package] can be any of the *.mk under ./packages/batocera/ (without the extension \".mk\")"
   echo "Example: $0 libretro-mame libretro-fbneo   (search updates for both \"libretro-mame\" and \"libretro-fbneo\" packages)"
   echo ""
-  echo "[PACKAGE] can be RETROARCH, LIBRETRO, MUPEN, OPENBOR, EMULATORS, PORTS, CONTROLLERS, ALLGROUPS, ALL"
+  echo "[PACKAGE] can be RETROARCH, LIBRETRO, MUPEN, EMULATORS, PORTS, CONTROLLERS, ALLGROUPS, ALL"
   echo "Example: $0 ALLGROUPS   (search updates for all PACKAGE groups)"
   echo ""
   echo "It is posible to combine packages and groups."
-  echo "Example:  $0 OPENBOR MUPEN libretro-mame libretro-fbneo"
+  echo "Example:  $0 MUPEN libretro-mame libretro-fbneo"
   echo ""
   echo "Warning about \"$0 ALL\": this will search for updates to every *.mk and can take a very long time to finish."
   echo "If internet connection is not reliable or overloaded with ALL requests,"

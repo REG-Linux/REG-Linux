@@ -50,14 +50,14 @@ while [[ $(jobs -r -p | wc -l) -ge 1 ]]; do wait -n; done
 sync
 
 # reporting
-ES_YML="${BR2_EXTERNAL_REGLINUX_PATH}/package/frontend/es-system/es_systems.yml"
-EXP_YML="${BR2_EXTERNAL_REGLINUX_PATH}/package/frontend/es-system/systems-explanations.yml"
-PYGEN="${BR2_EXTERNAL_REGLINUX_PATH}/package/frontend/es-system/report-system.py"
-HTML_GEN="${BR2_EXTERNAL_REGLINUX_PATH}/package/frontend/es-system/systemsReport.html"
+ES_YML="${BR2_EXTERNAL_REGLINUX_PATH}/package/system/reglinux-systems/es_systems.yml"
+EXP_YML="${BR2_EXTERNAL_REGLINUX_PATH}/package/system/reglinux-systems/systems-explanations.yml"
+PYGEN="${BR2_EXTERNAL_REGLINUX_PATH}/package/system/reglinux-systems/report-system.py"
+HTML_GEN="${BR2_EXTERNAL_REGLINUX_PATH}/package/system/reglinux-systems/systemsReport.html"
 DEFAULTSDIR="${BR2_EXTERNAL_REGLINUX_PATH}/package/system/reglinux-launcher-defaults/configs"
 mkdir -p "${REGLINUX_BINARIES_DIR}" || exit 1
 echo python "${PYGEN}" "${ES_YML}" "${EXP_YML}" "${DEFAULTSDIR}" "${TMP_CONFIGS}"
-python "${PYGEN}" "${ES_YML}" "${EXP_YML}" "${DEFAULTSDIR}" "${TMP_CONFIGS}" >"${REGLINUX_BINARIES_DIR}/reglinux_systemsReport.json" || exit 1
+python "${PYGEN}" "${ES_YML}" "${EXP_YML}" "${DEFAULTSDIR}" "${TMP_CONFIGS}" >"${REGLINUX_BINARIES_DIR}/systemsReport.json" || exit 1
 cp "${HTML_GEN}" "${REGLINUX_BINARIES_DIR}" || exit 1
 
 rm -rf "${TMP_DIR}"

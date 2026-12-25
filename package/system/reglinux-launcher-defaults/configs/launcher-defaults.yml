@@ -344,11 +344,11 @@ multivision:
   emulator: libretro
   core: gearsystem
 n64:
-  emulator: mupen64plus
-  core: glide64mk2
+  emulator: libretro
+  core: mupen64plus-next
 n64dd:
-  emulator: mupen64plus
-  core: glide64mk2
+  emulator: libretro
+  core: mupen64plus-next
 namco2x6:
   emulator: play
   core: play
@@ -388,8 +388,8 @@ o2em:
   emulator: libretro
   core: o2em
 openbor:
-  emulator: openbor
-  core: openbor6412
+  emulator: libretro
+  core: anybor
   options:
     # none because some games fails by default with textures (street of rage 2x)
     bezel: none

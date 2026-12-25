@@ -7,3 +7,11 @@ fmtowns:
 jaguar:
   emulator: bigpemu
   core:     bigpemu
+# Base default not built on this board (no mupen64plus-next on RISC-V):
+# the standalone mupen64plus is.
+n64:
+  emulator: mupen64plus
+  core:     glide64mk2
+n64dd:
+  emulator: mupen64plus
+  core:     glide64mk2

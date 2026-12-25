@@ -1,0 +1,24 @@
+{
+  "gameList": {
+    "entries": [
+      {
+        "metadata": {
+          "desc": "Cannonball is an enhanced OutRun engine",
+          "developer": "Chris White",
+          "genre": "Racing",
+          "image": "./images/Cannonball-image.webp",
+          "lang": "en",
+          "marquee": "./images/Cannonball-marquee.webp",
+          "name": "Cannonball",
+          "players": "1",
+          "publisher": "Chris White",
+          "rating": "0.9",
+          "thumbnail": "./images/Cannonball-thumb.webp",
+          "video": "./videos/Cannonball-video.mp4"
+        },
+        "path": "./Cannonball.cannonball",
+        "type": "game"
+      }
+    ]
+  }
+}
