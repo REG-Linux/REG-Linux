@@ -1,0 +1,1248 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] ldso: add __reg_dlunload, an explicit opt-in library unload
+
+musl's dlclose() never unloads, by design. REG-Station/libra needs to drop
+a libretro core so that the next dlopen() of the same file maps a fresh
+image (clean globals) instead of the stale one. This adds a separate entry
+point, int __reg_dlunload(void *handle, int flags), returning 0 when the
+library was unloaded and -1 (reason in dlerror()) when it was refused and
+left intact. With flags = 1 (REG_DLUNLOAD_TEST) only the checks run, so a
+caller can find out before tearing its side down; adding 2
+(REG_DLUNLOAD_STATIC) limits them to the reasons that cannot go away,
+skipping those the library's own teardown is expected to clear (signal
+handlers, stdio buffers, threads it started).
+
+dlclose() and every default code path keep their behaviour.
+
+What is unloaded: the batch of dsos the handle's dlopen() mapped (the
+handle and the dependencies it pulled in, which were relocated together
+with it). Dependencies that were already loaded stay resident.
+
+Teardown, in exit() order: atexit/__cxa_atexit handlers that belong to the
+batch (by function, argument or dso handle) and at_quick_exit handlers,
+then fini arrays; then pthread keys with a destructor in the batch are
+deleted, pthread_atfork entries dropped, putenv() strings copied; then the
+dsos are unlinked, unmapped and freed. A dso with TLS keeps its (small)
+struct and TLS slot, since thread dtvs and static TLS areas are laid out
+around it, but new threads stop copying its initial image.
+
+dl_iterate_phdr and dladdr now register in an epoch counter so the
+unloader waits for readers that may still see an unlinked dso, and
+dlpi_subs counts unloads so libgcc's FDE cache is invalidated.
+
+Refused (nothing changed): handles not from exactly one dlopen(), the
+program/libc/startup libraries, RTLD_GLOBAL, RTLD_NODELETE (now honoured)
+or DF_1_NODELETE, a batch member another library depends on or that was
+dlopen()ed separately, libraries importing __cxa_thread_atexit (libstdc++
+keeps those destructors where libc cannot reach them), a signal handler or
+alt stack in the batch, a thread running code of the batch (see below), a
+stdio stream using itsmemory, the
+environ array in it, a running constructor, a call from the batch itself
+or from a destructor the unload runs, and calls during exit().
+
+Threads: each other thread checks itself from a __synccall callback (which
+now hands the callback the interrupted ucontext): its pc in the batch's
+executable segments, or a return address into them on its live stack or
+signal stack (the instruction before must be a call and a direct call
+must land in the batch's code, so function or segment pointers kept in
+frames do not count; x86, ARM/Thumb and AArch64 decoders, any code address
+on other archs). This never misses a live return address but can see a
+stale one left in an untouched slot of a live frame; the refusal message
+names the thread, what was found and the address, and goes away once that
+thread moves on. A thread waiting on a futex inside the batch (sem_wait,
+a mutex or a condition variable on a library object, even reached by a
+tail call with no library frame left) is caught from its interrupted
+registers: on a system call instruction, futex number, address in the
+batch. A thread that has not reached batch code yet is
+caught by its start routine, or by its argument beginning with a pointer
+into the batch (std::thread, "function + data"), read through a pipe so a
+non-pointer cannot fault; pthread_create records both. The __synccall
+signal interrupts other threads' sleeps and polls (EINTR), as setuid()
+already does in a multithreaded process.
+
+After fork(), the child drops an unload another thread was doing (its
+libraries stay mapped and unreachable); one done by the forking thread
+itself completes.
+
+The caller must ensure no thread runs code of, or uses pointers into, the
+batch (threads joined, callbacks and pointers into it dropped).
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+
+diff --git a/ldso/dynlink.c b/ldso/dynlink.c
+index 5e97a5e..35b1b07 100644
+--- a/ldso/dynlink.c
++++ b/ldso/dynlink.c
+@@ -23,6 +23,7 @@
+ #include "fork_impl.h"
+ #include "libc.h"
+ #include "dynlink.h"
++#include "reg_dlunload.h"
+ 
+ static size_t ldso_page_size;
+ /* libc.h may have defined a macro for dynamic PAGE_SIZE already, but
+@@ -113,6 +114,13 @@ struct dso {
+ 		size_t *got;
+ 	} *funcdescs;
+ 	size_t *got;
++	/* __reg_dlunload bookkeeping: the dlopen() call that created this
++	 * dso, how many times dlopen() returned it, whether one of those
++	 * asked for RTLD_NODELETE, and whether it is being torn down now. */
++	struct dso *reg_batch;
++	size_t reg_opens;
++	char reg_nodelete;
++	char reg_unloading;
+ 	char buf[];
+ };
+ 
+@@ -136,7 +144,7 @@ static size_t *saved_addends, *apply_addends_to;
+ static struct dso ldso;
+ static struct dso *head, *tail, *fini_head, *syms_tail, *lazy_head;
+ static char *env_path, *sys_path;
+-static unsigned long long gencnt;
++static unsigned long long gencnt, subcnt;
+ static int runtime;
+ static int ldd_mode;
+ static int ldso_fail;
+@@ -144,6 +152,11 @@ static int noload;
+ static int shutting_down;
+ static jmp_buf *rtld_fail;
+ static pthread_rwlock_t lock;
++static volatile int phdr_epoch, phdr_users[2], phdr_waiters;
++static pthread_mutex_t unload_lock;
++static pthread_t unload_owner;
++static struct dso **unload_set;
++static size_t unload_cnt;
+ static struct debug debug;
+ static struct tls_module *tls_tail;
+ static size_t tls_cnt, tls_offset, tls_align = MIN_TLS_ALIGN;
+@@ -1109,6 +1122,7 @@ static struct dso *load_library(const char *name, struct dso *needed_by)
+ 	} else {
+ 		/* Search for the name to see if it's already loaded */
+ 		for (p=head->next; p; p=p->next) {
++			if (p->reg_unloading) continue;
+ 			if (p->shortname && !strcmp(p->shortname, name)) {
+ 				return p;
+ 			}
+@@ -1169,6 +1183,7 @@ static struct dso *load_library(const char *name, struct dso *needed_by)
+ 		return 0;
+ 	}
+ 	for (p=head->next; p; p=p->next) {
++		if (p->reg_unloading) continue;
+ 		if (p->dev == st.st_dev && p->ino == st.st_ino) {
+ 			/* If this library was previously loaded with a
+ 			 * pathname but a search found the same inode,
+@@ -1501,6 +1516,18 @@ void __ldso_atfork(int who)
+ 		pthread_rwlock_wrlock(&lock);
+ 		pthread_mutex_lock(&init_fini_lock);
+ 	} else {
++		/* In the child only the forking thread exists. An unload
++		 * another thread was doing is abandoned: its libraries stay
++		 * mapped and marked, so nothing can reach them again. */
++		if (who) {
++			phdr_users[0] = phdr_users[1] = 0;
++			if (unload_owner != __pthread_self()) {
++				memset(&unload_lock, 0, sizeof unload_lock);
++				unload_owner = 0;
++				unload_set = 0;
++				unload_cnt = 0;
++			}
++		}
+ 		pthread_mutex_unlock(&init_fini_lock);
+ 		pthread_rwlock_unlock(&lock);
+ 	}
+@@ -2220,6 +2247,10 @@ void *dlopen(const char *file, int mode)
+ 	update_tls_size();
+ 	if (tls_cnt != orig_tls_cnt)
+ 		install_new_tls();
++	for (next=orig_tail->next; next; next=next->next)
++		if (next != &ldso) next->reg_batch = p;
++	p->reg_opens++;
++	if (mode & RTLD_NODELETE) p->reg_nodelete = 1;
+ 	orig_tail = tail;
+ end:
+ 	debug.state = RT_CONSISTENT;
+@@ -2235,10 +2266,40 @@ end:
+ 	return p;
+ }
+ 
++/* dl_iterate_phdr and dladdr read a dso after dropping the loader lock.
++ * They register in one of two epoch slots so __reg_dlunload can wait
++ * for the readers that may still see an unlinked dso, without blocking
++ * new readers (which cannot see it) and without starving. */
++static int phdr_enter(void)
++{
++	int e;
++	for (;;) {
++		e = phdr_epoch;
++		a_inc(&phdr_users[e&1]);
++		if (e == phdr_epoch) return e;
++		a_dec(&phdr_users[e&1]);
++		if (phdr_waiters) __wake(&phdr_users[e&1], -1, 1);
++	}
++}
++
++static void phdr_leave(int e)
++{
++	a_dec(&phdr_users[e&1]);
++	if (phdr_waiters) __wake(&phdr_users[e&1], -1, 1);
++}
++
++static void phdr_sync(void)
++{
++	int e = phdr_epoch, v;
++	a_store(&phdr_epoch, e+1);
++	while ((v = phdr_users[e&1]))
++		__wait(&phdr_users[e&1], &phdr_waiters, v, 1);
++}
++
+ hidden int __dl_invalid_handle(void *h)
+ {
+ 	struct dso *p;
+-	for (p=head; p; p=p->next) if (h==p) return 0;
++	for (p=head; p; p=p->next) if (h==p && !p->reg_unloading) return 0;
+ 	error("Invalid library handle %p", (void *)h);
+ 	return 1;
+ }
+@@ -2311,11 +2372,15 @@ int dladdr(const void *addr_arg, Dl_info *info)
+ 	size_t best = 0;
+ 	size_t besterr = -1;
+ 
++	int e = phdr_enter();
+ 	pthread_rwlock_rdlock(&lock);
+ 	p = addr2dso(addr);
+ 	pthread_rwlock_unlock(&lock);
+ 
+-	if (!p) return 0;
++	if (!p) {
++		phdr_leave(e);
++		return 0;
++	}
+ 
+ 	sym = p->syms;
+ 	strings = p->strings;
+@@ -2357,6 +2422,7 @@ int dladdr(const void *addr_arg, Dl_info *info)
+ 	if (!best) {
+ 		info->dli_sname = 0;
+ 		info->dli_saddr = 0;
++		phdr_leave(e);
+ 		return 1;
+ 	}
+ 
+@@ -2365,6 +2431,7 @@ int dladdr(const void *addr_arg, Dl_info *info)
+ 	info->dli_sname = strings + bestsym->st_name;
+ 	info->dli_saddr = (void *)best;
+ 
++	phdr_leave(e);
+ 	return 1;
+ }
+ 
+@@ -2409,13 +2476,14 @@ int dl_iterate_phdr(int(*callback)(struct dl_phdr_info *info, size_t size, void
+ 	struct dso *current;
+ 	struct dl_phdr_info info;
+ 	int ret = 0;
++	int e = phdr_enter();
+ 	for(current = head; current;) {
+ 		info.dlpi_addr      = (uintptr_t)current->base;
+ 		info.dlpi_name      = current->name;
+ 		info.dlpi_phdr      = current->phdr;
+ 		info.dlpi_phnum     = current->phnum;
+ 		info.dlpi_adds      = gencnt;
+-		info.dlpi_subs      = 0;
++		info.dlpi_subs      = subcnt;
+ 		info.dlpi_tls_modid = current->tls_id;
+ 		info.dlpi_tls_data = !current->tls_id ? 0 :
+ 			__tls_get_addr((tls_mod_off_t[]){current->tls_id,0});
+@@ -2428,6 +2496,599 @@ int dl_iterate_phdr(int(*callback)(struct dl_phdr_info *info, size_t size, void
+ 		current = current->next;
+ 		pthread_rwlock_unlock(&lock);
+ 	}
++	phdr_leave(e);
++	return ret;
++}
++
++/* __reg_dlunload: REG-Linux extension. musl's dlclose() is a no-op by
++ * design; this is an explicit, opt-in way for a frontend to drop a
++ * library it dlopen()ed (a libretro core) so a later dlopen() of the same
++ * file maps a fresh image. dlclose() and every default path are left
++ * untouched.
++ *
++ * The unit of unloading is the batch of dsos that one dlopen() call
++ * mapped: the handle plus the dependencies it pulled in. They were
++ * relocated together, while the handle was temporarily global, so a
++ * dependency may hold references into the handle and cannot outlive it.
++ * Dependencies that were already loaded stay resident.
++ *
++ * Anything that cannot be torn down exactly is refused (the call fails
++ * and nothing is changed): the caller can then keep the library loaded,
++ * which is what musl does anyway. With REG_DLUNLOAD_TEST in flags only
++ * the checks run: 0 means the library could be unloaded right now. Adding
++ * REG_DLUNLOAD_STATIC limits them to the reasons that cannot go away (how
++ * the library was loaded and is used by others), skipping the ones its own
++ * teardown is expected to clear (signal handlers, stdio buffers, ...), so
++ * a caller can ask before running that teardown. The caller is responsible
++ * for what libc cannot see: no thread may run code of, or hold pointers
++ * into, the unloaded libraries. */
++
++#define REG_DLUNLOAD_TEST 1
++#define REG_DLUNLOAD_STATIC 2
++
++static int in_unload_set(const void *a)
++{
++	size_t i;
++	for (i=0; i<unload_cnt; i++)
++		if ((size_t)a - (size_t)unload_set[i]->map
++		    < unload_set[i]->map_len)
++			return 1;
++	return 0;
++}
++
++static int imports_sym(struct dso *p, const char *s)
++{
++	size_t i, nsym = count_syms(p);
++	for (i=1; i<nsym; i++)
++		if (p->syms[i].st_shndx == SHN_UNDEF
++		    && !strcmp(p->strings + p->syms[i].st_name, s))
++			return 1;
++	return 0;
++}
++
++/* Whether any other thread is running code of the batch, or has a call
++ * into it on its stack (blocked in something it called): every thread
++ * checks itself from a __synccall callback. It looks at its interrupted
++ * pc, then at the words of its live stack (and of its signal stack, which
++ * holds its interrupted registers) that are return addresses into the
++ * batch's executable segments: the instruction before them is a call, so
++ * a function pointer merely kept in a frame does not count. */
++
++static struct { uintptr_t lo, hi; } scan_text[64];
++static int scan_ntext;
++static uintptr_t scan_main_top;
++static pthread_t scan_caller;
++static volatile int scan_hit;
++/* what was found, for the refusal message */
++static const char *volatile scan_what;
++static volatile uintptr_t scan_addr;
++static volatile int scan_tid;
++
++static int in_text(uintptr_t a)
++{
++	int i;
++	for (i=0; i<scan_ntext; i++)
++		if (a - scan_text[i].lo < scan_text[i].hi - scan_text[i].lo)
++			return 1;
++	return 0;
++}
++
++/* Whether a stack word is a return address into the batch: the
++ * instruction just before it must be a call, and a direct call must land
++ * in the batch's code (its own functions or PLT), so arbitrary pointers
++ * into the code, such as a function or segment address kept in a frame,
++ * do not count. A call cannot be outside executable memory, so a word
++ * whose preceding instruction is not in the batch's code is not one. */
++static int in_mapped(uintptr_t a)
++{
++	size_t i;
++	for (i=0; i<unload_cnt; i++)
++		if (a - (uintptr_t)unload_set[i]->map < unload_set[i]->map_len)
++			return 1;
++	return 0;
++}
++
++static int return_address(uintptr_t a)
++{
++	if (!in_text(a)) return 0;
++#if defined(__x86_64__) || defined(__i386__)
++	const unsigned char *p = (const unsigned char *)a;
++	int32_t d;
++	if (in_text(a-5) && p[-5] == 0xe8) {               /* call rel32 */
++		memcpy(&d, p-4, 4);
++		if (in_text(a + d)) return 1;
++	}
++	if (in_text(a-6) && p[-6] == 0xff && p[-5] == 0x15) {  /* call *m32 */
++		memcpy(&d, p-4, 4);
++#ifdef __x86_64__
++		if (in_mapped(a + d)) return 1;            /* rip-relative GOT */
++#else
++		if (in_mapped((uint32_t)d)) return 1;
++#endif
++	}
++	if (in_text(a-2) && p[-2] == 0xff && (p[-1] & 0xf8) == 0xd0)
++		return 1;                                  /* call *%reg */
++	if (in_text(a-3) && p[-3] == 0xff && (p[-2] & 0xf8) == 0x50)
++		return 1;                                  /* call *d8(%reg) */
++	if (in_text(a-4) && p[-4] == 0xff && p[-3] == 0x54 && p[-2] == 0x24)
++		return 1;                                  /* call *d8(%rsp) */
++	if (in_text(a-6) && p[-6] == 0xff && (p[-5] & 0xf8) == 0x90)
++		return 1;                                  /* call *d32(%reg) */
++	return 0;
++#elif defined(__aarch64__)
++	uint32_t i;
++	if ((a & 3) || !in_text(a-4)) return 0;
++	i = *(const uint32_t *)(a-4);
++	if ((i & 0xfc000000) == 0x94000000)                /* bl */
++		return in_text(a - 4 + ((int64_t)((uint64_t)i << 38) >> 36));
++	return (i & 0xfffffc1f) == 0xd63f0000              /* blr */
++		|| (i & 0xfefff800) == 0xd63f0800;         /* blraa/blrab(z) */
++#elif defined(__arm__)
++	if (a & 1) {                                       /* Thumb */
++		const uint16_t *h = (const uint16_t *)(a - 1);
++		uintptr_t pc = a - 1;
++		if (in_text(pc-2) && (h[-1] & 0xff87) == 0x4780)
++			return 1;                          /* blx rm */
++		if (in_text(pc-4) && (h[-2] & 0xf800) == 0xf000
++		    && (h[-1] & 0xc000) == 0xc000) {       /* bl/blx imm */
++			uint32_t s = h[-2] >> 10 & 1, j1 = h[-1] >> 13 & 1, j2 = h[-1] >> 11 & 1;
++			int32_t off = (int32_t)((s << 24 | (!(j1 ^ s)) << 23 | (!(j2 ^ s)) << 22
++				| (h[-2] & 0x3ff) << 12 | (h[-1] & 0x7ff) << 1) << 7) >> 7;
++			uintptr_t t = pc + off;
++			if (!(h[-1] & 0x1000)) t &= ~3;    /* blx: to ARM */
++			return in_text(t);
++		}
++		return 0;
++	} else {
++		uint32_t i;
++		int32_t off;
++		if ((a & 3) || !in_text(a-4)) return 0;
++		i = *(const uint32_t *)(a-4);
++		off = (int32_t)(i << 8) >> 6;
++		if ((i & 0x0f000000) == 0x0b000000 && i>>28 != 0xf)   /* bl */
++			return in_text(a - 4 + 8 + off);
++		if ((i & 0xfe000000) == 0xfa000000)            /* blx imm */
++			return in_text(a - 4 + 8 + off + ((i >> 23) & 2));
++		return (i & 0x0ffffff0) == 0x012fff30;         /* blx rm */
++	}
++#else
++	return 1;
++#endif
++}
++
++/* Whether the interrupted thread is waiting on a futex inside the batch:
++ * sem_wait, a mutex or a condition variable on an object in the library,
++ * possibly reached by a tail call so that no library frame is left on the
++ * stack. Interrupted under SA_RESTART, the kernel leaves the pc on (or just
++ * after) the system call instruction with the call number and arguments
++ * in their registers. */
++static int futex_on_batch(ucontext_t *uc)
++{
++	uintptr_t pc, nr, a0;
++	int sc = 0;
++#if defined(__x86_64__)
++	const unsigned char *p;
++	pc = uc->uc_mcontext.gregs[REG_RIP];
++	nr = uc->uc_mcontext.gregs[REG_RAX];
++	a0 = uc->uc_mcontext.gregs[REG_RDI];
++	p = (const unsigned char *)pc;
++	sc = (p[0] == 0x0f && p[1] == 0x05)
++		|| ((pc & 4095) >= 2 && p[-2] == 0x0f && p[-1] == 0x05);
++#elif defined(__i386__)
++	/* syscalls go through the vdso: no instruction to look at */
++	pc = uc->uc_mcontext.gregs[REG_EIP];
++	nr = uc->uc_mcontext.gregs[REG_EAX];
++	a0 = uc->uc_mcontext.gregs[REG_EBX];
++	sc = 1;
++#elif defined(__aarch64__)
++	pc = uc->uc_mcontext.pc;
++	nr = uc->uc_mcontext.regs[8];
++	a0 = uc->uc_mcontext.regs[0];
++	sc = *(const uint32_t *)pc == 0xd4000001
++		|| ((pc & 4095) >= 4 && *(const uint32_t *)(pc-4) == 0xd4000001);
++#elif defined(__arm__)
++	pc = uc->uc_mcontext.arm_pc;
++	nr = uc->uc_mcontext.arm_r7;
++	a0 = uc->uc_mcontext.arm_r0;
++	if (uc->uc_mcontext.arm_cpsr & 0x20)               /* Thumb: svc 0 */
++		sc = *(const uint16_t *)pc == 0xdf00
++			|| ((pc & 4095) >= 2 && *(const uint16_t *)(pc-2) == 0xdf00);
++	else                                               /* ARM: svc 0 */
++		sc = (*(const uint32_t *)pc & 0x0fffffff) == 0x0f000000
++			|| ((pc & 4095) >= 4 && (*(const uint32_t *)(pc-4) & 0x0fffffff) == 0x0f000000);
++#else
++	return 0;
++#endif
++	(void)pc;
++	if (!sc) return 0;
++	if (nr != SYS_futex
++#ifdef SYS_futex_time64
++	    && nr != SYS_futex_time64
++#endif
++	    ) return 0;
++	return in_mapped(a0);
++}
++
++static int scan_words(uintptr_t from, uintptr_t to)
++{
++	const uintptr_t *w;
++	from = (from + sizeof *w - 1) & -sizeof *w;
++	for (w = (const uintptr_t *)from; (uintptr_t)w < to; w++)
++		if (return_address(*w)) {
++			scan_addr = *w;
++			return 1;
++		}
++	return 0;
++}
++
++static void scan_thread(void *ctx)
++{
++	pthread_t self = __pthread_self();
++	ucontext_t *uc = __synccall_uc;
++	uintptr_t sp = (uintptr_t)&self, lo, hi, start;
++	stack_t ss;
++	size_t i;
++
++	if (self == scan_caller || scan_hit) return;
++	if (uc && in_text(uc->uc_mcontext.MC_PC)) {
++		scan_what = "pc";
++		scan_addr = uc->uc_mcontext.MC_PC;
++		scan_tid = self->tid;
++		scan_hit = 1;
++		return;
++	}
++	if (uc && futex_on_batch(uc)) {
++		scan_what = "futex wait on";
++		scan_addr = 0;
++#if defined(__x86_64__)
++		scan_addr = uc->uc_mcontext.gregs[REG_RDI];
++#elif defined(__i386__)
++		scan_addr = uc->uc_mcontext.gregs[REG_EBX];
++#elif defined(__aarch64__)
++		scan_addr = uc->uc_mcontext.regs[0];
++#elif defined(__arm__)
++		scan_addr = uc->uc_mcontext.arm_r0;
++#endif
++		scan_tid = self->tid;
++		scan_hit = 1;
++		return;
++	}
++	if (self->stack) {
++		hi = (uintptr_t)self->stack;
++		lo = hi - self->stack_size;
++	} else {
++		hi = scan_main_top;
++		lo = 0;
++	}
++	start = sp;
++	if (sp - lo >= hi - lo) {
++		/* On the signal stack: it holds the interrupted registers.
++		 * The lowest of them pointing into the normal stack is at
++		 * most the interrupted sp; allow for a red zone below it. */
++		if (!__syscall(SYS_sigaltstack, 0, &ss)
++		    && sp - (uintptr_t)ss.ss_sp < ss.ss_size
++		    && scan_words(sp, (uintptr_t)ss.ss_sp + ss.ss_size)) {
++			scan_what = "return address on its signal stack";
++			scan_tid = self->tid;
++			scan_hit = 1;
++			return;
++		}
++		start = hi;
++		for (i=0; uc && i < sizeof *uc / sizeof(uintptr_t); i++) {
++			uintptr_t v = ((uintptr_t *)uc)[i];
++			if (v - lo < hi - lo && v < start) start = v;
++		}
++		if (start == hi) {
++			/* No clue where the live part starts: the whole stack
++			 * of a thread we created is mapped; the main thread's
++			 * extent is unknown, so call it busy to be safe. */
++			if (!self->stack) {
++				scan_what = "unknown stack on its signal stack";
++				scan_addr = 0;
++				scan_tid = self->tid;
++				scan_hit = 1;
++				return;
++			}
++			start = lo;
++		}
++		start = start - lo > 256 ? start - 256 : lo;
++	}
++	if (scan_words(start, hi)) {
++		scan_what = "return address on its stack";
++		scan_tid = self->tid;
++		scan_hit = 1;
++	}
++}
++
++static int thread_in_batch(void)
++{
++	size_t i, j;
++	pthread_t self = __pthread_self(), td;
++	int started = 0;
++	sigset_t set;
++
++	/* About to run batch code, which its stack cannot show yet: its
++	 * start routine is in the batch, or its argument begins with a
++	 * pointer into the batch (std::thread's state object starts with
++	 * its vtable, "function + data" arguments with the function). The
++	 * argument is copied through a pipe, where an unreadable one gets
++	 * EFAULT instead of faulting. */
++	int fd[2], probe = !__syscall(SYS_pipe2, fd, O_CLOEXEC|O_NONBLOCK);
++	__block_app_sigs(&set);
++	__tl_lock();
++	for (td=self->next; td!=self; td=td->next) {
++		void *w = 0;
++		if (in_unload_set(td->reg_start)) {
++			scan_what = "start routine";
++			scan_addr = (uintptr_t)td->reg_start;
++			scan_tid = td->tid;
++			started = 1;
++		} else if (probe && td->reg_arg
++		        && __syscall(SYS_write, fd[1], td->reg_arg, sizeof w) == sizeof w
++		        && __syscall(SYS_read, fd[0], &w, sizeof w) == sizeof w
++		        && in_unload_set(w)) {
++			scan_what = "start argument";
++			scan_addr = (uintptr_t)w;
++			scan_tid = td->tid;
++			started = 1;
++		}
++	}
++	__tl_unlock();
++	__restore_sigs(&set);
++	if (probe) {
++		__syscall(SYS_close, fd[0]);
++		__syscall(SYS_close, fd[1]);
++	}
++	if (started) return 1;
++
++	scan_ntext = 0;
++	for (i=0; i<unload_cnt; i++) {
++		struct dso *m = unload_set[i];
++		Phdr *ph = m->phdr;
++		for (j=0; j<m->phnum; j++, ph=(void *)((char *)ph + m->phentsize))
++			if (ph->p_type == PT_LOAD && (ph->p_flags & PF_X)
++			    && scan_ntext < (int)countof(scan_text)) {
++				scan_text[scan_ntext].lo = (uintptr_t)laddr(m, ph->p_vaddr);
++				scan_text[scan_ntext].hi = scan_text[scan_ntext].lo + ph->p_memsz;
++				scan_ntext++;
++			}
++	}
++	if (!scan_main_top) {
++		size_t *a = libc.auxv;
++		while (*a) a += 2;
++		scan_main_top = (uintptr_t)(a + 2);
++	}
++	scan_caller = self;
++	scan_hit = 0;
++	__synccall(scan_thread, 0);
++	return scan_hit;
++}
++
++static const char *unload_refusal(struct dso *p, int static_only)
++{
++	struct dso *q, *m;
++	struct sigaction sa;
++	stack_t ss;
++	size_t i, j, v;
++	int sig;
++
++	for (i=0; i<unload_cnt; i++) {
++		m = unload_set[i];
++		if (m != p && m->reg_opens)
++			return "a dependency was dlopen()ed separately";
++		if (m->reg_nodelete
++		    || (search_vec(m->dynv, &v, DT_FLAGS_1) && (v & DF_1_NODELETE)))
++			return "a library is marked nodelete";
++		for (q=head; q; q=q->syms_next)
++			if (q == m) return "a library is in the global namespace";
++		/* libstdc++ keeps thread_local destructors in its own lists
++		 * when libc has no __cxa_thread_atexit_impl; libc cannot
++		 * purge those, so a library registering them must stay. */
++		if (imports_sym(m, "__cxa_thread_atexit")
++		    || imports_sym(m, "__cxa_thread_atexit_impl"))
++			return "a library registers thread_local destructors";
++	}
++	for (q=head; q; q=q->next) {
++		if (q->reg_batch == p || !q->deps) continue;
++		for (i=0; q->deps[i]; i++)
++			if (q->deps[i]->reg_batch == p)
++				return "a library is needed by another library";
++	}
++	if (static_only) return 0;
++	/* A thread running code of the batch, or blocked in something the
++	 * batch called, would continue in unmapped code. */
++	if (thread_in_batch()) {
++		static char why[96];
++		snprintf(why, sizeof why,
++			"a thread is running library code (thread %d, %s %#lx)",
++			scan_tid, scan_what, (unsigned long)scan_addr);
++		return why;
++	}
++	for (i=0; i<unload_cnt; i++) {
++		pthread_mutex_lock(&init_fini_lock);
++		j = unload_set[i]->ctor_visitor != 0;
++		pthread_mutex_unlock(&init_fini_lock);
++		if (j) return "a library constructor is running";
++	}
++	for (sig=1; sig<_NSIG; sig++)
++		if (!sigaction(sig, 0, &sa)
++		    && sa.sa_handler != SIG_DFL && sa.sa_handler != SIG_IGN
++		    && in_unload_set((void *)sa.sa_handler))
++			return "a signal handler points into the library";
++	if (!sigaltstack(0, &ss) && !(ss.ss_flags & SS_DISABLE)
++	    && in_unload_set(ss.ss_sp))
++		return "the signal stack is in the library";
++	if (__reg_stdio_uses(in_unload_set))
++		return "a stdio stream refers to the library";
++	if (in_unload_set(__environ))
++		return "the environment array is in the library";
++	return 0;
++}
++
++int __reg_dlunload(void *h, int flags)
++{
++	struct dso *p, *q, *m, **set = 0, *fini_list = 0, **fp, **pp;
++	struct td_index *td;
++	size_t i, n, dyn[DYN_CNT];
++	const char *why;
++	void *ra = __builtin_return_address(0);
++	int cs, ret = -1;
++
++	/* From a destructor or handler run by an unload in this thread. */
++	if (unload_owner == __pthread_self()) {
++		error("Cannot unload %p: an unload is already in progress", h);
++		return -1;
++	}
++	pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &cs);
++	pthread_mutex_lock(&unload_lock);
++	unload_owner = __pthread_self();
++	pthread_rwlock_wrlock(&lock);
++
++	if ((flags & ~(REG_DLUNLOAD_TEST|REG_DLUNLOAD_STATIC))
++	    || (flags & (REG_DLUNLOAD_TEST|REG_DLUNLOAD_STATIC)) == REG_DLUNLOAD_STATIC) {
++		error("Invalid flags %#x", flags);
++		goto unlock;
++	}
++	if (shutting_down) {
++		error("Cannot unload while program is exiting.");
++		goto unlock;
++	}
++	for (p=head; p && p!=h; p=p->next);
++	if (!p || p->reg_unloading) {
++		error("Invalid library handle %p", h);
++		goto unlock;
++	}
++	if (DL_FDPIC || p==head || p==&ldso || !p->runtime_loaded
++	    || p->reg_batch != p || p->reg_opens != 1) {
++		error("Cannot unload %s: not a single dlopen() handle", p->name);
++		goto unlock;
++	}
++
++	for (n=0, q=head; q; q=q->next) if (q->reg_batch == p) n++;
++	set = malloc(n * sizeof *set);
++	if (!set) {
++		error("Cannot unload %s: %m", p->name);
++		goto unlock;
++	}
++	for (n=0, q=head; q; q=q->next) if (q->reg_batch == p) set[n++] = q;
++	unload_set = set;
++	unload_cnt = n;
++
++	why = !(flags & REG_DLUNLOAD_STATIC) && in_unload_set(ra)
++		? "called from the library itself"
++		: unload_refusal(p, flags & REG_DLUNLOAD_STATIC);
++	if (why) {
++		error("Cannot unload %s: %s", p->name, why);
++		goto unlock;
++	}
++	if (flags & REG_DLUNLOAD_TEST) {
++		ret = 0;
++		goto unlock;
++	}
++	for (i=0; i<n; i++) set[i]->reg_unloading = 1;
++	pthread_rwlock_unlock(&lock);
++
++	/* Take the batch out of the exit-time destructor list before running
++	 * its destructors, so exit() can never run them a second time. */
++	pthread_mutex_lock(&init_fini_lock);
++	if (shutting_down) {
++		pthread_mutex_unlock(&init_fini_lock);
++		pthread_rwlock_wrlock(&lock);
++		for (i=0; i<n; i++) set[i]->reg_unloading = 0;
++		error("Cannot unload while program is exiting.");
++		goto unlock;
++	}
++	for (fp=&fini_list, pp=&fini_head; (q=*pp); ) {
++		if (q->reg_unloading) {
++			*pp = q->fini_next;
++			*fp = q;
++			fp = &q->fini_next;
++		} else {
++			pp = &q->fini_next;
++		}
++	}
++	*fp = 0;
++	pthread_mutex_unlock(&init_fini_lock);
++
++	/* Same order as exit(): atexit handlers, then fini arrays (newest
++	 * library first, as on fini_head). */
++	__reg_atexit_unload(in_unload_set);
++	__reg_quick_exit_unload(in_unload_set);
++	for (q=fini_list; q; q=q->fini_next) {
++		if (!q->constructed) continue;
++		decode_vec(q->dynv, dyn, DYN_CNT);
++		if (dyn[0] & (1<<DT_FINI_ARRAY)) {
++			size_t k = dyn[DT_FINI_ARRAYSZ]/sizeof(size_t);
++			size_t *fn = (size_t *)laddr(q, dyn[DT_FINI_ARRAY])+k;
++			while (k--) ((void (*)(void))*--fn)();
++		}
++#ifndef NO_LEGACY_INITFINI
++		if ((dyn[0] & (1<<DT_FINI)) && dyn[DT_FINI])
++			fpaddr(q, dyn[DT_FINI])();
++#endif
++	}
++	__reg_tsd_unload(in_unload_set);
++	__reg_atfork_unload(in_unload_set);
++	__reg_env_unload(in_unload_set);
++
++	pthread_rwlock_wrlock(&lock);
++	__inhibit_ptc();
++	debug.state = RT_DELETE;
++	_dl_debug_state();
++	for (i=0; i<n; i++) {
++		m = set[i];
++		/* The TLS module keeps its slot and offset (every thread's dtv
++		 * and static area are laid out around it) but new threads must
++		 * no longer copy its initial image out of the library. */
++		if (m->tls_id) m->tls.len = 0;
++		m->prev->next = m->next;
++		if (m->next) m->next->prev = m->prev;
++		else tail = m->prev;
++		for (fp=&lazy_head; *fp; fp=&(*fp)->lazy_next)
++			if (*fp == m) {
++				*fp = m->lazy_next;
++				break;
++			}
++	}
++	for (q=head; q; q=q->next)
++		if (q->needed_by && q->needed_by->reg_unloading)
++			q->needed_by = 0;
++	subcnt++;
++	debug.state = RT_CONSISTENT;
++	_dl_debug_state();
++	__release_ptc();
++	pthread_rwlock_unlock(&lock);
++
++	/* Wait for dl_iterate_phdr and dladdr callers that may still be
++	 * looking at the unlinked dsos. New callers cannot reach them. */
++	phdr_sync();
++
++	for (i=0; i<n; i++) {
++		m = set[i];
++		unmap_library(m);
++		while ((td = m->td_index)) {
++			m->td_index = td->next;
++			free(td);
++		}
++		free(m->lazy);
++		free(m->funcdescs);
++		if (m->rpath != m->rpath_orig) free(m->rpath);
++		if (m->deps != builtin_deps && m->deps != no_deps)
++			free(m->deps);
++		/* A dso with TLS stays allocated: its tls_module is still on
++		 * libc.tls_head and its block may hold a thread's dtv. */
++		if (!m->tls_id) free(m);
++	}
++	ret = 0;
++	pthread_rwlock_wrlock(&lock);
++unlock:
++	unload_set = 0;
++	unload_cnt = 0;
++	free(set);
++	pthread_rwlock_unlock(&lock);
++	unload_owner = 0;
++	pthread_mutex_unlock(&unload_lock);
++	pthread_setcancelstate(cs, 0);
+ 	return ret;
+ }
+ 
+diff --git a/src/env/__reg_env_unload.c b/src/env/__reg_env_unload.c
+new file mode 100644
+index 0000000..cc9f704
+--- /dev/null
++++ b/src/env/__reg_env_unload.c
+@@ -0,0 +1,18 @@
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++#include "reg_dlunload.h"
++
++
++/* putenv() keeps the caller's string; replace the ones living in an
++ * unloaded library with heap copies so the environment stays valid. */
++void __reg_env_unload(int (*match)(const void *))
++{
++	char **e, *s;
++	if (!__environ) return;
++	for (e=__environ; *e; e++) {
++		if (!match(*e)) continue;
++		s = strdup(*e);
++		if (s) __putenv(s, __strchrnul(s, '=') - s, s);
++	}
++}
+diff --git a/src/exit/at_quick_exit.c b/src/exit/at_quick_exit.c
+index e4b5d78..dce38cd 100644
+--- a/src/exit/at_quick_exit.c
++++ b/src/exit/at_quick_exit.c
+@@ -2,6 +2,7 @@
+ #include "libc.h"
+ #include "lock.h"
+ #include "fork_impl.h"
++#include "reg_dlunload.h"
+ 
+ #define COUNT 32
+ 
+@@ -22,6 +23,16 @@ void __funcs_on_quick_exit()
+ 	}
+ }
+ 
++void __reg_quick_exit_unload(int (*match)(const void *))
++{
++	int i, j;
++	LOCK(lock);
++	for (i=j=0; i<count; i++)
++		if (!match((void *)funcs[i])) funcs[j++] = funcs[i];
++	count = j;
++	UNLOCK(lock);
++}
++
+ int at_quick_exit(void (*func)(void))
+ {
+ 	int r = 0;
+diff --git a/src/exit/atexit.c b/src/exit/atexit.c
+index 92c91c9..5a6e724 100644
+--- a/src/exit/atexit.c
++++ b/src/exit/atexit.c
+@@ -3,11 +3,12 @@
+ #include "libc.h"
+ #include "lock.h"
+ #include "fork_impl.h"
++#include "reg_dlunload.h"
+ 
+ #define malloc __libc_malloc
+ #define calloc __libc_calloc
+ #define realloc undef
+-#define free undef
++#define free __libc_free
+ 
+ /* Ensure that at least 32 atexit handlers can be registered without malloc */
+ #define COUNT 32
+@@ -17,6 +18,7 @@ static struct fl
+ 	struct fl *next;
+ 	void (*f[COUNT])(void *);
+ 	void *a[COUNT];
++	void *d[COUNT];
+ } builtin, *head;
+ 
+ static int finished_atexit;
+@@ -31,6 +33,7 @@ void __funcs_on_exit()
+ 	for (; head; head=head->next, slot=COUNT) while(slot-->0) {
+ 		func = head->f[slot];
+ 		arg = head->a[slot];
++		if (!func) continue;
+ 		UNLOCK(lock);
+ 		func(arg);
+ 		LOCK(lock);
+@@ -74,12 +77,84 @@ int __cxa_atexit(void (*func)(void *), void *arg, void *dso)
+ 	/* Append function to the list. */
+ 	head->f[slot] = func;
+ 	head->a[slot] = arg;
++	head->d[slot] = dso;
+ 	slot++;
+ 
+ 	UNLOCK(lock);
+ 	return 0;
+ }
+ 
++/* Squeeze out the entries __reg_atexit_unload cleared, keeping the
++ * order, and free the blocks that end up empty. Called with lock held. */
++static void compact(void)
++{
++	struct fl *p, *next, *prev, *w;
++	int r, n, wi;
++
++	/* Reverse the list so it runs oldest (builtin) to newest. */
++	for (prev=0, p=head; p; p=next) {
++		next = p->next;
++		p->next = prev;
++		prev = p;
++	}
++	w = &builtin;
++	wi = 0;
++	for (p=&builtin; p; p=p->next) {
++		n = p->next ? COUNT : slot;
++		for (r=0; r<n; r++) {
++			if (!p->f[r]) continue;
++			if (wi == COUNT) {
++				w = w->next;
++				wi = 0;
++			}
++			w->f[wi] = p->f[r];
++			w->a[wi] = p->a[r];
++			w->d[wi] = p->d[r];
++			wi++;
++		}
++	}
++	/* w is the new newest block; free the ones after it, then reverse
++	 * the remaining chain back to newest-first. */
++	for (p=w->next; p; p=next) {
++		next = p->next;
++		free(p);
++	}
++	w->next = 0;
++	for (prev=0, p=&builtin; p; p=next) {
++		next = p->next;
++		p->next = prev;
++		prev = p;
++	}
++	head = w;
++	slot = wi;
++}
++
++void __reg_atexit_unload(int (*match)(const void *))
++{
++	struct fl *p;
++	int n, hit = 0;
++	void (*func)(void *), *arg;
++
++	LOCK(lock);
++again:
++	for (p=head, n=slot; p; p=p->next, n=COUNT) while (n-->0) {
++		if (!p->f[n]) continue;
++		if (!match((void *)p->f[n]) && !match(p->a[n]) && !match(p->d[n]))
++			continue;
++		func = p->f[n];
++		arg = p->a[n];
++		p->f[n] = 0;
++		hit = 1;
++		UNLOCK(lock);
++		func(arg);
++		LOCK(lock);
++		/* The handler may have registered more; start over. */
++		goto again;
++	}
++	if (hit && head) compact();
++	UNLOCK(lock);
++}
++
+ static void call(void *p)
+ {
+ 	((void (*)(void))(uintptr_t)p)();
+diff --git a/src/internal/pthread_impl.h b/src/internal/pthread_impl.h
+index 84adf89..8cbee3d 100644
+--- a/src/internal/pthread_impl.h
++++ b/src/internal/pthread_impl.h
+@@ -59,6 +59,9 @@ struct pthread {
+ 	char *dlerror_buf;
+ 	void *stdio_locks;
+ 	void *heap;
++	/* start routine and argument, for __reg_dlunload to tell whether a
++	 * thread is about to run code of a library it is asked to unload */
++	void *reg_start, *reg_arg;
+ 
+ 	/* Part 3 -- the positions of these fields relative to
+ 	 * the end of the structure is external and internal ABI. */
+diff --git a/src/internal/reg_dlunload.h b/src/internal/reg_dlunload.h
+new file mode 100644
+index 0000000..c9b4410
+--- /dev/null
++++ b/src/internal/reg_dlunload.h
+@@ -0,0 +1,18 @@
++#ifndef REG_DLUNLOAD_H
++#define REG_DLUNLOAD_H
++
++#include <features.h>
++
++/* Helpers for __reg_dlunload (ldso/dynlink.c). Each one drops, from the
++ * libc state it owns, the entries that point into the libraries being
++ * unloaded, as decided by the match callback. */
++hidden void __reg_atexit_unload(int (*)(const void *));
++hidden void __reg_quick_exit_unload(int (*)(const void *));
++hidden void __reg_tsd_unload(int (*)(const void *));
++hidden void __reg_atfork_unload(int (*)(const void *));
++hidden void __reg_env_unload(int (*)(const void *));
++hidden int __reg_stdio_uses(int (*)(const void *));
++hidden void __synccall(void (*)(void *), void *);
++extern hidden void *volatile __synccall_uc;
++
++#endif
+diff --git a/src/ldso/__reg_dlunload.c b/src/ldso/__reg_dlunload.c
+new file mode 100644
+index 0000000..397c8f0
+--- /dev/null
++++ b/src/ldso/__reg_dlunload.c
+@@ -0,0 +1,10 @@
++#include <dlfcn.h>
++#include "dynlink.h"
++
++static int stub_reg_dlunload(void *p, int flags)
++{
++	__dl_seterr("Dynamic loading not supported");
++	return -1;
++}
++
++weak_alias(stub_reg_dlunload, __reg_dlunload);
+diff --git a/src/stdio/__reg_stdio_uses.c b/src/stdio/__reg_stdio_uses.c
+new file mode 100644
+index 0000000..2668495
+--- /dev/null
++++ b/src/stdio/__reg_stdio_uses.c
+@@ -0,0 +1,22 @@
++#include "stdio_impl.h"
++#include "reg_dlunload.h"
++
++static int uses(FILE *f, int (*match)(const void *))
++{
++	return match(f) || match(f->buf) || match(f->cookie)
++		|| match((void *)f->read) || match((void *)f->write)
++		|| match((void *)f->seek) || match((void *)f->close);
++}
++
++/* Whether an open stream would make exit() or fflush() touch memory or
++ * code of an unloaded library: a setvbuf() buffer, a FILE or cookie
++ * placed in the library, or its own I/O functions. */
++int __reg_stdio_uses(int (*match)(const void *))
++{
++	FILE *f;
++	int r = uses(stdin, match) || uses(stdout, match) || uses(stderr, match);
++	for (f=*__ofl_lock(); f && !r; f=f->next)
++		r = uses(f, match);
++	__ofl_unlock();
++	return r;
++}
+diff --git a/src/thread/pthread_atfork.c b/src/thread/pthread_atfork.c
+index 26d3254..94a1e52 100644
+--- a/src/thread/pthread_atfork.c
++++ b/src/thread/pthread_atfork.c
+@@ -2,11 +2,12 @@
+ #include <errno.h>
+ #include "libc.h"
+ #include "lock.h"
++#include "reg_dlunload.h"
+ 
+ #define malloc __libc_malloc
+ #define calloc undef
+ #define realloc undef
+-#define free undef
++#define free __libc_free
+ 
+ static struct atfork_funcs {
+ 	void (*prepare)(void);
+@@ -37,6 +38,23 @@ void __fork_handler(int who)
+ 	}
+ }
+ 
++void __reg_atfork_unload(int (*match)(const void *))
++{
++	struct atfork_funcs *p, *next;
++	LOCK(lock);
++	for (p=funcs; p; p=next) {
++		next = p->next;
++		if (!match((void *)p->prepare) && !match((void *)p->parent)
++		    && !match((void *)p->child))
++			continue;
++		if (p->prev) p->prev->next = p->next;
++		else funcs = p->next;
++		if (p->next) p->next->prev = p->prev;
++		free(p);
++	}
++	UNLOCK(lock);
++}
++
+ int pthread_atfork(void (*prepare)(void), void (*parent)(void), void (*child)(void))
+ {
+ 	struct atfork_funcs *new = malloc(sizeof *new);
+diff --git a/src/thread/pthread_create.c b/src/thread/pthread_create.c
+index 0cb72f6..f7c9047 100644
+--- a/src/thread/pthread_create.c
++++ b/src/thread/pthread_create.c
+@@ -333,6 +333,8 @@ int __pthread_create(pthread_t *restrict res, const pthread_attr_t *restrict att
+ 	new->robust_list.head = &new->robust_list.head;
+ 	new->canary = self->canary;
+ 	new->sysinfo = self->sysinfo;
++	new->reg_start = (void *)entry;
++	new->reg_arg = arg;
+ 
+ 	/* Setup argument structure for the new thread on its stack.
+ 	 * It's safe to access from the caller only until the thread
+diff --git a/src/thread/pthread_key_create.c b/src/thread/pthread_key_create.c
+index 39770c7..63762a2 100644
+--- a/src/thread/pthread_key_create.c
++++ b/src/thread/pthread_key_create.c
+@@ -1,5 +1,6 @@
+ #include "pthread_impl.h"
+ #include "fork_impl.h"
++#include "reg_dlunload.h"
+ 
+ volatile size_t __pthread_tsd_size = sizeof(void *) * PTHREAD_KEYS_MAX;
+ void *__pthread_tsd_main[PTHREAD_KEYS_MAX] = { 0 };
+@@ -74,6 +75,30 @@ int __pthread_key_delete(pthread_key_t k)
+ 	return 0;
+ }
+ 
++/* Delete the keys whose destructor is in an unloaded library, as
++ * pthread_key_delete would: the values are dropped, never destructed. */
++void __reg_tsd_unload(int (*match)(const void *))
++{
++	sigset_t set;
++	pthread_t self = __pthread_self(), td;
++	int k;
++
++	__block_app_sigs(&set);
++	__pthread_rwlock_wrlock(&key_lock);
++	for (k=0; k<PTHREAD_KEYS_MAX; k++) {
++		if (!keys[k] || keys[k] == nodtor || !match((void *)keys[k]))
++			continue;
++		__tl_lock();
++		td = self;
++		do td->tsd[k] = 0;
++		while ((td=td->next)!=self);
++		__tl_unlock();
++		keys[k] = 0;
++	}
++	__pthread_rwlock_unlock(&key_lock);
++	__restore_sigs(&set);
++}
++
+ void __pthread_tsd_run_dtors()
+ {
+ 	pthread_t self = __pthread_self();
+diff --git a/src/thread/synccall.c b/src/thread/synccall.c
+index 3859725..0fea623 100644
+--- a/src/thread/synccall.c
++++ b/src/thread/synccall.c
+@@ -11,13 +11,17 @@ weak_alias(dummy_0, __tl_unlock);
+ 
+ static int target_tid;
+ static void (*callback)(void *), *context;
++
++/* The interrupted context of the thread running the callback, or 0 in the
++ * calling thread: callbacks are serialized, so one variable is enough. */
++hidden void *volatile __synccall_uc;
+ static sem_t target_sem, caller_sem, exit_sem;
+ 
+ static void dummy(void *p)
+ {
+ }
+ 
+-static void handler(int sig)
++static void handler(int sig, siginfo_t *si, void *uc)
+ {
+ 	if (__pthread_self()->tid != target_tid) return;
+ 
+@@ -28,7 +32,9 @@ static void handler(int sig)
+ 	sem_post(&caller_sem);
+ 	sem_wait(&target_sem);
+ 
++	__synccall_uc = uc;
+ 	callback(context);
++	__synccall_uc = 0;
+ 
+ 	/* Inform caller we've complered the callback and wait
+ 	 * for the caller to release us to return. */
+@@ -45,7 +51,7 @@ void __synccall(void (*func)(void *), void *ctx)
+ {
+ 	sigset_t oldmask;
+ 	int cs, i, r;
+-	struct sigaction sa = { .sa_flags = SA_RESTART | SA_ONSTACK, .sa_handler = handler };
++	struct sigaction sa = { .sa_flags = SA_RESTART | SA_ONSTACK | SA_SIGINFO, .sa_sigaction = handler };
+ 	pthread_t self = __pthread_self(), td;
+ 	int count = 0;
+ 
