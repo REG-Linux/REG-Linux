@@ -157,9 +157,6 @@ BR2_PACKAGE_SEATD=y
 # If commented, will use prebuilt ScummVM
 #BR2_PACKAGE_SCUMMVM_BUILD_FROM_SOURCE=y
 
-# If commented, will use prebuilt REGMSG
-#BR2_PACKAGE_REGLINUX_MSG_BUILD_FROM_SOURCE=y
-
 # Enables ccache
 BR2_CCACHE=y
 

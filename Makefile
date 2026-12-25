@@ -24,20 +24,19 @@ BUILD_PROGRESS ?= y
 # Local source trees. Point either of these at a working checkout to build that
 # package from YOUR tree instead of the commit pinned in its .mk:
 #
-#   make bcm2711-build REGMSG_SRCDIR=/path/to/regmsg
+#   make bcm2711-build REGSTATION_SRCDIR=/path/to/REG-Station
 #   make bcm2711-build ES_THEME_CANVAS_SRCDIR=/path/to/es-theme-canvas
 #
 # or persist them in reglinux.mk (see LOCAL_MK above). The directory is
 # bind-mounted read-only into the build container and handed to Buildroot's own
 # <pkg>_OVERRIDE_SRCDIR mechanism, which rsyncs it into the package build dir
 # instead of downloading — so uncommitted work builds, and the tree is never
-# written to. Setting REGMSG_SRCDIR / REGSTATION_SRCDIR also forces that
+# written to. Setting REGSTATION_SRCDIR also forces that
 # package's BUILD_FROM_SOURCE symbol on, since the prebuilt-binary branch has no
 # source to override (the canvas theme has no prebuilt branch).
 #
 # Rebuild the package after editing: the rsync only reruns on
 # `make <target>-cleanpkg PKG=<pkg>` (or -pkg after a dirclean).
-REGMSG_SRCDIR     ?=
 REGSTATION_SRCDIR ?=
 ES_THEME_CANVAS_SRCDIR ?=
 
@@ -71,17 +70,13 @@ VALIDATE_CONTAINER    := $(PROJECT_DIR)/scripts/validate-container.sh
 # the build. Strip these assignments from the MAKEFLAGS passed to the container.
 WRAPPER_VARS := PKG CMD BR_PKG DEBUG_BUILD MINI_BUILD PARALLEL_BUILD \
 	BUILD_PROGRESS BATCH_MODE CONTAINER DOCKER BOARD DEV LOCAL_MK EXTRA_OPTS \
-	REGMSG_SRCDIR REGSTATION_SRCDIR ES_THEME_CANVAS_SRCDIR
+	REGSTATION_SRCDIR ES_THEME_CANVAS_SRCDIR
 CONTAINER_MAKEFLAGS = $(filter-out $(foreach v,$(WRAPPER_VARS),$(v)=%),$(MAKEFLAGS))
 
 # Hand the in-container mount point to Buildroot's <pkg>_OVERRIDE_SRCDIR, and
-# force the package's BUILD_FROM_SOURCE symbol on — both packages default to a
+# force the package's BUILD_FROM_SOURCE symbol on — it defaults to a
 # prebuilt binary, whose branch of the .mk has no source for the override to
 # replace, so without this the override would silently do nothing.
-ifneq ($(REGMSG_SRCDIR),)
-	MAKE_OPTS  += REGLINUX_MSG_OVERRIDE_SRCDIR=/opt/local-src/regmsg
-	EXTRA_OPTS += BR2_PACKAGE_REGLINUX_MSG_BUILD_FROM_SOURCE=y
-endif
 ifneq ($(REGSTATION_SRCDIR),)
 	MAKE_OPTS  += REGSTATION_OVERRIDE_SRCDIR=/opt/local-src/REG-Station
 	EXTRA_OPTS += BR2_PACKAGE_REGSTATION_BUILD_FROM_SOURCE=y
@@ -168,9 +163,6 @@ CONTAINER_IMAGE := reglinux-build
 # the checkout. Buildroot rsyncs out of these paths (see the <pkg>_OVERRIDE_SRCDIR
 # assignments above); empty unless one of the *_SRCDIR variables is set.
 LOCAL_SRC_MOUNTS :=
-ifneq ($(REGMSG_SRCDIR),)
-LOCAL_SRC_MOUNTS += -v $(REGMSG_SRCDIR):/opt/local-src/regmsg:ro
-endif
 ifneq ($(REGSTATION_SRCDIR),)
 LOCAL_SRC_MOUNTS += -v $(REGSTATION_SRCDIR):/opt/local-src/REG-Station:ro
 endif
