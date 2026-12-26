@@ -1,0 +1,75 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Date: Sat, 26 Dec 2026 01:00:00 +0100
+Subject: [PATCH] arm64: dts: allwinner: h6: Orange Pi 3 LTS: add Wi-Fi and
+ Bluetooth
+
+The board has a UWE5622 (AW859A) on mmc1. Describe its power switch, its
+reset lines and its 32 kHz clock.
+
+Pins, delay and supplies come from Armbian's device tree for this board
+(sunxi-7.3/dt_64/sun50i-h6-orangepi-3-lts.dts).
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h6-orangepi-3-lts.dts b/arch/arm64/boot/dts/allwinner/sun50i-h6-orangepi-3-lts.dts
+index a2d2c85..62c0442 100644
+--- a/arch/arm64/boot/dts/allwinner/sun50i-h6-orangepi-3-lts.dts
++++ b/arch/arm64/boot/dts/allwinner/sun50i-h6-orangepi-3-lts.dts
+@@ -76,6 +76,32 @@ reg_vcc5v: vcc5v {
+ 		regulator-max-microvolt = <5000000>;
+ 		regulator-always-on;
+ 	};
++
++	reg_vcc33_wifi: vcc33-wifi {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc33-wifi";
++		regulator-min-microvolt = <3300000>;
++		regulator-max-microvolt = <3300000>;
++		enable-active-high;
++		gpio = <&pio 7 7 GPIO_ACTIVE_HIGH>; /* PH7 */
++	};
++
++	wifi_pwrseq: wifi-pwrseq {
++		compatible = "mmc-pwrseq-simple";
++		clocks = <&rtc CLK_OSC32K_FANOUT>;
++		clock-names = "ext_clock";
++		reset-gpios = <&r_pio 1 3 GPIO_ACTIVE_LOW>, /* PM3 */
++			      <&r_pio 1 4 GPIO_ACTIVE_LOW>; /* PM4 */
++		post-power-on-delay-ms = <200>;
++	};
++
++	/* Stable Wi-Fi and Bluetooth addresses, made from the SoC ID */
++	addr-mgt {
++		compatible = "allwinner,sunxi-addr_mgt";
++		type_addr_wifi = <0x2>;
++		type_addr_bt = <0x2>;
++		type_addr_eth = <0x2>;
++	};
+ };
+ 
+ &cpu0 {
+@@ -145,6 +171,16 @@ &mmc0 {
+ 	status = "okay";
+ };
+ 
++/* UWE5622 Wi-Fi and Bluetooth */
++&mmc1 {
++	vmmc-supply = <&reg_vcc33_wifi>;
++	vqmmc-supply = <&reg_bldo3>;
++	mmc-pwrseq = <&wifi_pwrseq>;
++	bus-width = <4>;
++	non-removable;
++	status = "okay";
++};
++
+ &mmc2 {
+ 	vmmc-supply = <&reg_cldo1>;
+ 	vqmmc-supply = <&reg_bldo2>;
+@@ -228,6 +264,7 @@ reg_bldo2: bldo2 {
+ 			};
+ 
+ 			reg_bldo3: bldo3 {
++				regulator-always-on;
+ 				regulator-min-microvolt = <1800000>;
+ 				regulator-max-microvolt = <1800000>;
+ 				regulator-name = "vcc-pm-pg-dcxoio-wifi";

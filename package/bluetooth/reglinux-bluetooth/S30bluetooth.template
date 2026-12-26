@@ -44,15 +44,12 @@ case "$1" in
                     sleep 1
                 ;;
                 bcm150)
-                    # Bluetooth on the OrangePi 4-LTS board is handled by a Spreadtrum (sprd) chip
-                    # and requires a custom hciattach_opi binary
-                    if [ ${BOARD} = "orangepi-4-lts" ] || [ ${BOARD} = "orangepi-800" ]
+                    # The Orange Pi 4 LTS and 800 have a UWE5622, see below
+                    if [ "${BOARD}" != "orangepi-4-lts" ] && [ "${BOARD}" != "orangepi-800" ]
                     then
-                        /usr/bin/hciattach_opi -n -s 1500000 /dev/ttyBT0 sprd &
-                    else
                         /usr/bin/hciattach /dev/ttyS0 bcm43xx 1500000 flow nosleep &
+                        sleep 2 # Give hciattach a few seconds to finish attaching firmware
                     fi
-                    sleep 2 # Give hciattach a few seconds to finish attaching firmware
                 ;;
                 rtk115)
                     /usr/bin/hciattach -n /dev/ttyS0 rtk_h5 115200 & # specific to Tinkerboard
@@ -68,6 +65,20 @@ case "$1" in
                 sprd)
                     /usr/bin/hciattach_opi -s 1500000 /dev/ttyBT0 sprd & # specific for certain orangepi boards
                     sleep 2
+                ;;
+                uwe5622)
+                    # The kernel driver sets the chip up when its rfkill switch
+                    # opens, then offers plain H4 on ttyBT0. Without the chip, or
+                    # if the setup fails, the switch stays blocked.
+                    for r in /sys/class/rfkill/rfkill*
+                    do
+                        d=$(readlink "$r/device/driver")
+                        [ "${d##*/}" = "mtty" ] || continue
+                        [ "$(cat "$r/soft")" = "0" ] || continue
+                        modprobe hci_uart
+                        /usr/bin/hciattach -s 1500000 /dev/ttyBT0 any 1500000 noflow nosleep &
+                        sleep 2
+                    done
                 ;;
                 k1bt)
                     # SpaceMiT K1: hci_uart is blacklisted to prevent early

@@ -1,0 +1,6 @@
+#!/bin/sh
+# UWE5622 Wi-Fi and Bluetooth: only the Orange Pi 3 LTS has this chip.
+[ "$1" = "start" ] || exit 0
+[ "$(cat /boot/boot/system.board)" = "orangepi-3-lts" ] || exit 0
+modprobe sprdbt_tty
+modprobe sprdwl_ng
