@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-REGSTATION_VERSION = 06ef54814e2230c4408e3664ec1cecbba37efed4
+REGSTATION_VERSION = e4f56a03ac1c739876c7537959792eb25e9d09e2
 # Proprietary, with open-source parts compiled in or installed with it
 # (THIRD_PARTY_LICENSES). Neither the private source nor the binaries may be
 # published by legal-info.
@@ -18,8 +18,11 @@ REGSTATION_DEPENDENCIES += flatbuffers
 
 ifeq ($(BR2_PACKAGE_REGSTATION_BUILD_FROM_SOURCE),y)
 
-REGSTATION_TOKEN = $(shell cat /build/gh_token)
-REGSTATION_SITE = https://$(REGSTATION_TOKEN)@github.com/REG-Linux/REG-Station
+REGSTATION_TOKEN = $(shell cat /build/gh_token 2>/dev/null)
+# Keep the token out of the URL (git saves it in dl/regstation/git/.git/config);
+# the container's credential helper (see Makefile) authenticates github.com,
+# including the ../libra.git submodule.
+REGSTATION_SITE = https://github.com/REG-Linux/REG-Station
 REGSTATION_SITE_METHOD = git
 REGSTATION_GIT_SUBMODULES = YES
 
@@ -32,10 +35,12 @@ REGSTATION_CONF_OPTS += -DCEC=OFF
 
 # REG investigate this, looks like an old "hack" we should remove/avoid
 # Pass arch (uppercase) as compiler define
+# (the CHA shares h3's arch but has 512 MB: -DCHA gives it the small VRAM budget)
+ifeq ($(BR2_PACKAGE_SYSTEM_TARGET_CHA),y)
+REGSTATION_CONF_OPTS += -DCMAKE_CXX_FLAGS="-D$(call UPPERCASE,$(REGLINUX_SYSTEM_ARCH)) -DCHA"
+else
 REGSTATION_CONF_OPTS += -DCMAKE_CXX_FLAGS=-D$(call UPPERCASE,$(REGLINUX_SYSTEM_ARCH))
-
-# Always build with "batocera" special code
-REGSTATION_CONF_OPTS += -DBATOCERA=ON
+endif
 
 # Don't build tests for target
 REGSTATION_CONF_OPTS += -DBUILD_TESTING=OFF
@@ -58,6 +63,12 @@ REGSTATION_CONF_OPTS += -DFFMPEG_DIR="$(STAGING_DIR)/usr/lib/rs-ffmpeg"
 ifeq ($(BR2_ENABLE_DEBUG),y)
 REGSTATION_INSTALL_STAGING = YES
 REGSTATION_CONF_OPTS += -DCMAKE_BUILD_TYPE=RelWithDebInfo
+endif
+
+# 64-bit atomics are libatomic calls on targets without native 8-byte
+# atomics.
+ifeq ($(BR2_TOOLCHAIN_HAS_SYNC_8)$(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
+REGSTATION_CONF_OPTS += -DCMAKE_EXE_LINKER_FLAGS="$(TARGET_LDFLAGS) -latomic"
 endif
 
 # GLM math configuration
@@ -174,6 +185,10 @@ define REGSTATION_RESOURCES
 	$(INSTALL) -m 0644 -D $(@D)/resources/help/*.* $(TARGET_DIR)/usr/share/regstation/resources/help
 	$(INSTALL) -m 0644 -D $(@D)/resources/flags/*.* $(TARGET_DIR)/usr/share/regstation/resources/flags
 	$(INSTALL) -m 0644 -D $(@D)/resources/battery/*.* $(TARGET_DIR)/usr/share/regstation/resources/battery
+	# the menus' Lua: without it every lua: menu action does nothing
+	if [ -d $(@D)/resources/menuscripts ]; then \
+		$(INSTALL) -m 0644 -D -t $(TARGET_DIR)/usr/share/regstation/resources/menuscripts $(@D)/resources/menuscripts/*.lua; \
+	fi
 
 	# Licence and third-party notices; the prebuilt archive takes them from here
 	$(INSTALL) -m 0644 -D $(@D)/LICENSE $(TARGET_DIR)/usr/share/regstation/LICENSE

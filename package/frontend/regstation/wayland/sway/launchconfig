@@ -7,7 +7,7 @@ seat * hide_cursor 500
 # Default wallpaper
 output * bg #000000 solid_color
 
-# Set keyboard layout (default US)
+# Keyboard layout: US until regmsg applies system.kblayout / kbvariant
 input * {
     xkb_layout "us"
 }
@@ -28,3 +28,6 @@ for_window [app_id=".*"] floating enable, fullscreen enable, border none
 # X11 via XWayland
 for_window [class=".*"] opacity 1
 for_window [class=".*"] floating enable, fullscreen enable, border none
+
+# system.kblayout / system.kbvariant
+exec /usr/bin/regmsg screen applykeyboard

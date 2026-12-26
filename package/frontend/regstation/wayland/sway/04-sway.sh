@@ -1,8 +1,11 @@
 #!/bin/sh
 
+# sway runs in /run/user/<uid> (xdg.sh) and listens on sway-ipc.<uid>.sock
+# there (board/patches/sway/000)
 if pgrep -x sway > /dev/null; then
-    runtime_dir="/var/run"
+    _uid=$(id -u)
+    export XDG_RUNTIME_DIR="/run/user/${_uid}"
     export WAYLAND_DISPLAY=wayland-1
-    export XDG_RUNTIME_DIR="$runtime_dir"
-    export SWAYSOCK="$runtime_dir/sway-ipc.0.sock"
+    export SWAYSOCK="${XDG_RUNTIME_DIR}/sway-ipc.${_uid}.sock"
+    unset _uid
 fi
