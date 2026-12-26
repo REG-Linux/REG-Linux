@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: uk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "КОРОТКИЙ ПОСІБНИК"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "Ми обираємо найкращі емулятори<br/>і найкращі ядра,<br/>щоб отримати максимум від кожного пристрою!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> готовий до роботи:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "Завантажте, запишіть, увімкніть і грайте!<br/>Потім скопіюйте ігри, <1>якими володієте</1>"
+
+msgid "and play more!"
+msgstr "і грайте ще більше!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "З RetroAchievements і Netplay можна відкривати трофеї та досягнення або кидати виклик друзям з усього світу!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "Вбудований скрапер допоможе завантажити метадані, знімки екрана та відео для ваших ігор."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 Автори REG-Linux. Ліцензія CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "Назва й логотип REG-Linux, а також інші показані назви й логотипи не підпадають під цю ліцензію та належать їхнім власникам."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "КНОПКИ: ГОЛОВНИЙ ЕКРАН"
+
+msgid "SYSTEMS LIST"
+msgstr "СПИСОК СИСТЕМ"
+
+msgid "(MAIN SCREEN)"
+msgstr "(ГОЛОВНИЙ ЕКРАН)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: попередня група"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: наступна група"
+
+msgid "Quick Access menu (open/close)"
+msgstr "Меню швидкого доступу (відкр./закр.)"
+
+msgid "Main menu (open/close)"
+msgstr "Головне меню (відкр./закр.)"
+
+msgid "Same as the D-pad"
+msgstr "Те саме, що хрестовина"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: наступна пісня"
+
+msgid "Browse systems"
+msgstr "Перегляд систем"
+
+msgid "Random system"
+msgstr "Випадкова система"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(або Netplay, якщо ввімкнено)"
+
+msgid "Navigation bar"
+msgstr "Панель навігації"
+
+msgid "Quick search"
+msgstr "Швидкий пошук"
+
+msgid "Open the system"
+msgstr "Відкрити систему"
+
+msgid "Up/down: volume"
+msgstr "Вгору/вниз: гучність"
+
+msgid "Left/right: brightness"
+msgstr "Вліво/вправо: яскравість"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: наступна пісня"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "З увімкненим Netplay утримуйте кнопку швидкого пошуку для випадкової системи."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "Нижня кнопка підтверджує, права повертає назад."
+
+msgid "To swap them, go to:"
+msgstr "Щоб поміняти їх місцями, відкрийте:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "Меню > КОНТРОЛЕРИ > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "КНОПКИ: СПИСОК ІГОР"
+
+msgid "GAME"
+msgstr "СПИСОК"
+
+msgid "LIST"
+msgstr "ІГОР"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: сторінка вгору"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: попередня система"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: сторінка вниз"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: наступна система"
+
+msgid "View Options menu (open/close)"
+msgstr "Меню перегляду параметрів (відкр./закр.)"
+
+msgid "Hold: favorites"
+msgstr "Утримувати: улюблені"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: збережені стани"
+
+msgid "Up/down: choose a game"
+msgstr "Вгору/вниз: вибрати гру"
+
+msgid "Left/right: previous/next system"
+msgstr "Вліво/вправо: попередня/наступна система"
+
+msgid "Save States Manager"
+msgstr "Менеджер збережених станів"
+
+msgid "Hold: mark as favorite"
+msgstr "Утримувати: до улюблених"
+
+msgid "Back to Systems List"
+msgstr "Назад до списку систем"
+
+msgid "Hold: random game"
+msgstr "Утримувати: випадкова гра"
+
+msgid "Launch game"
+msgstr "Запустити гру"
+
+msgid "Hold: game options"
+msgstr "Утримувати: параметри гри"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "У режимі сітки вліво/вправо переміщує іграми: для зміни системи використовуйте <1>L2</1>/<1>R2</1>."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "ГАРЯЧІ КЛАВІШІ У ГРІ"
+
+msgid "HOLD HOTKEY"
+msgstr "УТРИМУЙТЕ ГАРЯЧУ КЛАВІШУ"
+
+msgid "and press a button"
+msgstr "і натисніть кнопку"
+
+msgid "Depending on devices,"
+msgstr "Залежно від пристрою"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>ГАРЯЧА КЛАВІША — це кнопка </1>Guide, Home, Fn або Select."
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: зберегти стан"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: перемотування назад (утримувати) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: завантажити стан"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: прискорення (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "ГАРЯЧА КЛАВІША, якщо немає"
+
+msgid "no Guide or Home button"
+msgstr "кнопки Guide або Home"
+
+msgid "Exit game"
+msgstr "Вийти з гри"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: режим зображення (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "Вліво/вправо: попередній/наступний слот збереження"
+
+msgid "Up/down: volume (*)"
+msgstr "Вгору/вниз: гучність (*)"
+
+msgid "Emulator menu"
+msgstr "Меню емулятора"
+
+msgid "Screenshot (*)"
+msgstr "Знімок екрана (*)"
+
+msgid "Pause (*)"
+msgstr "Пауза (*)"
+
+msgid "Reset game"
+msgstr "Перезапустити гру"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) Лише в інтегрованому модулі Libra. За замовчуванням використовується RetroArch."
+
+msgid "To use Libra, go to:"
+msgstr "Щоб використовувати Libra, відкрийте:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "Меню > GAMES & EMULATION > ПАРАМЕТРИ ГРИ > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "ДОДАВАННЯ ІГОР"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "Скопіюйте кожну гру в теку її системи, наприклад <1>roms/snes/</1> або <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "МЕРЕЖЕВА ТЕКА (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "У тій самій мережі відкрийте:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS і Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "USB-КАБЕЛЬ (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "Потрібен USB-порт у режимі пристрою та одна з цих служб:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>Хост: </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "SD-КАРТКА В ПК"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "Вставте картку в ПК і відкрийте розділ <1>SHARE</1>.<br/>Windows і macOS потрібен додатковий драйвер для читання розділу ext4."
+
+msgid "EXTERNAL DRIVE"
+msgstr "ЗОВНІШНІЙ ДИСК"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "Меню > СИСТЕМА > SYSTEM SETTINGS > STORAGE DEVICE<1>, виберіть диск і перезавантажте. Потім ігри розміщуються в</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "на цьому диску."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB АБО NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>На завантажувальному розділі відредагуйте </1>system-boot.conf<1> і додайте </1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>і рядок </1>sharenetwork_<1>.</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>Хост: </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "Користувач: <1>root</1>"
+
+msgid "Password:"
+msgstr "Пароль:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "Меню > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

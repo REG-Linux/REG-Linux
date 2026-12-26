@@ -1,8 +1,8 @@
 diff --git a/package/dropbear/S50dropbear b/package/dropbear/S50dropbear
-index 9474eaafaa..5f97669be9 100644
+index 9474eaafaa..c0e0cae4bb 100644
 --- a/package/dropbear/S50dropbear
 +++ b/package/dropbear/S50dropbear
-@@ -1,61 +1,42 @@
+@@ -1,61 +1,43 @@
 -#!/bin/sh
 -#
 +#!/bin/dash
@@ -11,13 +11,14 @@ index 9474eaafaa..5f97669be9 100644
  
 -# Allow a few customizations from a config file
 -test -r /etc/default/dropbear && . /etc/default/dropbear
-+# REG-Linux
-+[ "$(/usr/bin/regmsg systemconf getconfigkey system.ssh.enabled)" = "0" ] && { echo "SSH services are disabled"; exit 0; }
- 
--start() {
--	DROPBEAR_ARGS="$DROPBEAR_ARGS -R"
 +# Allow customizations from config file
 +[ -r /etc/default/dropbear ] && . /etc/default/dropbear
+ 
+ start() {
+-	DROPBEAR_ARGS="$DROPBEAR_ARGS -R"
++	# Only an explicit "off" counts: a dead regmsgd must not lock SSH out
++	/usr/bin/system-services is-enabled SSH
++	[ $? -eq 1 ] && { echo "SSH services are disabled"; return 0; }
  
 -	# If /etc/dropbear is a symlink to /var/run/dropbear, and
 -	#   - the filesystem is RO (i.e. we can not rm the symlink),
@@ -35,7 +36,6 @@ index 9474eaafaa..5f97669be9 100644
 -			mkdir -p "$(readlink /etc/dropbear)"
 -		fi
 -	fi
-+start() {
 +	mkdir -p /userdata/system/.ssh
 +	chown root:root /userdata/system/.ssh
 +	chmod 700 /userdata/system/.ssh

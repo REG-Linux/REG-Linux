@@ -1,0 +1,4 @@
+config BR2_PACKAGE_REGLINUX_USER_MANUAL
+	bool "reglinux-user-manual"
+	help
+	  The REG-Linux user manual (PDF), shown by REG-Station's VIEW USER MANUAL.

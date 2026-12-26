@@ -4,10 +4,7 @@
 audio.device=alsa_output._sys_devices_platform_sound_sound_card0.HiFi__Speaker__sink
 
 # Suspend on handheld boards
-system.suspendmode=suspend 
-
-# Shutdown delay for suspend
-system.shutdowndelay=1
+system.suspendmode=suspend
 
 # Sway: stacks both panels so DraStic can span them
 system.rs.environment=wayland
@@ -17,3 +14,7 @@ nds.melonds_dual_screen=1
 
 # Bottom (touch) panel by default; dual-screen emulators use both
 global.videooutput=DSI-1
+
+# Dual screen: REG-Station info on the top panel, games launch there
+global.videooutput2=DSI-2
+global.dualscreen=both

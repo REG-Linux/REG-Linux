@@ -1,7 +1,7 @@
 #!/bin/dash
-[ "$(/usr/bin/regmsg systemconf getconfigkey system.samba.enabled)" = "0" ] && { printf '%s\n' "SMB services: disabled"; exit 0; }
 
 start() {
+    /usr/bin/system-services is-enabled SAMBA || { printf '%s\n' "SMB services: disabled"; return 0; }
     { [ "$(/usr/bin/regmsg systemconf getconfigkey system.security.enabled)" = "1" ] && CONFIGFILE="/etc/ksmbd/ksmbd-secure.conf"; } || CONFIGFILE="/etc/ksmbd/ksmbd.conf"
 
     printf 'Starting SMB services: '

@@ -2,14 +2,14 @@
 #
 # usbgadget - USB Gadget Mode Manager for REG-Linux
 #
-# Manages USB gadget configurations for MTP and ADB modes using ConfigFS.
+# Manages USB gadget configurations for MTP and network modes using ConfigFS.
 #
 # Supported modes:
 #   - mtp (file_transfer): Media Transfer Protocol for file access
-#   - adb: Android Debug Bridge for development
+#   - net: network link (CDC-NCM), e.g. ssh root@10.55.0.1 from the PC
 #
 # Usage:
-#   usbgadget {start|stop|restart|trigger|rebind|status|adb}
+#   usbgadget {start|stop|restart|trigger|rebind|status|net}
 #   usbgadget mtp [/path]   # Default: /userdata
 #
 # trigger is called by 80-usbgadget.rules on extcon cable-state changes; it
@@ -20,7 +20,7 @@
 #   usbgadget mtp                    # Start MTP with /userdata
 #   usbgadget mtp /                  # Start MTP with root filesystem
 #   usbgadget mtp /sdcard            # Start MTP with /sdcard
-#   usbgadget adb                    # Start ADB debugging
+#   usbgadget net                    # Start the USB network link
 #   usbgadget status                 # Check current USB mode
 #   usbgadget stop                   # Stop all USB gadgets
 #
@@ -46,10 +46,17 @@ set -u
 CACHEDIR="/userdata/system/.cache/usbgadget"           # Runtime cache directory
 GADGETCONF="${CACHEDIR}/usbgadget.conf"                # USB mode state file
 GADGET_MTP_DIR="/sys/kernel/config/usb_gadget/mtp"     # MTP gadget ConfigFS path
-GADGET_ADB_DIR="/sys/kernel/config/usb_gadget/adb"     # ADB gadget ConfigFS path
+GADGET_NET_DIR="/sys/kernel/config/usb_gadget/ncm"     # Network gadget ConfigFS path
 MTP_MOUNT="/dev/ffs-umtp"                              # MTP FunctionFS mount point
-ADB_MOUNT="/dev/usb-ffs/adb"                           # ADB FunctionFS mount point
 UMTP_CONF="/etc/umtprd/umtprd.conf"                    # uMTP daemon configuration
+
+# USB network: the PC gets NET_PEER from udhcpd, without a gateway or DNS, so
+# it keeps its own default route.
+NET_IF="gadget0"                                       # dhcpcd.conf ignores gadget*
+NET_ADDR="10.55.0.1"                                   # Default, see load_net_addr
+NET_PEER="10.55.0.2"
+UDHCPD_CONF="/run/usbgadget-udhcpd.conf"
+UDHCPD_PID="/run/usbgadget-udhcpd.pid"
 
 # =============================================================================
 # USB Device Identifiers
@@ -60,10 +67,10 @@ MTP_VENDOR_ID="0x1D6B"   # Linux Foundation
 MTP_PRODUCT_ID="0x0100"  # PTP Gadget
 MTP_DEV_VERSION="0x3008" # Matches umtprd.conf usb_dev_version
 
-# USB IDs for ADB mode - standard Android ADB identifiers
-ADB_VENDOR_ID="0x18D1"   # Google
-ADB_PRODUCT_ID="0x4EE7"  # Android ADB only (0x4EE2 = MTP+ADB makes hosts probe MTP)
-ADB_DEV_VERSION="0x0100"
+# USB IDs for network mode (Linux Foundation)
+NET_VENDOR_ID="0x1D6B"
+NET_PRODUCT_ID="0x0104"  # Multifunction Composite Gadget
+NET_DEV_VERSION="0x0100"
 
 # Device identification strings
 SERIAL_VALUE="00000001"
@@ -79,11 +86,6 @@ PRODUCT="REG-Linux Device"
 UMTPRD_BIN=""
 [ -x /usr/bin/umtprd ] && UMTPRD_BIN="/usr/bin/umtprd"
 [ -z "${UMTPRD_BIN}" ] && [ -x /usr/sbin/umtprd ] && UMTPRD_BIN="/usr/sbin/umtprd"
-
-# Detect adbd binary location
-ADBD_BIN=""
-[ -x /usr/bin/adbd ] && ADBD_BIN="/usr/bin/adbd"
-[ -z "${ADBD_BIN}" ] && [ -x /usr/sbin/adbd ] && ADBD_BIN="/usr/sbin/adbd"
 
 # =============================================================================
 # Hardware Detection
@@ -109,6 +111,11 @@ udc_name() {
 # Set UDC_NAME global variable for use in gadget functions
 # Returns: 0 on success, 1 if no UDC found
 set_udc() {
+    # Only one USB controller, kept in host mode: the built-in pad seems to be
+    # on it (no buttons in the DT). A gadget would bind but never reach a PC
+    case "$(tr -d '\0' 2>/dev/null < /proc/device-tree/model)" in
+        *RG351M*|*RG351P*) return 1 ;;
+    esac
     UDC_NAME="$(udc_name)"
     [ -n "${UDC_NAME}" ] || return 1
 }
@@ -170,6 +177,11 @@ is_cable_connected() {
 # Requires: UDC_NAME set (via set_udc)
 usb_resync() {
     is_otg_udc || return 0
+    # dwc2 follows the role switch by itself, and with the OTG PHY disabled in
+    # the DT (RK3326) the cable always reads unplugged
+    case "$(readlink "/sys/class/udc/${UDC_NAME}/device/driver")" in
+        */dwc2) return 0 ;;
+    esac
     SOFT_CONNECT="/sys/class/udc/${UDC_NAME}/soft_connect"
     [ -e "${SOFT_CONNECT}" ] || return 0
     if is_cable_connected; then
@@ -200,7 +212,8 @@ ensure_configfs() {
     grep -q " /sys/kernel/config " /proc/mounts || \
         mount -t configfs none /sys/kernel/config || return 1
     modprobe -q libcomposite 2>/dev/null || true       # Core composite USB gadget
-    modprobe -q usb_f_fs 2>/dev/null || true           # FunctionFS for MTP/ADB
+    modprobe -q usb_f_fs 2>/dev/null || true           # FunctionFS for MTP
+    modprobe -q usb_f_ncm 2>/dev/null || true          # CDC-NCM for network
 }
 
 # Set USB role (device/host) for the UDC
@@ -236,7 +249,11 @@ cleanup_gadget() {
     # Unbind UDC first
     [ -w "${dir}/UDC" ] && echo "" > "${dir}/UDC" 2>/dev/null || true
     # Remove symlinks
-    rm -f "${dir}/configs/c.1/ffs."* 2>/dev/null || true
+    rm -f "${dir}/configs/c.1/ffs."* "${dir}/configs/c.1/ncm."* "${dir}/os_desc/c.1" 2>/dev/null || true
+    # ConfigFS directories only go bottom-up
+    rmdir "${dir}"/functions/* "${dir}"/configs/c.1/strings/* "${dir}"/configs/c.1 \
+        "${dir}"/strings/* "${dir}" 2>/dev/null || true
+    [ -d "${dir}" ] || return 0
     # Force remove directory tree
     rm -rf "${dir}" 2>/dev/null || true
 }
@@ -246,8 +263,9 @@ cleanup_gadget() {
 # =============================================================================
 
 # Prepare USB gadget configuration in ConfigFS
-# Creates complete USB gadget structure with FunctionFS
-# Args: $1 - gadget directory, $2 - function label (mtp/adb), $3 - vendor id, $4 - product id, $5 - device version
+# Creates complete USB gadget structure with one function
+# Args: $1 - gadget directory, $2 - label (mtp/net), $3 - vendor id, $4 - product id, $5 - device version,
+#       $6 - ConfigFS function (default: ffs.<label>)
 # Returns: 0 on success, 1 on failure
 prepare_gadget() {
     dir="$1"
@@ -255,16 +273,12 @@ prepare_gadget() {
     vid="$3"
     pid="$4"
     dev_ver="$5"
+    func="${6:-ffs.${label}}"
     ensure_configfs || return 1
     [ -d /sys/kernel/config/usb_gadget ] || return 1
 
     # Force cleanup existing gadget
-    if [ -d "${dir}" ]; then
-        [ -w "${dir}/UDC" ] && echo "" > "${dir}/UDC" 2>/dev/null || true
-        rm -f "${dir}/configs/c.1/ffs."* 2>/dev/null || true
-        sleep 0.2
-        rm -rf "${dir}" 2>/dev/null || true
-    fi
+    cleanup_gadget "${dir}"
 
     sleep 0.2
     mkdir -p "${dir}" 2>/dev/null || true
@@ -293,9 +307,11 @@ prepare_gadget() {
     mkdir -p "${dir}/configs/c.1/strings/0x409" 2>/dev/null || true
     echo "${label}" > "${dir}/configs/c.1/strings/0x409/configuration" 2>/dev/null || true
 
-    # FunctionFS function
-    mkdir -p "${dir}/functions/ffs.${label}" 2>/dev/null || true
-    ln -s "${dir}/functions/ffs.${label}" "${dir}/configs/c.1/ffs.${label}" 2>/dev/null || true
+    # Function (fails when the kernel does not have it)
+    mkdir -p "${dir}/functions/${func}" 2>/dev/null || return 1
+    # NCM takes its interface name only before it is linked
+    [ "${label}" = "net" ] && configure_ncm "${dir}" "${dir}/functions/${func}"
+    ln -s "${dir}/functions/${func}" "${dir}/configs/c.1/${func}" 2>/dev/null || return 1
 }
 
 # =============================================================================
@@ -359,100 +375,163 @@ start_mtp() {
 }
 
 # =============================================================================
-# ADB Functions
+# Network Functions (CDC-NCM)
 # =============================================================================
 
-# Start ADB USB gadget
-# Starts adbd daemon for Android Debug Bridge access
-# Returns: 0 on success, 1 on failure
-start_adb() {
-    set_udc || { echo "No UDC found."; return 1; }
-    [ -z "${ADBD_BIN}" ] && { echo "adbd not found."; return 1; }
+# Set up the NCM function: fixed MACs, interface name and Windows driver match
+# Args: $1 - gadget directory, $2 - function directory
+configure_ncm() {
+    # Interface association: a two-interface function on a composite device
+    echo "0xEF" > "$1/bDeviceClass" 2>/dev/null || true
+    echo "0x02" > "$1/bDeviceSubClass" 2>/dev/null || true
+    echo "0x01" > "$1/bDeviceProtocol" 2>/dev/null || true
 
-    # Stop any running gadget before switching to ADB
+    # Same MACs at every connection, or the PC sees a new network each time
+    id="$(printf '%s' "${SERIAL_VALUE}" | md5sum | sed 's/^\(..\)\(..\)\(..\)\(..\).*/\1:\2:\3:\4/')"
+    echo "02:01:${id}" > "$2/dev_addr" 2>/dev/null || true
+    echo "02:02:${id}" > "$2/host_addr" 2>/dev/null || true
+    # Kernels before 5.17 cannot; net_ifname renames it there
+    echo "gadget%d" > "$2/ifname" 2>/dev/null || true
+
+    # Windows 10 loads its NCM driver only when asked by this descriptor
+    echo "WINNCM" > "$2/os_desc/interface.ncm/compatible_id" 2>/dev/null || true
+    echo "0xcd" > "$1/os_desc/b_vendor_code" 2>/dev/null || true
+    echo "MSFT100" > "$1/os_desc/qw_sign" 2>/dev/null || true
+    ln -s "$1/configs/c.1" "$1/os_desc/c.1" 2>/dev/null && echo 1 > "$1/os_desc/use" 2>/dev/null || true
+}
+
+# Print the network interface of the bound gadget, renamed if the kernel chose
+# usb0 (USB network adapters also get that name, and dhcpcd must manage those)
+net_ifname() {
+    ifname="$(cat "${GADGET_NET_DIR}/functions/ncm.usb0/ifname" 2>/dev/null)"
+    case "${ifname}" in
+        ""|*%d*|"(unnamed"*) return 1 ;;
+        gadget*) ;;
+        *)
+            ifconfig "${ifname}" 0.0.0.0 down 2>/dev/null
+            ip link set dev "${ifname}" name "${NET_IF}" 2>/dev/null && ifname="${NET_IF}"
+            ;;
+    esac
+    echo "${ifname}"
+}
+
+get_key() {
+    /usr/bin/regmsg systemconf getconfigkey "$1" 2>/dev/null || awk -F'=' -v k="$1" '$0 !~ /^[[:space:]]*#/ && $1 == k {print $2; exit}' /boot/system-boot.conf 2>/dev/null
+}
+
+# True for an IPv4 address a device can use in a /24
+is_host_addr() {
+    printf '%s\n' "$1" | awk -F. '
+        NF != 4 { exit 1 }
+        { for (i = 1; i <= 4; i++) if ($i !~ /^(0|[1-9][0-9]?[0-9]?)$/ || $i > 255) exit 1 }
+        $1 == 0 || $1 == 127 || $1 > 223 || $4 == 0 || $4 == 255 { exit 1 }'
+}
+
+# NET_ADDR from system.usb.gadget.net.ip, and NET_PEER next to it: .2, or .1
+# when the device itself is .2. Unset or not valid: the defaults stay.
+load_net_addr() {
+    addr="$(get_key system.usb.gadget.net.ip | tr -d '[:space:]"')"
+    [ -n "${addr}" ] || return 0
+    is_host_addr "${addr}" || { echo "Ignoring system.usb.gadget.net.ip=${addr}: not a usable address" >&2; return 0; }
+    NET_ADDR="${addr}"
+    NET_PEER="${addr%.*}.2"
+    [ "${NET_PEER}" != "${NET_ADDR}" ] || NET_PEER="${addr%.*}.1"
+}
+
+# Start the USB network gadget
+# Returns: 0 on success, 1 on failure
+start_net() {
+    set_udc || { echo "No UDC found."; return 1; }
+    load_net_addr
+
+    # Stop any running gadget before switching to network mode
     stop_usbgadget
     sleep 0.3
 
     set_role device
-    prepare_gadget "${GADGET_ADB_DIR}" "adb" "${ADB_VENDOR_ID}" "${ADB_PRODUCT_ID}" "${ADB_DEV_VERSION}" || { echo "Failed to prepare ADB."; return 1; }
+    prepare_gadget "${GADGET_NET_DIR}" "net" "${NET_VENDOR_ID}" "${NET_PRODUCT_ID}" "${NET_DEV_VERSION}" "ncm.usb0" || {
+        echo "Failed to prepare the network gadget."
+        cleanup_gadget "${GADGET_NET_DIR}"
+        return 1
+    }
 
-    # Mount FunctionFS
-    mkdir -p "${ADB_MOUNT}"
-    grep -q " ${ADB_MOUNT} " /proc/mounts || \
-        mount -t functionfs adb "${ADB_MOUNT}" || { echo "Failed to mount."; return 1; }
-
-    # Start ADB daemon
-    "${ADBD_BIN}" >/dev/null 2>&1 &
-
-    # Binding the UDC fails until adbd has written its FunctionFS
-    # descriptors, which creates ep1. A slow board can take tens of
-    # seconds there, longer than the bind loop below.
-    N=0
-    while [ ! -e "${ADB_MOUNT}/ep1" ] && [ "$N" -lt 150 ]; do
-        sleep 0.2
-        N=$((N+1))
-    done
-    sleep 1
     # Refresh UDC name: role switch may cause it to briefly disappear/reappear.
-    # 50×0.2 s = 10 s window matches the MTP loop for consistency.
+    bound=0
     N=0
     while [ "$N" -lt 50 ]; do
         UDC_NAME="$(udc_name)"
-        [ -n "${UDC_NAME}" ] && [ -w "${GADGET_ADB_DIR}/UDC" ] && echo "${UDC_NAME}" > "${GADGET_ADB_DIR}/UDC" 2>/dev/null && break
+        [ -n "${UDC_NAME}" ] && echo "${UDC_NAME}" > "${GADGET_NET_DIR}/UDC" 2>/dev/null && { bound=1; break; }
         sleep 0.2
         N=$((N+1))
     done
+    [ "${bound}" = 1 ] || { echo "Failed to bind the network gadget."; cleanup_gadget "${GADGET_NET_DIR}"; return 1; }
+
+    IFACE="$(net_ifname)" && ifconfig "${IFACE}" "${NET_ADDR}" netmask 255.255.255.0 up || {
+        echo "Failed to set up the USB network interface."
+        cleanup_gadget "${GADGET_NET_DIR}"
+        return 1
+    }
+    # msstaticroutes: Windows needs a route to identify the network, or it
+    # cannot be made private (found by ROCKNIX)
+    cat > "${UDHCPD_CONF}" <<EOF
+interface ${IFACE}
+start ${NET_PEER}
+end ${NET_PEER}
+max_leases 1
+option subnet 255.255.255.0
+option msstaticroutes 0.0.0.0/32 ${NET_ADDR}
+option lease 86400
+lease_file /dev/null
+EOF
+    # busybox: the image has no udhcpd link. In the foreground: no pidfile
+    busybox udhcpd -f "${UDHCPD_CONF}" >/dev/null 2>&1 &
+    echo $! > "${UDHCPD_PID}"
+
     sleep 1
     usb_resync
-    echo "USB_MODE=adb" > "${GADGETCONF}"
-    echo "ADB started"
+    echo "USB_MODE=net" > "${GADGETCONF}"
+    echo "USB network started (${NET_ADDR})"
 }
 
-# Stop all USB gadgets (MTP and ADB)
+# Stop all USB gadgets (MTP and network)
 # Stops all daemons, unmounts FunctionFS mounts, and cleans up ConfigFS
 stop_usbgadget() {
     # Kill daemons with force
     killall -9 umtprd 2>/dev/null || true
-    killall -9 adbd 2>/dev/null || true
+    [ -r "${UDHCPD_PID}" ] && kill "$(cat "${UDHCPD_PID}")" 2>/dev/null
+    rm -f "${UDHCPD_PID}" "${UDHCPD_CONF}"
     sleep 0.5
 
     # Unbind UDCs
     UDC_NAME="$(udc_name)"
     [ -n "${UDC_NAME}" ] && [ -w "${GADGET_MTP_DIR}/UDC" ] && \
         echo "" > "${GADGET_MTP_DIR}/UDC" 2>/dev/null || true
-    [ -n "${UDC_NAME}" ] && [ -w "${GADGET_ADB_DIR}/UDC" ] && \
-        echo "" > "${GADGET_ADB_DIR}/UDC" 2>/dev/null || true
+    [ -n "${UDC_NAME}" ] && [ -w "${GADGET_NET_DIR}/UDC" ] && \
+        echo "" > "${GADGET_NET_DIR}/UDC" 2>/dev/null || true
 
     # Lazy unmount to avoid busy errors
     if grep -q " ${MTP_MOUNT} " /proc/mounts; then
         umount -l "${MTP_MOUNT}" 2>/dev/null || umount "${MTP_MOUNT}" 2>/dev/null || true
     fi
     rmdir "${MTP_MOUNT}" 2>/dev/null || true
-    if grep -q " ${ADB_MOUNT} " /proc/mounts; then
-        umount -l "${ADB_MOUNT}" 2>/dev/null || umount "${ADB_MOUNT}" 2>/dev/null || true
-    fi
-    rmdir "${ADB_MOUNT}" 2>/dev/null || true
 
     # Force cleanup symlinks and directories
-    rm -f "${GADGET_MTP_DIR}/configs/c.1/ffs."* 2>/dev/null || true
     cleanup_gadget "${GADGET_MTP_DIR}"
-    rm -f "${GADGET_ADB_DIR}/configs/c.1/ffs."* 2>/dev/null || true
-    cleanup_gadget "${GADGET_ADB_DIR}"
+    cleanup_gadget "${GADGET_NET_DIR}"
 
     echo "USB_MODE=disabled" > "${GADGETCONF}" 2>/dev/null || true
     echo "USB gadgets stopped"
 }
 
 # Bind the running gadget to the UDC again after its daemon re-initialised.
-# adbd/umtprd close and reopen their FunctionFS when the host drops the
-# session (adbd does when a client restarts); closing it unbinds the gadget,
-# and the new descriptors alone do not bind it back, so the device vanished
-# from the host until a manual restart. Nothing to do when no gadget is
-# started, its daemon is gone (a stop) or the gadget is still bound.
+# umtprd closes and reopens its FunctionFS when the host drops the session;
+# closing it unbinds the gadget, and the new descriptors alone do not bind it
+# back, so the device vanished from the host until a manual restart. Nothing
+# to do when MTP is not started, its daemon is gone (a stop) or the gadget is
+# still bound. The network gadget has no daemon and stays bound.
 usb_rebind() {
     mode="$(sed -n 's/^USB_MODE=//p' "${GADGETCONF}" 2>/dev/null)"
     case "${mode}" in
-        adb) dir="${GADGET_ADB_DIR}"; ffs="${ADB_MOUNT}"; daemon=adbd ;;
         mtp) dir="${GADGET_MTP_DIR}"; ffs="${MTP_MOUNT}"; daemon=umtprd ;;
         *) return 0 ;;
     esac
@@ -483,9 +562,9 @@ case "${1:-}" in
         # Usage: usbgadget mtp [/path]
         start_mtp "${2:-}"
         ;;
-    adb)
-        # Start ADB debug mode
-        start_adb
+    net)
+        # Start the USB network link
+        start_net
         ;;
     stop|disabled)
         # Stop all USB gadgets, clean up ConfigFS, and restore host mode for
@@ -495,10 +574,10 @@ case "${1:-}" in
         ;;
     restart|reload)
         # Restart gadgets
-        if [ -r "${GADGET_ADB_DIR}/UDC" ] && [ -n "$(cat "${GADGET_ADB_DIR}/UDC" 2>/dev/null)" ]; then
+        if [ -r "${GADGET_NET_DIR}/UDC" ] && [ -n "$(cat "${GADGET_NET_DIR}/UDC" 2>/dev/null)" ]; then
             stop_usbgadget
             sleep 0.5
-            start_adb
+            start_net
         else
             stop_usbgadget
             sleep 0.5
@@ -509,8 +588,10 @@ case "${1:-}" in
         # Show current USB gadget mode
         if [ -r "${GADGET_MTP_DIR}/UDC" ] && [ -n "$(cat "${GADGET_MTP_DIR}/UDC" 2>/dev/null)" ]; then
             echo "MTP mode active"
-        elif [ -r "${GADGET_ADB_DIR}/UDC" ] && [ -n "$(cat "${GADGET_ADB_DIR}/UDC" 2>/dev/null)" ]; then
-            echo "ADB mode active"
+        elif [ -r "${GADGET_NET_DIR}/UDC" ] && [ -n "$(cat "${GADGET_NET_DIR}/UDC" 2>/dev/null)" ]; then
+            # The address in use: the setting may have changed since
+            addr="$(awk '/msstaticroutes/ {print $4}' "${UDHCPD_CONF}" 2>/dev/null)"
+            echo "Network mode active (${addr:-${NET_ADDR}})"
         else
             echo "USB gadgets disabled"
         fi
@@ -527,15 +608,15 @@ case "${1:-}" in
         ;;
     *)
         # Show usage information
-        echo "Usage: $0 {start|stop|restart|trigger|rebind|status|adb}"
+        echo "Usage: $0 {start|stop|restart|trigger|rebind|status|net}"
         echo "       $0 mtp [/path]"
         echo ""
         echo "Commands:"
         echo "  start, mtp     - Start MTP mode (default: /userdata)"
         echo "  mtp /path      - Start MTP with custom storage path"
-        echo "  adb            - Start ADB debug mode"
+        echo "  net            - Start the USB network link (ssh root@${NET_ADDR} by default)"
         echo "  stop           - Stop all USB gadgets"
-        echo "  restart        - Restart MTP mode"
+        echo "  restart        - Restart the current mode"
         echo "  trigger        - Re-sync soft-connect to cable state (otg UDCs only)"
         echo "  rebind         - Bind the gadget again after its daemon restarted"
         echo "  status         - Show current USB mode"
@@ -544,7 +625,7 @@ case "${1:-}" in
         echo "  $0 mtp                   # MTP with /userdata"
         echo "  $0 mtp /                 # MTP with root filesystem"
         echo "  $0 mtp /sdcard           # MTP with /sdcard"
-        echo "  $0 adb                   # ADB debugging"
+        echo "  $0 net                   # USB network"
         echo "  $0 status                # Check current mode"
         exit 1
         ;;

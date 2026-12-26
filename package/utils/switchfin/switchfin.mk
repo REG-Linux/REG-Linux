@@ -3,7 +3,7 @@
 # switchfin
 #
 ################################################################################
-SWITCHFIN_VERSION = 1.0.0
+SWITCHFIN_VERSION = 1.0.1
 SWITCHFIN_SITE = https://github.com/dragonflylee/switchfin
 SWITCHFIN_SITE_METHOD = git
 SWITCHFIN_LICENSE = Apache-2.0

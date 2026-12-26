@@ -3,12 +3,11 @@
 # nfs           This shell script takes care of starting and stopping
 #               the NFS services. Stolen from RedHat FC5.
 
-[ "$(/usr/bin/regmsg systemconf getconfigkey system.nfs.enabled)" != "1" ] && exit 0
-
 NR_THREADS=2
 [ -f /etc/default/nfsd ] && . /etc/default/nfsd
 
 start() {
+	/usr/bin/system-services is-enabled NFS || return 0
 	mkdir -p /var/lock/subsys /run/nfs/sm /run/nfs/sm.bak
 	touch /run/nfs/rmtab
 	# rpcbind has no boot script of its own: only NFS needs it

@@ -49,6 +49,7 @@ BR2_PACKAGE_UTIL_LINUX_LOGGER=y
 BR2_PACKAGE_UTIL_LINUX_LOGIN=y
 BR2_PACKAGE_UTIL_LINUX_MORE=y
 BR2_PACKAGE_UTIL_LINUX_MOUNT=y
+BR2_PACKAGE_UTIL_LINUX_SCHEDUTILS=y
 BR2_PACKAGE_UTIL_LINUX_SU=y
 BR2_PACKAGE_UTIL_LINUX_FALLOCATE=y
 BR2_PACKAGE_UTIL_LINUX_WAITPID=y
@@ -76,7 +77,7 @@ BR2_TARGET_LOCALTIME="Europe/Paris"
 BR2_LINUX_KERNEL_LZ4=y
 
 # Python choices
-BR2_PACKAGE_PYTHON3_PY_PYC=y
+BR2_PACKAGE_PYTHON3_PY_ONLY=y
 BR2_PACKAGE_PYTHON_HASHLIB=y
 
 # disable the mosquitto broker which is on by default
@@ -96,6 +97,8 @@ BR2_PACKAGE_SYSTEM_TOOLS=y
 BR2_PACKAGE_SYSTEM_LINUX_FIRMWARES=y
 BR2_SYSTEM_BIN_SH_DASH=y # /bin/sh implementation; set here because a `choice` cannot be `select`ed, e.g. from batocera-system/Config.in
 BR2_PACKAGE_DROPBEAR_LOCALOPTIONS_FILE="$(BR2_EXTERNAL_REGLINUX_PATH)/board/dropbear_localoptions.h"
+# SFTP for dropbear (/usr/libexec/sftp-server): OpenSSH 9+ scp uses it by default
+BR2_PACKAGE_GESFTPSERVER=y
 
 # Full system
 BR2_PACKAGE_REGLINUX_ALL_SYSTEMS=y
@@ -122,7 +125,7 @@ BR2_PACKAGE_HOST_PIGZ=y
 BR2_PACKAGE_LIBV4L=y
 
 # Offline databases (Redump.org, GameTDB serial->checksum; MAME -listxml
-# distillation) for the scraper and arcade library
+# distillation) for regmsgd's scraper and arcade library
 BR2_PACKAGE_REGLINUX_GAMES_DATABASES=y
 
 # Always build SDL2 and SDL3
@@ -134,6 +137,13 @@ BR2_PACKAGE_ZFTPD=y
 
 # Always build USB gadget
 BR2_PACKAGE_REGLINUX_USBGADGET=y
+
+# glibc sidecar mountpoints and loader links (musl aarch64/ARMv7 boards only;
+# the sidecar itself is installed by "Install PortMaster")
+BR2_PACKAGE_REGLINUX_GLIBC_MOUNT=y
+# reglinux-portmaster: "Install PortMaster" (aarch64, ARMv7 and x86_64 boards;
+# musl ones need the glibc mount above)
+BR2_PACKAGE_REGLINUX_PORTMASTER=y
 
 # Always build wayland protocols and seatd
 BR2_PACKAGE_WAYLAND=y

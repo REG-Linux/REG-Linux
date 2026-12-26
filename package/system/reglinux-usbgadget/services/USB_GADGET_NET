@@ -1,0 +1,30 @@
+#!/bin/dash
+get_key() {
+    /usr/bin/regmsg systemconf getconfigkey "$1" 2>/dev/null || awk -F'=' -v k="$1" '$0 !~ /^[[:space:]]*#/ && $1 == k {print $2; exit}' /boot/system-boot.conf 2>/dev/null
+}
+set_key() {
+    /usr/bin/regmsg systemconf setconfigkey /boot/system-boot.conf "$1" "$2"
+}
+
+case "$1" in
+  start|stop|restart|reload)
+    ;;
+  status)
+    { [ "$(get_key system.usb.gadget.net)" = "1" ] && printf 'USB_GADGET_NET status: enabled\n'; } || printf 'USB_GADGET_NET status: disabled\n'
+    ;;
+  enable|enabled)
+    # One USB port, one mode: the other service goes off
+    /usr/bin/system-services disable USB_GADGET_MTP
+    set_key system.usb.gadget.mtp 0
+    set_key system.usb.gadget.net 1
+    /usr/bin/usbgadget net
+    ;;
+  disable|disabled)
+    /usr/bin/usbgadget stop
+    set_key system.usb.gadget.net 0
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart|reload|enable|disable|status}" >&2
+    exit 1
+    ;;
+esac

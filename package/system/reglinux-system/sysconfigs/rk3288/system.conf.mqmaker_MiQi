@@ -1,0 +1,4 @@
+# mqmaker MiQi default values
+
+# HDMI by default: its only built-in card, but auto may prefer a USB audio device
+audio.device=alsa_output._sys_devices_platform_sound_sound_card0.hdmi-stereo

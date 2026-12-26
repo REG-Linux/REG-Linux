@@ -75,6 +75,7 @@ ae2cef8c5c6ba6f276adb5d0767611ad  boot/opensbi/opensbi.mk
 8635723306eb367f07b3b8fc57243880  fs/squashfs/squashfs.mk
 46522bb945dc57a4057362f8dbd8da46  linux/Config.in
 98bf49d66ee66e43ab745449f3e72d56  linux/linux.hash
+304a1be6bc203c1652e7699d43ae150c  linux/linux.mk
 078eae87134f8499a8dafe8f4c10a1a4  package/Config.in
 6521d70e92c2c2d8864d46e01c27b6d4  package/Config.in.host
 39146aa1ddbc39d0d75ec3c59aa468d3  package/Makefile.in
@@ -326,6 +327,7 @@ b6673078d95526db7cea547c62575a16  package/wireplumber/wireplumber.mk
 53293178b5081b857047c8fc210b04bd  package/wlroots/wlroots.hash
 6d631bb3b8e6c226aed8de6126f843e3  package/wlroots/wlroots.mk
 037eaa057ebc66e159380677e1eed2b8  package/x11r7/xwayland/xwayland.mk
+9b4fa8071121e66b4728d9a039753308  support/download/cargo-post-process
 32c68065c4cc62e1bfb9af0a4ea97040  support/kconfig/confdata.c
 15e40a5bf313229ce01dfd106e310711  support/scripts/apply-patches.sh
 46e6790ab639d76ca7ca370a12c9ec82  support/scripts/check-bin-arch

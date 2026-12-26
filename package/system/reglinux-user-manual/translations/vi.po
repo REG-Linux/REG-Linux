@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: vi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "HƯỚNG DẪN NHANH"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "Chúng tôi chọn các trình giả lập tốt nhất<br/>và các core tốt nhất,<br/>để khai thác tối đa mọi thiết bị!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> đã sẵn sàng:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "Tải về, ghi, bật máy và chơi!<br/>Sau đó sao chép vài trò chơi <1>bạn sở hữu</1>"
+
+msgid "and play more!"
+msgstr "và chơi nhiều hơn!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "Với RetroAchievements và Netplay, bạn có thể mở khóa cúp và thành tích, hoặc thách đấu bạn bè khắp thế giới!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "Scraper tích hợp giúp bạn tải siêu dữ liệu, ảnh chụp màn hình và video của trò chơi."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 Các tác giả REG-Linux. Cấp phép theo CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "Tên và logo REG-Linux, cùng các tên và logo khác được hiển thị, không thuộc phạm vi giấy phép này và thuộc về chủ sở hữu của chúng."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "NÚT: MÀN HÌNH CHÍNH"
+
+msgid "SYSTEMS LIST"
+msgstr "DANH SÁCH HỆ THỐNG"
+
+msgid "(MAIN SCREEN)"
+msgstr "(MÀN HÌNH CHÍNH)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: nhóm trước"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: nhóm sau"
+
+msgid "Quick Access menu (open/close)"
+msgstr "Menu Truy cập nhanh (mở/đóng)"
+
+msgid "Main menu (open/close)"
+msgstr "Menu chính (mở/đóng)"
+
+msgid "Same as the D-pad"
+msgstr "Giống D-pad"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: bài hát tiếp theo"
+
+msgid "Browse systems"
+msgstr "Duyệt hệ thống"
+
+msgid "Random system"
+msgstr "Hệ thống ngẫu nhiên"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(hoặc Netplay, nếu bật)"
+
+msgid "Navigation bar"
+msgstr "Thanh điều hướng"
+
+msgid "Quick search"
+msgstr "Tìm kiếm nhanh"
+
+msgid "Open the system"
+msgstr "Mở hệ thống"
+
+msgid "Up/down: volume"
+msgstr "Lên/xuống: âm lượng"
+
+msgid "Left/right: brightness"
+msgstr "Trái/phải: độ sáng"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: bài hát tiếp theo"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "Khi bật Netplay, giữ nút Tìm kiếm nhanh để chọn hệ thống ngẫu nhiên."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "Nút dưới để xác nhận và nút phải để quay lại."
+
+msgid "To swap them, go to:"
+msgstr "Để đổi chúng, hãy vào:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "Menu > BỘ ĐIỀU KHIỂN > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "NÚT: DANH SÁCH TRÒ CHƠI"
+
+msgid "GAME"
+msgstr "DANH SÁCH"
+
+msgid "LIST"
+msgstr "TRÒ CHƠI"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: trang trước"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: hệ thống trước"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: trang sau"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: hệ thống sau"
+
+msgid "View Options menu (open/close)"
+msgstr "Menu Xem tùy chọn (mở/đóng)"
+
+msgid "Hold: favorites"
+msgstr "Giữ: yêu thích"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: trạng thái lưu"
+
+msgid "Up/down: choose a game"
+msgstr "Lên/xuống: chọn trò chơi"
+
+msgid "Left/right: previous/next system"
+msgstr "Trái/phải: hệ thống trước/sau"
+
+msgid "Save States Manager"
+msgstr "Quản lý trạng thái lưu"
+
+msgid "Hold: mark as favorite"
+msgstr "Giữ: đánh dấu yêu thích"
+
+msgid "Back to Systems List"
+msgstr "Quay lại danh sách hệ thống"
+
+msgid "Hold: random game"
+msgstr "Giữ: trò chơi ngẫu nhiên"
+
+msgid "Launch game"
+msgstr "Chạy trò chơi"
+
+msgid "Hold: game options"
+msgstr "Giữ: tùy chọn trò chơi"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "Ở dạng lưới, trái/phải di chuyển giữa các trò chơi: dùng <1>L2</1>/<1>R2</1> để đổi hệ thống."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "PHÍM NÓNG TRONG TRÒ CHƠI"
+
+msgid "HOLD HOTKEY"
+msgstr "GIỮ PHÍM NÓNG"
+
+msgid "and press a button"
+msgstr "và nhấn một nút"
+
+msgid "Depending on devices,"
+msgstr "Tùy thiết bị,"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>PHÍM NÓNG là nút </1>Guide, Home, Fn hoặc Select."
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: lưu trạng thái"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: tua lại (giữ) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: tải trạng thái"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: tua nhanh (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "PHÍM NÓNG, nếu không"
+
+msgid "no Guide or Home button"
+msgstr "có nút Guide hoặc Home"
+
+msgid "Exit game"
+msgstr "Thoát trò chơi"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: chế độ hiển thị (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "Trái/phải: ô lưu trước/sau"
+
+msgid "Up/down: volume (*)"
+msgstr "Lên/xuống: âm lượng (*)"
+
+msgid "Emulator menu"
+msgstr "Menu trình giả lập"
+
+msgid "Screenshot (*)"
+msgstr "Ảnh chụp màn hình (*)"
+
+msgid "Pause (*)"
+msgstr "Tạm dừng (*)"
+
+msgid "Reset game"
+msgstr "Khởi động lại trò chơi"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) Chỉ có trong mô-đun tích hợp Libra. Mặc định là RetroArch."
+
+msgid "To use Libra, go to:"
+msgstr "Để dùng Libra, hãy vào:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "Menu > GAMES & EMULATION > CÀI ĐẶT TRÒ CHƠI > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "THÊM TRÒ CHƠI"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "Sao chép mỗi trò chơi vào thư mục của hệ thống đó, ví dụ <1>roms/snes/</1> hoặc <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "CHIA SẺ MẠNG (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "Trong cùng mạng, mở:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS và Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "CÁP USB (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "Cần cổng USB ở chế độ thiết bị và một dịch vụ:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>Máy chủ: </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "THẺ SD TRÊN PC"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "Cắm thẻ vào PC và mở phân vùng <1>SHARE</1>.<br/>Windows và macOS cần thêm trình điều khiển để đọc phân vùng ext4."
+
+msgid "EXTERNAL DRIVE"
+msgstr "Ổ ĐĨA NGOÀI"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "Menu > HỆ THỐNG > SYSTEM SETTINGS > STORAGE DEVICE<1>, chọn ổ đĩa rồi khởi động lại. Trò chơi sau đó đặt trong</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "trên ổ đĩa đó."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB HOẶC NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>Trên phân vùng khởi động, sửa </1>system-boot.conf<1> và thêm </1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>cùng một dòng </1>sharenetwork_<1>.</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>Máy chủ: </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "Người dùng: <1>root</1>"
+
+msgid "Password:"
+msgstr "Mật khẩu:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

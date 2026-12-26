@@ -1,13 +1,10 @@
 # Anbernic RG28XX default values
 
 # default resolution
-rs.resolution=640x480
+rs.resolution=480x640
 
 # default wayland environment (rotate)
 system.rs.environment=wayland
 
 # Enable Suspend on handheld targets
 system.suspendmode=suspend
-
-# Delay time for suspend mode
-system.shutdowndelay=1

@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "SCHNELLSTARTANLEITUNG"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "Wir wählen die besten Emulatoren<br/>und die besten Cores aus,<br/>um das Beste aus jedem Gerät herauszuholen!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> ist sofort startklar:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "Herunterladen, flashen, einschalten und spielen!<br/>Dann ein paar Spiele kopieren, <1>die dir gehören</1>"
+
+msgid "and play more!"
+msgstr "und noch mehr spielen!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "Mit RetroAchievements und Netplay kannst du Trophäen und Erfolge freischalten oder Freunde auf der ganzen Welt herausfordern!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "Ein integrierter Scraper hilft dir, Metadaten, Screenshots und Videos deiner Spiele herunterzuladen."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 Die REG-Linux-Autoren. Lizenziert unter CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "Name und Logo von REG-Linux sowie andere gezeigte Namen und Logos fallen nicht unter diese Lizenz und gehören ihren Inhabern."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "TASTEN: HAUPTBILDSCHIRM"
+
+msgid "SYSTEMS LIST"
+msgstr "SYSTEMLISTE"
+
+msgid "(MAIN SCREEN)"
+msgstr "(HAUPTBILDSCHIRM)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: vorherige Gruppe"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: nächste Gruppe"
+
+msgid "Quick Access menu (open/close)"
+msgstr "Schnellzugriff-Menü (auf/zu)"
+
+msgid "Main menu (open/close)"
+msgstr "Hauptmenü (auf/zu)"
+
+msgid "Same as the D-pad"
+msgstr "Wie das Steuerkreuz"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: nächster Song"
+
+msgid "Browse systems"
+msgstr "Systeme durchblättern"
+
+msgid "Random system"
+msgstr "Zufälliges System"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(oder Netplay, falls aktiv)"
+
+msgid "Navigation bar"
+msgstr "Navigationsleiste"
+
+msgid "Quick search"
+msgstr "Schnellsuche"
+
+msgid "Open the system"
+msgstr "System öffnen"
+
+msgid "Up/down: volume"
+msgstr "Hoch/runter: Lautstärke"
+
+msgid "Left/right: brightness"
+msgstr "Links/rechts: Helligkeit"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: nächster Song"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "Bei aktivem Netplay die Schnellsuche-Taste halten für ein zufälliges System."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "Die untere Frontaste bestätigt, die rechte geht zurück."
+
+msgid "To swap them, go to:"
+msgstr "Zum Vertauschen gehe zu:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "Menü > CONTROLLER > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "TASTEN: SPIELELISTE"
+
+msgid "GAME"
+msgstr "SPIELE-"
+
+msgid "LIST"
+msgstr "LISTE"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: Seite hoch"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: vorheriges System"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: Seite runter"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: nächstes System"
+
+msgid "View Options menu (open/close)"
+msgstr "Menü Optionen anzeigen (auf/zu)"
+
+msgid "Hold: favorites"
+msgstr "Halten: Favoriten"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: Spielstände"
+
+msgid "Up/down: choose a game"
+msgstr "Hoch/runter: Spiel wählen"
+
+msgid "Left/right: previous/next system"
+msgstr "Links/rechts: vorheriges/nächstes System"
+
+msgid "Save States Manager"
+msgstr "Spielstand-Verwaltung"
+
+msgid "Hold: mark as favorite"
+msgstr "Halten: als Favorit markieren"
+
+msgid "Back to Systems List"
+msgstr "Zurück zur Systemliste"
+
+msgid "Hold: random game"
+msgstr "Halten: zufälliges Spiel"
+
+msgid "Launch game"
+msgstr "Spiel starten"
+
+msgid "Hold: game options"
+msgstr "Halten: Spieloptionen"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "In Rasteransichten blättert links/rechts durch die Spiele: <1>L2</1>/<1>R2</1> wechselt das System."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "HOTKEYS IM SPIEL"
+
+msgid "HOLD HOTKEY"
+msgstr "HOTKEY HALTEN"
+
+msgid "and press a button"
+msgstr "und eine Taste drücken"
+
+msgid "Depending on devices,"
+msgstr "Je nach Gerät ist"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>der HOTKEY die Taste </1>Guide, Home, Fn oder Select."
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: Spielstand speichern"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: zurückspulen (halten) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: Spielstand laden"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: Schnellvorlauf (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "HOTKEY, falls es keine"
+
+msgid "no Guide or Home button"
+msgstr "Guide- oder Home-Taste gibt"
+
+msgid "Exit game"
+msgstr "Spiel beenden"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: Anzeigemodus (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "Links/rechts: vorheriger/nächster Speicherplatz"
+
+msgid "Up/down: volume (*)"
+msgstr "Hoch/runter: Lautstärke (*)"
+
+msgid "Emulator menu"
+msgstr "Emulator-Menü"
+
+msgid "Screenshot (*)"
+msgstr "Screenshot (*)"
+
+msgid "Pause (*)"
+msgstr "Pause (*)"
+
+msgid "Reset game"
+msgstr "Spiel neu starten"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) Nur im integrierten Libra-Modul. Standard ist RetroArch."
+
+msgid "To use Libra, go to:"
+msgstr "Um Libra zu nutzen, gehe zu:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "Menü > GAMES & EMULATION > SPIELEINSTELLUNGEN > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "SPIELE HINZUFÜGEN"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "Kopiere jedes Spiel in den Ordner seines Systems, z. B. <1>roms/snes/</1> oder <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "NETZWERKFREIGABE (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "Im selben Netzwerk öffnen:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS und Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "USB-KABEL (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "Benötigt einen USB-Anschluss im Gerätemodus und einen dieser Dienste:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>Host: </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "SD-KARTE AM PC"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "Karte in einen PC stecken und die Partition <1>SHARE</1> öffnen.<br/>Windows und macOS brauchen einen Zusatztreiber für die ext4-Partition."
+
+msgid "EXTERNAL DRIVE"
+msgstr "EXTERNES LAUFWERK"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "Menü > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, Laufwerk wählen und neu starten. Spiele gehören dann nach</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "auf diesem Laufwerk."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB ODER NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>Auf der Boot-Partition in </1>system-boot.conf<1> hinzufügen: </1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>und eine </1>sharenetwork_<1>-Zeile.</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>Host: </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "Benutzer: <1>root</1>"
+
+msgid "Password:"
+msgstr "Passwort:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "Menü > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

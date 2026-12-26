@@ -69,7 +69,7 @@ VALIDATE_CONTAINER    := $(PROJECT_DIR)/scripts/validate-container.sh
 # PKG (the uppercase package prefix), which empties package paths and breaks
 # the build. Strip these assignments from the MAKEFLAGS passed to the container.
 WRAPPER_VARS := PKG CMD BR_PKG DEBUG_BUILD MINI_BUILD PARALLEL_BUILD \
-	BUILD_PROGRESS BATCH_MODE CONTAINER DOCKER BOARD DEV LOCAL_MK EXTRA_OPTS \
+	BUILD_PROGRESS BATCH_MODE CONTAINER DOCKER BOARD DEV LOCAL_MK EXTRA_OPTS RELEASE_TYPE \
 	REGSTATION_SRCDIR ES_THEME_CANVAS_SRCDIR
 CONTAINER_MAKEFLAGS = $(filter-out $(foreach v,$(WRAPPER_VARS),$(v)=%),$(MAKEFLAGS))
 
@@ -98,6 +98,13 @@ endif
 
 ifeq ($(DEBUG_BUILD), y)
 	EXTRA_OPTS += BR2_ENABLE_DEBUG=y
+endif
+
+# Release channel: RELEASE_TYPE=dev (default) | beta.N | stable, see
+# package/system/reglinux-system/reglinux-system.mk.
+RELEASE_TYPE ?=
+ifneq ($(RELEASE_TYPE),)
+	EXTRA_OPTS += BR2_PACKAGE_REGLINUX_SYSTEM_RELEASE_TYPE=\"$(RELEASE_TYPE)\"
 endif
 
 ifeq ($(MINI_BUILD), y)

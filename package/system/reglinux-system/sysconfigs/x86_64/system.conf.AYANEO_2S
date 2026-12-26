@@ -3,5 +3,5 @@
 # default wayland environment (rotate)
 system.rs.environment=wayland
 
-# don't suspend until BIOS fixed
-system.suspendmode=
+# no suspend until the BIOS is fixed: the power key shows the quit menu
+system.suspendmode=menu

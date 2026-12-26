@@ -7,7 +7,6 @@ printf "Starting SHARE: "
 # SHARECONFFILE can contain :
 # INTERNAL     => /dev/mmcblk0p2
 # RAM          => tmpfs
-# ANYEXTERNAL  => any device found not starting by /dev/mmcblk0p (use it when you've several usb keys, but plug only one at a time)
 # NETWORK      => use the NAS specified by sharenetwork_[smb-or-nfs][0-9] options
 # DEV [FSUUID] => a device having the FSUID uuid
 # DEVICES      => use local storage devices specified by sharedevice_part[1-9]
@@ -26,6 +25,47 @@ NTRY=0
 
 mountRAMDisk() {
     mount -t tmpfs -o size=256M tmpfs /userdata
+}
+
+# FORMAT DISK > USERDATA: format-userdata=<fstype> <uuid> formats the selected
+# DEV partition before it is mounted, keeping its label (SHARE when it has
+# none), and points sharedevice
+# at its new UUID. The key goes first, so a failure never repeats.
+formatUserdata() {
+    FPART=$1
+    FLINE=$(sed -n 's/^[[:space:]]*format-userdata[[:space:]]*=[[:space:]]*//p' "${SHARECONFFILE}" | head -n 1)
+    [ -z "${FLINE}" ] && return 0
+    FTYPE=${FLINE%% *}
+    FUUID=${FLINE#* }
+    mount -o remount,rw /boot || return 0
+    sed -i '/^[[:space:]]*format-userdata[[:space:]]*=/d' "${SHARECONFFILE}"
+    if [ "${FUUID}" = "${UUID}" ]; then
+        FLABEL=$(blkid -c /dev/null -o value -s LABEL "${FPART}")
+        FLABEL=${FLABEL:-SHARE}
+        case "${FTYPE}" in
+            ext4)  set -- mkfs.ext4 -q -F ${FLABEL:+-L "${FLABEL}"} ;;
+            btrfs) set -- mkfs.btrfs -q -f ${FLABEL:+-L "${FLABEL}"} ;;
+            exfat) set -- mkfs.exfat -c 32K ${FLABEL:+-n "$(printf '%s' "${FLABEL}" | cut -c1-11)"} ;;
+            ntfs)  set -- mkfs.ntfs -f -Q ${FLABEL:+-L "${FLABEL}"} ;;
+            *)     set -- ;;
+        esac
+        if [ $# -gt 0 ]; then
+            printf "formatting %s as %s: " "${FPART}" "${FTYPE}"
+            if "$@" "${FPART}" > /dev/null 2>&1; then
+                FNEW=$(blkid -c /dev/null -o value -s UUID "${FPART}")
+                if [ -n "${FNEW}" ]; then
+                    sed -i "s|^[[:space:]]*sharedevice[[:space:]]*=.*$|sharedevice=DEV ${FNEW}|" "${SHARECONFFILE}"
+                    UUID=${FNEW}
+                    TDEVICE=${FTYPE}
+                fi
+                echo "done"
+            else
+                echo "failed"
+            fi
+        fi
+    fi
+    sync
+    mount -o remount,ro /boot
 }
 
 mountDeviceOrFallback() {
@@ -237,22 +277,7 @@ case "${MODE}" in
         if [ -n "${LDEVICE}" ]; then 
             DEVICE=${LDEVICE%%:*}
             TDEVICE=$(printf '%s' "${LDEVICE}" | sed 's/.* TYPE="\([^"]*\)".*/\1/')
-            mountDeviceOrFallback "${DEVICE}" "${TDEVICE}"
-        else
-            mountRAMDisk
-        fi
-        ;;
-    ANYEXTERNAL)
-        PARTPREFIX=$(system-part prefix "${INTERNALDEVICE}")
-        LDEVICE=""
-        while [ -z "${LDEVICE}" ] && [ "${NTRY}" -lt "${MAXTRY}" ]; do
-            NTRY=$((NTRY + 1))
-            sleep 1
-            LDEVICE=$(blkid | grep -F TYPE= | grep -F UUID= | grep -v "^${PARTPREFIX}" | head -n1)
-        done
-        if [ -n "${LDEVICE}" ]; then
-            DEVICE=${LDEVICE%%:*}
-            TDEVICE=$(printf '%s' "${LDEVICE}" | sed 's/.* TYPE="\([^"]*\)".*/\1/')
+            formatUserdata "${DEVICE}"
             mountDeviceOrFallback "${DEVICE}" "${TDEVICE}"
         else
             mountRAMDisk

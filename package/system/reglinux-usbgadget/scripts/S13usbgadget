@@ -2,11 +2,18 @@
 get_key() {
     /usr/bin/regmsg systemconf getconfigkey "$1" 2>/dev/null || awk -F= -v k="$1" '$0 !~ /^[[:space:]]*#/ && $1 == k {print $2; exit}' /boot/system-boot.conf 2>/dev/null
 }
-[ "$(get_key system.usb.gadget)" = "1" ] || { echo "USB gadgets are disabled"; exit 0 ; }
+if [ "$(get_key system.usb.gadget.net)" = "1" ]; then
+    MODE=net
+elif [ "$(get_key system.usb.gadget.mtp)" = "1" ]; then
+    MODE=mtp
+else
+    echo "USB gadgets are disabled"
+    exit 0
+fi
 
 case "$1" in
 	start)
-        { [ "$(get_key system.usb.gadget.adb)" = "1" ] && /usr/bin/usbgadget adb; } || /usr/bin/usbgadget mtp
+        /usr/bin/usbgadget "$MODE"
     ;;
 	stop)
         /usr/bin/usbgadget stop

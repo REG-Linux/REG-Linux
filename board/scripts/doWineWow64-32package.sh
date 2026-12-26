@@ -1,5 +1,13 @@
 #!/bin/bash
 
+# DEAD, kept for the Wine work to come: nothing calls this script. It packed
+# Batocera's 32-bit wine-ge-custom (/usr/wine/ge-custom of an x86 32-bit
+# build) as wine-x86-<version>.tar.lzma. REG has no Wine package and no
+# 32-bit x86 board, and the version below is read from a Batocera file that
+# does not exist here (package/batocera/core/batocera-system).
+echo "$0: dead script, see its header" >&2
+exit 1
+
 basicLdd() {
     LANG=C readelf -d "${1}" | grep -E "Shared library: " | sed -e s+"^.*Shared library: \[\([^]]*\)\]$"+"\1"+
 }
