@@ -6,8 +6,8 @@
 
 # reglinux (update)
 LIBGLVND_VERSION = v1.7.0
-LIBGLVND_SOURCE= libglvnd-$(LIBGLVND_VERSION).gz
-LIBGLVND_SITE = https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/$(LIBGLVND_VERSION)
+LIBGLVND_SITE = https://gitlab.freedesktop.org/glvnd/libglvnd.git
+LIBGLVND_SITE_METHOD = git
 
 # reglinux - host package
 LIBGLVND_DEPENDENCIES = host-libglvnd
