@@ -1,0 +1,21 @@
+Anguna - Warriors of Virtue (Game Boy Advance)
+==============================================
+
+Author:   Nathan Tolbert (Bite the Chili Productions)
+Artwork:  Chris Hildenbrand
+Credits:  http://www.tolberts.net/anguna/
+Full credits and terms: Anguna-readme.txt
+
+File:     Anguna.gba (unmodified, version 0.95)
+SHA-256:  cd3b969d5ed6b38b2039c11b894d6db2fc3fad209a7fd046bee241cc66069851
+
+Anguna is not covered by the REG-Linux license and is not released under an
+open source license. All rights remain with its authors.
+
+The author's readme allows the game to be distributed freely in binary form
+as long as the text of that readme is made available with it. Keep
+Anguna-readme.txt, unmodified, with the game. Its graphics, music and other
+resources have further restrictions, described in the same file.
+
+On 13 July 2024 Nathan Tolbert also confirmed by email that the REG-Linux
+project is welcome to include the game.

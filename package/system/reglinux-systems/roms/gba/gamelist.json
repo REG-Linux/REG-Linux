@@ -3,7 +3,7 @@
     "entries": [
       {
         "metadata": {
-          "desc": "Anguna is a short top-down fantasy action adventure game, reminiscent of the original Legend of Zelda. Featuring art by Chris Hildenbrand, it has 5 dungeons to explore.\n\nControls:\nA - Attack\nB - Secondary item\nX/Y - Switch secondary item (if you have more then one)\nStart - Pause, View subscreen\nSelect - Save menu\nL/R - Switch between subscreen pages",
+          "desc": "Anguna is a short top-down fantasy action adventure game, reminiscent of the original Legend of Zelda. Featuring art by Chris Hildenbrand, it has 5 dungeons to explore.\n\nControls:\nA - Attack\nB - Secondary item\nL/R - Switch secondary item (if you have more than one)\nStart - Pause, View subscreen\nSelect - Save menu\nL/R (in subscreen) - View enemy stats",
           "developer": "Bite The Chili",
           "genre": "Adventure",
           "image": "./images/Anguna-image.webp",

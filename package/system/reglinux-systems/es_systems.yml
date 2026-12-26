@@ -1546,18 +1546,12 @@ prboom:
   comment_en: |
     Put DOOM 1 and 2 games (and their associated mods) in this directory.
     Put your soundtrack in the directory ./game-musics
-
-    DON'T ERASE "prboom.wad".
   comment_fr: |
     Placez ici vos jeux DOOM 1 et 2 (et les mods associés).
     Placez vos soundtracks dans le répertoire ./game-musics
-
-    NE PAS EFFACER "prboom.wad"
   comment_br: |
     Coloque os jogos DOOM 1 e 2 (e seus mods associados) neste diretório.
     Coloque sua trilha sonora no diretório ./game-musics
-
-    NÃO APAGUE O ARQUIVO "prboom.wad".
 
 mrboom:
   name: MrBoom
@@ -1626,10 +1620,19 @@ sdlpop:
       sdlpop: { requireAnyOf: [BR2_PACKAGE_SDLPOP] }
   comment_en: |
     An open-source port of Prince of Persia, based on the disassembly of the DOS version.
+
+    The game data is not included. Copy the .DAT files of your own DOS version (1.0) in this directory,
+    with their names in capitals, and rename sdlpop.sdlpop.disabled to sdlpop.sdlpop.
   comment_fr: |
     Un port open-source de Prince of Persia basé sur la version DOS.
+
+    Les données du jeu ne sont pas incluses. Copiez les fichiers .DAT de votre version DOS (1.0) dans ce dossier,
+    avec leurs noms en majuscules, et renommez sdlpop.sdlpop.disabled en sdlpop.sdlpop.
   comment_br: |
     Uma port de código aberto do Prince of Persia, baseada na desmontagem da versão DOS.
+
+    Os dados do jogo não estão incluídos. Copie os arquivos .DAT da sua versão DOS (1.0) para este diretório,
+    com os nomes em maiúsculas, e renomeie sdlpop.sdlpop.disabled para sdlpop.sdlpop.
 
 vectrex:
   name: Vectrex

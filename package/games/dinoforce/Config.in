@@ -1,0 +1,20 @@
+config BR2_PACKAGE_DINOFORCE
+	bool "dinoforce"
+	depends on BR2_PACKAGE_REGLINUX_SYSTEMS
+	depends on BR2_PACKAGE_LIBRETRO_BEETLE_PCE || \
+		BR2_PACKAGE_LIBRETRO_BEETLE_PCE_FAST || \
+		BR2_PACKAGE_LIBRETRO_GEARGRAFX || \
+		BR2_PACKAGE_MEDNAFEN || \
+		BR2_PACKAGE_REGLINUX_MISTER_BRIDGE
+	help
+	  Dinoforce, a PC Engine shoot-'em-up published by PCEWorks,
+	  installed as a default game.
+
+	  The ROM is downloaded from its official page: PCEWorks asks
+	  that it not be hosted elsewhere.
+
+	  PCEWorks allowed REG-Linux to include the game in July 2024. The
+	  option stays off until they confirm it for the coming release.
+	  If you make a fork, ask PCEWorks first.
+
+	  https://dinoforce.pceworks.net/

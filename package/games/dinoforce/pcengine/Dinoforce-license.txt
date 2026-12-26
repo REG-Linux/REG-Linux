@@ -1,0 +1,21 @@
+Dinoforce (PC Engine)
+=====================
+
+Publisher: PCEWorks
+Credits:   https://dinoforce.pceworks.net/
+Download:  https://dinoforce.pceworks.net/ (free of charge)
+
+File:      Dinoforce.pce (unmodified; official ROM file published in
+           November 2022)
+SHA-256:   b5ed3b2e6a5f7075f107aa60c6f3f1cc891e4897b8f9202c979be719e225a336
+
+Dinoforce is not covered by the REG-Linux license and is not released under
+an open source license. All rights remain with its owners.
+
+On 14 July 2024 PCEWorks gave the REG-Linux project permission by email to
+include the game in the REG-Linux distribution.
+
+PCEWorks otherwise asks that the ROM file not be hosted anywhere else, and
+that people link to the page above instead. This notice is a summary of the
+permission given to REG-Linux and grants no further rights. If you make a
+fork or want to redistribute the game yourself, please ask PCEWorks first.

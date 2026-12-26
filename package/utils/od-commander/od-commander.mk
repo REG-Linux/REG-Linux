@@ -6,6 +6,8 @@
 
 OD_COMMANDER_VERSION = 9aa39d7bcb5d0f6faadaf027a1539d14177a3c7c
 OD_COMMANDER_SITE = $(call github,od-contrib,commander,$(OD_COMMANDER_VERSION))
+OD_COMMANDER_LICENSE = MIT, GPL (icons), Apache-2.0 (Droid Sans Fallback font)
+OD_COMMANDER_LICENSE_FILES = LICENSE.txt
 OD_COMMANDER_DEPENDENCIES = sdl2 sdl2_gfx sdl2_image sdl2_ttf dejavu nanum-font
 OD_COMMANDER_RESOURCES_DIR = /usr/share/od-commander/
 
@@ -49,8 +51,6 @@ endif
 define OD_COMMANDER_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)$(OD_COMMANDER_RESOURCES_DIR)
 	mkdir -p $(TARGET_DIR)/usr/share/fonts/truetype/droid
-	$(INSTALL) -m 0644 $(@D)/res/Fiery_Turk.ttf \
-	  $(TARGET_DIR)$(OD_COMMANDER_RESOURCES_DIR)
 	$(INSTALL) -m 0644 $(@D)/res/DroidSansFallback.ttf \
 	  $(TARGET_DIR)/usr/share/fonts/truetype/droid/
 	$(INSTALL) -m 0644 $(@D)/res/*.png \

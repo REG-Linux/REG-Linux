@@ -9,7 +9,8 @@
 # branch: main
 REGLINUX_SYSTEMS_VERSION = f7704599c9efbc28c7212328bff12721f682629a
 REGLINUX_SYSTEMS_SITE = $(call github,REG-Linux,es-system,$(REGLINUX_SYSTEMS_VERSION))
-REGLINUX_SYSTEMS_LICENSE = GPL-3.0-or-later
+# Bundled games keep their own terms, see the notices under roms/
+REGLINUX_SYSTEMS_LICENSE = GPL-3.0-or-later (es-system), various (bundled games)
 REGLINUX_SYSTEMS_LICENSE_FILES = LICENSE
 REGLINUX_SYSTEMS_DEPENDENCIES = reglinux-launcher-defaults
 REGLINUX_SYSTEMS_INSTALL_STAGING = YES

@@ -8,6 +8,7 @@
           "genre": "Puzzle",
           "image": "./images/Petris-image.webp",
           "lang": "en",
+          "manual": "./manuals/Petris-manual.pdf",
           "marquee": "./images/Petris-marquee.webp",
           "name": "Petris",
           "players": "1-2",
