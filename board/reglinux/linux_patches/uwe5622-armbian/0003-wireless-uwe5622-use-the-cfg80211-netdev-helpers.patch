@@ -1,0 +1,71 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Date: Sat, 26 Dec 2026 00:30:00 +0100
+Subject: [PATCH] wireless: uwe5622: use the cfg80211 netdev helpers
+
+cfg80211 calls add_virtual_intf and del_virtual_intf with the RTNL and the
+wiphy mutex held. The driver then calls register_netdevice() and
+unregister_netdevice(), whose cfg80211 notifier takes the wiphy mutex again:
+the caller blocks forever with the RTNL held, and every network operation of
+the system blocks after it.
+
+iwd triggers this at each start, because it deletes the default interface to
+create its own. Seen on an Orange Pi Zero 2W with Linux 7.3.6.
+
+Use cfg80211_register_netdevice() and cfg80211_unregister_netdevice(), as
+include/net/cfg80211.h asks for in these callbacks, and take the wiphy mutex
+in the probe and remove paths, which these helpers need.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/drivers/net/wireless/uwe5622/unisocwifi/main.c b/drivers/net/wireless/uwe5622/unisocwifi/main.c
+index dafa0c7..ddabae8 100644
+--- a/drivers/net/wireless/uwe5622/unisocwifi/main.c
++++ b/drivers/net/wireless/uwe5622/unisocwifi/main.c
+@@ -1478,7 +1478,7 @@ static struct sprdwl_vif *sprdwl_register_netdev(struct sprdwl_priv *priv,
+ #endif
+ 
+ 	/* register new Ethernet interface */
+-	ret = register_netdevice(ndev);
++	ret = cfg80211_register_netdevice(ndev);
+ 	if (ret) {
+ 		wl_ndev_log(L_ERR, ndev, "failed to regitster netdev(%d)!\n", ret);
+ 		goto err;
+@@ -1500,7 +1500,7 @@ static void sprdwl_unregister_netdev(struct sprdwl_vif *vif)
+ 	if (vif->priv->fw_capa & SPRDWL_CAPA_MC_FILTER)
+ 		kfree(vif->mc_filter);
+ 	sprdwl_deinit_vif(vif);
+-	unregister_netdevice(vif->ndev);
++	cfg80211_unregister_netdevice(vif->ndev);
+ }
+ 
+ struct wireless_dev *sprdwl_add_iface(struct sprdwl_priv *priv,
+@@ -1560,7 +1560,9 @@ static void sprdwl_del_all_ifaces(struct sprdwl_priv *priv)
+ 		list_del(&vif->vif_node);
+ 		spin_unlock_bh(&priv->list_lock);
+ 		rtnl_lock();
++		wiphy_lock(priv->wiphy);
+ 		sprdwl_del_iface(priv, vif);
++		wiphy_unlock(priv->wiphy);
+ 		rtnl_unlock();
+ 		goto next_intf;
+ 	}
+@@ -1610,7 +1612,9 @@ int sprdwl_core_init(struct device *dev, struct sprdwl_priv *priv)
+ 	if (is_valid_ether_addr(priv->mac_addr))
+ 		efuse_mac_addr = priv->mac_addr;
+ 	rtnl_lock();
++	wiphy_lock(wiphy);
+ 	wdev = sprdwl_add_iface(priv, "wlan%d", NL80211_IFTYPE_STATION, NULL);
++	wiphy_unlock(wiphy);
+ 	rtnl_unlock();
+ 	if (IS_ERR(wdev)) {
+ 		wiphy_unregister(wiphy);
+@@ -1620,7 +1624,9 @@ int sprdwl_core_init(struct device *dev, struct sprdwl_priv *priv)
+ 
+ #ifdef CONFIG_P2P_INTF
+ 	rtnl_lock();
++	wiphy_lock(wiphy);
+ 	wdev = sprdwl_add_iface(priv, "p2p%d", NL80211_IFTYPE_P2P_DEVICE, NULL);
++	wiphy_unlock(wiphy);
+ 	rtnl_unlock();
+ 	if (IS_ERR(wdev)) {
+ 		wiphy_unregister(wiphy);
