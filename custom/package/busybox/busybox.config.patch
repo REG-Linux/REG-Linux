@@ -1,5 +1,5 @@
 diff --git a/package/busybox/busybox.config b/package/busybox/busybox.config
-index 69d896bebd..2ed23bd6d4 100644
+index 69d896bebd..3e97a88650 100644
 --- a/package/busybox/busybox.config
 +++ b/package/busybox/busybox.config
 @@ -1,46 +1,47 @@
@@ -1183,12 +1183,11 @@ index 69d896bebd..2ed23bd6d4 100644
 +# CONFIG_IPRULE is not set
  CONFIG_IPNEIGH=y
  CONFIG_FEATURE_IP_ADDRESS=y
--CONFIG_FEATURE_IP_LINK=y
+ CONFIG_FEATURE_IP_LINK=y
 -CONFIG_FEATURE_IP_ROUTE=y
 -CONFIG_FEATURE_IP_ROUTE_DIR="/etc/iproute2"
 -CONFIG_FEATURE_IP_TUNNEL=y
 -CONFIG_FEATURE_IP_RULE=y
-+# CONFIG_FEATURE_IP_LINK is not set
 +# CONFIG_FEATURE_IP_ROUTE is not set
 +CONFIG_FEATURE_IP_ROUTE_DIR=""
 +# CONFIG_FEATURE_IP_TUNNEL is not set
@@ -1204,7 +1203,7 @@ index 69d896bebd..2ed23bd6d4 100644
  # CONFIG_FEATURE_NAMEIF_EXTENDED is not set
  # CONFIG_NBDCLIENT is not set
  # CONFIG_NC is not set
-@@ -951,57 +944,57 @@ CONFIG_NAMEIF=y
+@@ -951,88 +944,84 @@ CONFIG_NAMEIF=y
  # CONFIG_NC_SERVER is not set
  # CONFIG_NC_EXTRA is not set
  # CONFIG_NC_110_COMPAT is not set
@@ -1288,7 +1287,11 @@ index 69d896bebd..2ed23bd6d4 100644
  # CONFIG_FEATURE_WGET_HTTPS is not set
  # CONFIG_FEATURE_WGET_OPENSSL is not set
  # CONFIG_WHOIS is not set
-@@ -1012,27 +1005,23 @@ CONFIG_FEATURE_WGET_TIMEOUT=y
+ # CONFIG_ZCIP is not set
+-# CONFIG_UDHCPD is not set
++CONFIG_UDHCPD=y
+ # CONFIG_FEATURE_UDHCPD_BASE_IP_ON_MAC is not set
+ # CONFIG_FEATURE_UDHCPD_WRITE_LEASES_EARLY is not set
  CONFIG_DHCPD_LEASES_FILE=""
  # CONFIG_DUMPLEASES is not set
  # CONFIG_DHCPRELAY is not set
