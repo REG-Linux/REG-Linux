@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-REGSTATION_VERSION = e4f56a03ac1c739876c7537959792eb25e9d09e2
+REGSTATION_VERSION = 42fc6e7c38d07adad61abcb3893a29c53d76fbee
 # Proprietary, with open-source parts compiled in or installed with it
 # (THIRD_PARTY_LICENSES). Neither the private source nor the binaries may be
 # published by legal-info.
