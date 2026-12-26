@@ -1,0 +1,4 @@
+config BR2_PACKAGE_WHEEL_CALIBRATOR
+	bool "wheel-calibrator"
+	help
+	  wheel calibration support

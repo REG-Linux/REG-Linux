@@ -1,0 +1,4 @@
+config BR2_PACKAGE_CONTROLLER_OVERLAYS
+    bool "controller-overlays"
+    help
+      Controller overlays that can be "tattooed" onto a libretro bezel
