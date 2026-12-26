@@ -33,15 +33,6 @@ REGSTATION_LICENSE_FILES = LICENSE THIRD_PARTY_LICENSES
 # in the sysroot (every image builds it for other packages)
 REGSTATION_CONF_OPTS += -DCEC=OFF
 
-# REG investigate this, looks like an old "hack" we should remove/avoid
-# Pass arch (uppercase) as compiler define
-# (the CHA shares h3's arch but has 512 MB: -DCHA gives it the small VRAM budget)
-ifeq ($(BR2_PACKAGE_SYSTEM_TARGET_CHA),y)
-REGSTATION_CONF_OPTS += -DCMAKE_CXX_FLAGS="-D$(call UPPERCASE,$(REGLINUX_SYSTEM_ARCH)) -DCHA"
-else
-REGSTATION_CONF_OPTS += -DCMAKE_CXX_FLAGS=-D$(call UPPERCASE,$(REGLINUX_SYSTEM_ARCH))
-endif
-
 # Don't build tests for target
 REGSTATION_CONF_OPTS += -DBUILD_TESTING=OFF
 
