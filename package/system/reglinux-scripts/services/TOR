@@ -1,0 +1,71 @@
+#!/bin/dash
+# Tor onion service exposing SSH (port 22).
+# The address is the only protection: share it privately.
+T=/userdata/system/configs/tor
+S=$T/ssh
+L=/userdata/system/logs
+LOG=$L/tor.log
+PID=/var/run/tor.pid
+
+case "$1" in
+  start)
+    [ -f "$T/torrc" ] || { echo "$T/torrc missing, run: system-services enable TOR" >&2; exit 1; }
+    pidof tor >/dev/null && exit 0
+    : > "$LOG"
+    echo "clock: $(date)  (must be right or tor won't connect)" >> "$LOG"
+    tor -f "$T/torrc" || exit 1
+    # Wait for bootstrap in the background, then log the address
+    (
+      i=0
+      while ! grep -q "Bootstrapped 100%" "$LOG"; do
+        i=$((i + 1))
+        [ $i -gt 120 ] && { echo "no bootstrap after 2 min" >> "$LOG"; exit 1; }
+        sleep 1
+      done
+      echo "onion address: $(cat "$S/hostname")" >> "$LOG"
+    ) &
+    ;;
+  stop)
+    [ -f "$PID" ] && kill "$(cat "$PID")" 2>/dev/null
+    rm -f "$PID"
+    ;;
+  restart|reload)
+    "$0" stop
+    sleep 1
+    exec "$0" start
+    ;;
+  status)
+    if pidof tor >/dev/null; then
+      echo "TOR status: running ($(cat "$S/hostname" 2>/dev/null))"
+    else
+      echo "TOR status: stopped"
+    fi
+    ;;
+  enable|enabled)
+    mkdir -p "$S" "$T/data" "$L"
+    chmod 700 "$T" "$S" "$T/data"
+    if [ "$(stat -c %a "$S")" != 700 ]; then
+      echo "$S can't be mode 700 (exFAT /userdata?); tor will refuse it" >&2
+      exit 1
+    fi
+    # no client authorization
+    rm -rf "$S/authorized_clients"
+    cat > "$T/torrc" <<EOF
+DataDirectory $T/data
+HiddenServiceDir $S
+HiddenServicePort 22 127.0.0.1:22
+SocksPort 0
+Log notice file $LOG
+PidFile $PID
+RunAsDaemon 1
+EOF
+    "$0" start
+    ;;
+  disable|disabled)
+    "$0" stop
+    rm -f "$T/torrc"
+    ;;
+  *)
+    printf 'Usage: %s {start|stop|restart|reload|enable|disable|status}\n' "$0" >&2
+    exit 1
+esac

@@ -1,0 +1,72 @@
+#!/bin/sh
+#
+# reglinux-glibc-mount [--status]
+#
+# Mounts the glibc sidecars "Install PortMaster" put in /userdata/system/glibc
+# on the prefix each was built for (glibc-aarch64 -> /usr/glibc, glibc-armhf ->
+# /usr/glibc32). Run at boot (S13glibc) and by mod_REGLinux.txt before a port
+# starts; mounting an already mounted sidecar is a no-op.
+#
+# It also puts back the sidecar's loader links (/lib/ld-linux-*) when they are
+# gone: the image ships them, but they dangle until the sidecar is mounted, and
+# glibc's ldconfig (S001populate, before S13glibc) deletes dangling *.so.*
+# links. / is an overlay on tmpfs, so a restored link lasts until reboot.
+#
+# --status  one line per sidecar: missing / mounted / not mounted, and
+#           "outdated" when its VERSION differs from this system's (the
+#           frontend then offers to download the matching one)
+#
+DIR=/userdata/system/glibc
+ARCHS=$(cat /usr/share/reglinux/glibc-sidecar.archs 2>/dev/null)
+EXPECTED=$(cat /usr/share/reglinux/glibc-sidecar.version 2>/dev/null)
+
+mnt_for() {
+	case "$1" in
+		aarch64) echo /usr/glibc ;;
+		armhf)   echo /usr/glibc32 ;;
+	esac
+}
+
+# the loader links of an arch, as "link target" pairs
+links_for() {
+	case "$1" in
+		aarch64) echo "/lib/ld-linux-aarch64.so.1 /usr/glibc/lib/ld-linux-aarch64.so.1" \
+			"/lib64/ld-linux-aarch64.so.1 /usr/glibc/lib/ld-linux-aarch64.so.1" ;;
+		armhf)   echo "/lib/ld-linux-armhf.so.3 /usr/glibc32/lib/ld-linux-armhf.so.3" ;;
+	esac
+}
+
+restore_links() {
+	set -- $(links_for "$1")
+	while [ $# -ge 2 ]; do
+		[ -e "$1" ] || ln -sfn "$2" "$1" ||
+			echo "reglinux-glibc-mount: cannot link $1 to $2" >&2
+		shift 2
+	done
+}
+
+status=0
+for a in ${ARCHS}; do
+	f="${DIR}/glibc-${a}.squashfs"
+	m=$(mnt_for "${a}")
+	if [ "$1" = "--status" ]; then
+		if [ ! -f "${f}" ]; then
+			echo "glibc-${a}: missing"
+			continue
+		fi
+		state="not mounted"
+		mountpoint -q "${m}" && state="mounted on ${m}"
+		ver=$(cat "${m}/VERSION" 2>/dev/null || cat "${f%.squashfs}.VERSION" 2>/dev/null)
+		[ -n "${EXPECTED}" ] && [ "${ver}" != "${EXPECTED}" ] && state="${state}, outdated (${ver:-unknown})"
+		echo "glibc-${a}: ${state}"
+		continue
+	fi
+	[ -f "${f}" ] || continue
+	if ! mountpoint -q "${m}" && ! mount -t squashfs -o ro,loop "${f}" "${m}"; then
+		echo "reglinux-glibc-mount: cannot mount ${f} on ${m}" >&2
+		status=1
+		continue
+	fi
+	restore_links "${a}"
+done
+exit ${status}

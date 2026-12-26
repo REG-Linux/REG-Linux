@@ -7,9 +7,9 @@ OVERLAYFILE="/boot/boot/overlay"
 OVERLAYMOUNT="/overlay/saved"
 OVERLAYRAM="/overlay/upper"
 
-# Some systems have little free space on /boot
-if [ "$(df --output=avail /boot/ | grep -v Avail)" -lt "200000" ]; then
-    OVERLAYSIZE=10 # M
+# Smaller on a /boot under 1 GB. Same rule in board/scripts/check-boot-space.sh
+if [ "$(df --output=size /boot/ | tail -n 1)" -lt "1000000" ]; then
+    OVERLAYSIZE=40 # M
 else
     OVERLAYSIZE=100 # M
 fi
@@ -24,9 +24,16 @@ createOverlayIfNeeded() {
 
     # X MB as ext4
     echo "Creating an overlay file on the /boot filesystem..."
-    dd if=/dev/zero of="${OVERLAYFILE}" bs=${COISIZE}M count=1 || return 1
-    echo "Formating the overlay file in ext4..."
-    mkfs.ext4 "${OVERLAYFILE}"                         || return 1
+    if dd if=/dev/zero of="${OVERLAYFILE}" bs="${COISIZE}M" count=1 &&
+        echo "Formating the overlay file in ext4..." &&
+        mkfs.ext4 "${OVERLAYFILE}"
+    then
+        return 0
+    fi
+
+    # a partial file would pass for a good one on the next save
+    rm -f "${OVERLAYFILE}"
+    return 1
 }
 
 # the overlay is saved on /boot, make it rw

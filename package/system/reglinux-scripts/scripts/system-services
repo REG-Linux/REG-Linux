@@ -5,12 +5,14 @@ do_help() {
         "Usage options for \"$0\"" \
         "(where \"myservice\" is the name of your service)" \
         "- list [all|system|user]" \
+        "- get (names of the enabled services)" \
         "- enable myservice" \
         "- disable myservice" \
         "- start myservice" \
         "- stop myservice" \
         "- restart myservice" \
-        "- status myservice"
+        "- status myservice" \
+        "- is-enabled myservice (exit code: 0 yes, 1 no, 2 regmsgd not reachable)"
 }
 
 # Service names consists only of letters, digits, and underscores, and starts with a letter or underscore.
@@ -21,8 +23,25 @@ is_valid_service_name() {
     esac
 }
 
+# The only record of what is on: system.services from the user's system.conf,
+# else from the board's sysconfig, else the image default. "none" = all off.
+get_services() {
+    _list="$(/usr/bin/regmsg systemconf getconfigkey system.services 2>/dev/null)" || return 2
+    [ -n "$_list" ] || read -r _list < /usr/share/reglinux/services.default
+    printf '%s\n' "$_list"
+}
+
+# init scripts ask here
+do_is_enabled() {
+    system_services="$(get_services)" || return 2
+    case " $system_services " in
+        *" $1 "*) return 0 ;;
+        *)        return 1 ;;
+    esac
+}
+
 do_list() {
-    system_services="$(/usr/bin/regmsg systemconf getconfigkey system.services)"
+    system_services="$(get_services)"
     case "$1" in
         system)
             service_folders="/usr/share/reglinux/services"
@@ -66,7 +85,8 @@ do_enable() {
         return 1
     fi
 
-    system_services="$(/usr/bin/regmsg systemconf getconfigkey system.services)"
+    system_services="$(get_services)" || return 1
+    [ "$system_services" = "none" ] && system_services=""
 
     # Check if already enabled
     if [ -n "$system_services" ]; then
@@ -87,8 +107,7 @@ do_enable() {
 }
 
 do_disable() {
-    system_services="$(/usr/bin/regmsg systemconf getconfigkey system.services)"
-    [ -z "$system_services" ] && return 0
+    system_services="$(get_services)" || return 1
 
     # Rebuild list without the target
     new_services=""
@@ -107,7 +126,8 @@ do_disable() {
 
     if [ "$found" = 1 ]; then
         if [ -z "$new_services" ]; then
-            /usr/bin/regmsg systemconf setconfigkey /userdata/system/system.conf system.services " "
+            # an empty value would bring the defaults back
+            /usr/bin/regmsg systemconf setconfigkey /userdata/system/system.conf system.services none
         else
             /usr/bin/regmsg systemconf setconfigkey /userdata/system/system.conf system.services "$new_services"
         fi
@@ -132,6 +152,9 @@ case "$ACTION" in
     list)
         do_list "${1}"
         ;;
+    get)
+        get_services
+        ;;
     enable)
         do_enable "${1}"
         ;;
@@ -148,6 +171,10 @@ case "$ACTION" in
         do_stop "$1"
         sleep 2
         do_start "$1"
+        ;;
+    is-enabled)
+        do_is_enabled "$1"
+        exit $?
         ;;
     status)
         find -L /userdata/system/services /usr/share/reglinux/services -type f -name "$1" -exec sh -c 'for f; do "$f" status; done' sh {} + 2>/dev/null

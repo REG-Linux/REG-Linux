@@ -1,8 +1,8 @@
 diff --git a/package/nfs-utils/S60nfs b/package/nfs-utils/S60nfs
-index 4183ff6268..166dcb29b4 100644
+index 4183ff6268..8a9f7f5f89 100644
 --- a/package/nfs-utils/S60nfs
 +++ b/package/nfs-utils/S60nfs
-@@ -1,72 +1,50 @@
+@@ -1,72 +1,49 @@
 -#!/bin/sh
 +#!/bin/dash
  #
@@ -15,8 +15,7 @@ index 4183ff6268..166dcb29b4 100644
 -touch /run/nfs/rmtab
 -
 -CFG_FILE=/etc/default/nfsd
-+[ "$(/usr/bin/regmsg systemconf getconfigkey system.nfs.enabled)" != "1" ] && exit 0
- 
+-
  NR_THREADS=2
 -if [ -f "${CFG_FILE}" ]; then
 -	. "${CFG_FILE}"
@@ -25,6 +24,7 @@ index 4183ff6268..166dcb29b4 100644
 +[ -f /etc/default/nfsd ] && . /etc/default/nfsd
  
  start() {
++	/usr/bin/system-services is-enabled NFS || return 0
 +	mkdir -p /var/lock/subsys /run/nfs/sm /run/nfs/sm.bak
 +	touch /run/nfs/rmtab
 +	# rpcbind has no boot script of its own: only NFS needs it
@@ -104,7 +104,7 @@ index 4183ff6268..166dcb29b4 100644
  	restart)
  		stop
  		start
-@@ -79,5 +57,3 @@ case "$1" in
+@@ -79,5 +56,3 @@ case "$1" in
  		echo "Usage: $0 {start|stop|restart|reload}"
  		exit 1
  esac

@@ -1,5 +1,5 @@
 diff --git a/package/nfs-utils/nfs-utils.mk b/package/nfs-utils/nfs-utils.mk
-index 3d391c1804..91955077b2 100644
+index 3d391c1804..1b596c948a 100644
 --- a/package/nfs-utils/nfs-utils.mk
 +++ b/package/nfs-utils/nfs-utils.mk
 @@ -75,7 +75,7 @@ endif
@@ -22,7 +22,7 @@ index 3d391c1804..91955077b2 100644
  endef
  
 +# rpcbind is only needed by the NFS server: S60nfs starts it when
-+# system.nfs.enabled=1, so it does not run on every boot.
++# the NFS service is on, so it does not run on every boot.
 +define NFS_UTILS_RPCBIND_ON_DEMAND
 +	if [ -f $(TARGET_DIR)/etc/init.d/S30rpcbind ]; then \
 +		mv -f $(TARGET_DIR)/etc/init.d/S30rpcbind $(TARGET_DIR)/etc/init.d/rpcbind; \

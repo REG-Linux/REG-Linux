@@ -22,6 +22,15 @@ stop_pipewire() {
     printf "Stopping pipewire: "
     start-stop-daemon -K -q -p /var/run/pipewire.pid
     killall pipewire
+
+    # start-stop-daemon starts nothing while an old pipewire is still there
+    N=0
+    while [ "$N" -lt 50 ] && pidof pipewire > /dev/null
+    do
+        sleep 0.1
+        N=$((N+1))
+    done
+    [ "$N" -lt 50 ] || killall -9 pipewire
     echo "OK"
 }
 
@@ -30,6 +39,8 @@ case "$1" in
         # Runs the card's UCM BootSequence. WirePlumber applies the verb and
         # device sequences but never this one, so its gains stay unset without it.
         alsactl init
+        # Amlogic cards boot with their HDMI path disabled (no-op elsewhere)
+        /usr/bin/amlogic-audio-setup
         start_pipewire
     ;;
     stop)

@@ -5,6 +5,3 @@ audio.device=alsa_output._sys_devices_platform_sound_sound_card0.HiFi__hw_rk817e
 
 # Suspend on handheld boards
 system.suspendmode=suspend
-
-# Shutdown delay for suspend
-system.shutdowndelay=1

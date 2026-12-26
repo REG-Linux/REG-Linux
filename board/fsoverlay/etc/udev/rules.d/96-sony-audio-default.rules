@@ -1,0 +1,7 @@
+# Stop a Sony controller's built-in USB audio sink (DualShock 4 / DualSense /
+# DualSense Edge, all USB vendor 054c) from hijacking the default audio sink.
+# When the controller's sound card appears, hand off to the guard helper, which
+# re-asserts the internal Speaker (or HDMI/DisplayPort when docked) as default.
+# The helper detaches via setsid, so this RUN returns immediately.
+
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC[0-9]*", ATTRS{idVendor}=="054c", RUN+="/usr/bin/sony-audio-default-guard"

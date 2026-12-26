@@ -1,4 +1,0 @@
-config BR2_PACKAGE_REGLINUX_TRIGGERHAPPY
-	bool "reglinux-triggerhappy"
-
-	select BR2_PACKAGE_TRIGGERHAPPY

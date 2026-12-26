@@ -1,0 +1,18 @@
+#!/bin/sh
+#
+# Mount the glibc sidecars (after S11share has mounted /userdata)
+#
+
+case "$1" in
+	start)
+		/usr/bin/reglinux-glibc-mount
+		;;
+	stop)
+		;;
+	*)
+		echo "Usage: $0 {start|stop}"
+		exit 1
+		;;
+esac
+
+exit 0

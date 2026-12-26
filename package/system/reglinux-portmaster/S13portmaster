@@ -1,0 +1,20 @@
+#!/bin/sh
+#
+# Offer "Install PortMaster" in Ports while PortMaster isn't installed, and
+# refresh the glibc sidecars after a system upgrade (after S11share has
+# mounted /userdata)
+#
+
+case "$1" in
+	start)
+		/usr/bin/reglinux-portmaster boot
+		;;
+	stop)
+		;;
+	*)
+		echo "Usage: $0 {start|stop}"
+		exit 1
+		;;
+esac
+
+exit 0

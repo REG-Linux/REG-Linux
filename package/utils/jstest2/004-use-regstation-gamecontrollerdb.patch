@@ -1,4 +1,4 @@
-From: REG-Linux <https://github.com/REG-Linux>
+From: cjom <cjom@reglinux.org>
 Subject: Use REG-Linux's gamecontrollerdb.txt and don't ship our own copy
 
 REG-Linux ships a single SDL gamecontrollerdb.txt at

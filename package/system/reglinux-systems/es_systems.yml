@@ -3260,7 +3260,7 @@ xbox:
   manufacturer: Microsoft
   release: 2003
   hardware: console
-  extensions: [iso, xiso, chd, zar]
+  extensions: [iso, xiso, chd, cci, zar]
   emulators:
     xemu:
       xemu: { requireAnyOf: [BR2_PACKAGE_XEMU] }
@@ -5979,27 +5979,31 @@ chihiro:
   release: 2002
   hardware: arcade
   platform: chihiro
-  extensions: [iso]
+  extensions: [chd, cue, gdi, iso]
   emulators:
     xemu:
-      xemu: { requireAnyOf: [BR2_PACKAGE_XEMU] }
+      xemu:
+        {
+          requireAnyOf: [BR2_PACKAGE_XEMU],
+          incompatible_extensions: [chd, cue, gdi],
+        }
   comment_en: |
-    Place your Xbox compatible Chihiro roms in here.
-    Currently support ISO's are:
-    - Ghost Squad
-    - Outrun 2
-    - Virtual Cop 3
+    Place your Chihiro games here: the GD-ROM dump (.chd, .cue or .gdi)
+    with the game's MAME zip beside it, named as MAME names it (for example
+    vcop3.zip, outr2.zip, ghostsqu.zip, wangmid2.zip). The zip holds the
+    game's security key, which the emulator needs to read the disc.
+    No BIOS is needed.
 
     You will also need the Cerbios flashrom in your bios directory.
     - Most modern Cerbios versions will work with the udma variants not being necessary.
 
     For more info: https://wiki.reglinux.org/systems/chihiro
   comment_fr: |
-    Placez vos roms Chihrio compatible XBOX ici.
-    Actuellement les ISO supportés sont:
-    - Ghost Squad
-    - Outrun 2
-    - Virtual Cop 3
+    Placez vos jeux Chihiro ici : le dump du GD-ROM (.chd, .cue ou .gdi)
+    avec le zip MAME du jeu à côté, nommé comme dans MAME (par exemple
+    vcop3.zip, outr2.zip, ghostsqu.zip, wangmid2.zip). Le zip contient la
+    clé de sécurité du jeu, nécessaire pour lire le disque.
+    Aucun BIOS n'est nécessaire.
 
     Vous aurez besoin également du flashrom Cerbios, à mettre dans le dossier bios.
     - La plupart des versions modernes de Cerbios fonctionneront, les variantes udma n'étant pas nécessaires.
