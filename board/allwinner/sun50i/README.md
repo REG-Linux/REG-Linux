@@ -63,8 +63,9 @@ the staging script, and update `genimage.cfg` to reference the matching
 - `etc/modules.conf` preloads the audio and Wi-Fi kernel modules expected by
   H5/H6 boards.
 - `usr/bin/install2emmc` flashes the generated image from SD to onboard eMMC.
-- `usr/bin/{cpu,gpu}temp` and `usr/bin/hciattach_opi` expose temperature monitoring
-  and BT bring-up helpers for panel UIs.
+- `usr/bin/{cpu,gpu}temp` expose temperature monitoring for panel UIs.
+- `etc/init.d/S07uwe5622` loads the Wi-Fi and Bluetooth driver on the Orange Pi 3
+  LTS only; its options are in `linux-uwe5622.config`.
 - `usr/share/alsa/cards/` contains mixer presets for analog/HDMI/SPDIF output.
 
 Add per-board config files under this overlay to have them merged before the
