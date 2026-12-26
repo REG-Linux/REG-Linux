@@ -5,7 +5,7 @@ Package `reglinux-systems` (was `es-system`): the data below plus the
 The binary and its `/usr/share/es-system/` paths keep their names (they
 are set by that repo).
 
-The `es-system` Rust binary generates `rs_systems.cfg` (XML, consumed by REG-Station's system list) and `rs_features.json` (consumed by REG-Station's menu builder) from the YAML sources at build time. `es_systems.yml` defines system metadata and controls what text appears in the per-system `_info.txt` files inside `roms/`. `es_features.yml` declares per-emulator option menus consumed by REG-Station alongside regmsgd's lua generators. The `roms/` subdirectory bundles freely-licensed homebrew titles that ship pre-installed.
+The `es-system` Rust binary generates `rs_systems.cfg` (XML, consumed by REG-Station's system list) and `rs_features.json` (consumed by REG-Station's menu builder) from the YAML sources at build time. `es_systems.yml` defines system metadata and controls what text appears in the per-system `_info.txt` files inside `roms/`. `es_features.yml` declares per-emulator option menus consumed by REG-Station alongside regmsgd's lua generators. The `roms/` subdirectory bundles the games that ship pre-installed. They are not covered by the REG-Linux license: each keeps its own terms, and some are included by permission of their authors. Where a notice is available it sits next to the game, as `<game>-license.txt`. Dinoforce (PC Engine) has its own package, `package/games/dinoforce`, which downloads the ROM at build time and is off by default.
 
 ## On-device regeneration
 

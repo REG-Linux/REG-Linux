@@ -1,0 +1,21 @@
+Petris (Game Boy Color)
+=======================
+
+Author:       bbbbbr
+Music:        Krümel (crumb) / GB Studio Community Assets, modified
+Game page:    https://bbbbbr.itch.io/petris
+Source code:  https://github.com/bbbbbr/Petris (tag Release_1.1)
+Manual:       manuals/Petris-manual.pdf
+
+File:     Petris.gbc (unmodified, rom/Petris_web.gbc from that tag)
+SHA-256:  f2546e70f7c2fe1c5917ea738779973d61c80c04d6572a9283599ba64c8038fb
+
+Petris is not covered by the REG-Linux license. It is licensed under
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International:
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+It may not be used for commercial purposes. The author also asks that the
+source code, with any changes, is shared along with the game.
+
+Full license:           Petris-CC-BY-NC-SA-4.0.txt
+GBT Player (MIT):       Petris-gbt-player-license.txt

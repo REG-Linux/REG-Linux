@@ -6,7 +6,6 @@
           "desc": "Slash Action RPG",
           "developer": "Blizzard North",
           "genre": "Action RPG",
-          "image": "./images/devilutionx-image.webp",
           "name": "Diablo 1",
           "players": "1",
           "releasedate": "19970103T000000"
@@ -19,7 +18,6 @@
           "desc": "Slash Action RPG Expansion Pack",
           "developer": "Synergistic Software",
           "genre": "Action RPG",
-          "image": "./images/devilutionx-image.webp",
           "name": "Diablo 1: Hellfire",
           "players": "1",
           "releasedate": "19971125T000000"
