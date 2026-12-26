@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: eu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "HASIERA AZKARREKO GIDA"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "Emulatzaile onenak<br/>eta core onenak hautatzen ditugu,<br/>gailu bakoitzari ahalik eta etekin handiena ateratzeko!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> erabiltzeko prest dago:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "Deskargatu, grabatu, piztu eta jolastu!<br/>Ondoren kopiatu <1>dituzun</1> joko batzuk"
+
+msgid "and play more!"
+msgstr "eta jolastu gehiago!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "RetroAchievements eta Netplay-rekin, garaikurrak eta lorpenak desblokea ditzakezu, edo mundu osoko lagunei erronka bota!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "Scraper integratu batek zure jokoen metadatuak, pantaila-argazkiak eta bideoak deskargatzen laguntzen dizu."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 REG-Linux-en egileak. CC BY-SA 4.0 lizentzia: https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "REG-Linux izena eta logotipoa, eta agertzen diren beste izen eta logotipoak, ez daude lizentzia honen barruan eta beren jabeenak dira."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "BOTOIAK: PANTAILA NAGUSIA"
+
+msgid "SYSTEMS LIST"
+msgstr "SISTEMEN ZERRENDA"
+
+msgid "(MAIN SCREEN)"
+msgstr "(PANTAILA NAGUSIA)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: aurreko taldea"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: hurrengo taldea"
+
+msgid "Quick Access menu (open/close)"
+msgstr "Laster atzipeneko menua (ireki/itxi)"
+
+msgid "Main menu (open/close)"
+msgstr "Menu nagusia (ireki/itxi)"
+
+msgid "Same as the D-pad"
+msgstr "D-pad-aren berdina"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: hurrengo abestia"
+
+msgid "Browse systems"
+msgstr "Arakatu sistemak"
+
+msgid "Random system"
+msgstr "Ausazko sistema"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(edo Netplay, gaituta badago)"
+
+msgid "Navigation bar"
+msgstr "Nabigazio-barra"
+
+msgid "Quick search"
+msgstr "Bilaketa azkarra"
+
+msgid "Open the system"
+msgstr "Ireki sistema"
+
+msgid "Up/down: volume"
+msgstr "Gora/behera: bolumena"
+
+msgid "Left/right: brightness"
+msgstr "Ezker/eskuin: distira"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: hurrengo abestia"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "Netplay aktibo dagoenean, eutsi Bilaketa azkarra botoia ausazko sistema baterako."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "Beheko aurreko botoiak baieztatzen du eta eskuinekoak atzera egiten du."
+
+msgid "To swap them, go to:"
+msgstr "Trukatzeko, joan hona:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "Menua > KONTROLADOREAK > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "BOTOIAK: JOKOEN ZERRENDA"
+
+msgid "GAME"
+msgstr "JOKOEN"
+
+msgid "LIST"
+msgstr "ZERRENDA"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: orria gora"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: aurreko sistema"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: orria behera"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: hurrengo sistema"
+
+msgid "View Options menu (open/close)"
+msgstr "Ikusi aukerak menua (ireki/itxi)"
+
+msgid "Hold: favorites"
+msgstr "Eutsi: gogokoak"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: gordetako egoerak"
+
+msgid "Up/down: choose a game"
+msgstr "Gora/behera: aukeratu jokoa"
+
+msgid "Left/right: previous/next system"
+msgstr "Ezker/eskuin: aurreko/hurrengo sistema"
+
+msgid "Save States Manager"
+msgstr "Gordetako egoeren kudeatzailea"
+
+msgid "Hold: mark as favorite"
+msgstr "Eutsi: markatu gogoko gisa"
+
+msgid "Back to Systems List"
+msgstr "Itzuli sistemen zerrendara"
+
+msgid "Hold: random game"
+msgstr "Eutsi: ausazko jokoa"
+
+msgid "Launch game"
+msgstr "Abiarazi jokoa"
+
+msgid "Hold: game options"
+msgstr "Eutsi: jokoaren aukerak"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "Sareta-ikuspegietan, ezker/eskuin jokoetan mugitzen da: erabili <1>L2</1>/<1>R2</1> sistema aldatzeko."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "JOKOKO HOTKEY-AK"
+
+msgid "HOLD HOTKEY"
+msgstr "EUTSI HOTKEY-ARI"
+
+msgid "and press a button"
+msgstr "eta sakatu botoi bat"
+
+msgid "Depending on devices,"
+msgstr "Gailuaren arabera,"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>HOTKEY-a botoi hau da: </1>Guide, Home, Fn edo Select."
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: gorde egoera"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: atzeratu (eutsi) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: kargatu egoera"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: aurreratze azkarra (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "HOTKEY-a, ez badago"
+
+msgid "no Guide or Home button"
+msgstr "Guide edo Home botoirik"
+
+msgid "Exit game"
+msgstr "Irten jokotik"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: pantaila modua (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "Ezker/eskuin: aurreko/hurrengo gordetze-zirrikitua"
+
+msgid "Up/down: volume (*)"
+msgstr "Gora/behera: bolumena (*)"
+
+msgid "Emulator menu"
+msgstr "Emulatzailearen menua"
+
+msgid "Screenshot (*)"
+msgstr "Pantaila-argazkia (*)"
+
+msgid "Pause (*)"
+msgstr "Pausa (*)"
+
+msgid "Reset game"
+msgstr "Berrabiarazi jokoa"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) Libra modulu integratuan soilik. RetroArch da lehenetsia."
+
+msgid "To use Libra, go to:"
+msgstr "Libra erabiltzeko, joan hona:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "Menua > GAMES & EMULATION > JOKOEN EZARPENAK > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "JOKOAK GEHITU"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "Kopiatu joko bakoitza bere sistemaren karpetan, adibidez <1>roms/snes/</1> edo <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "SAREKO PARTEKATZEA (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "Sare berean, ireki:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS eta Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "USB KABLEA (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "Gailu moduko USB ataka bat eta zerbitzu hauetako bat behar dira:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>Ostalaria: </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "SD TXARTELA PC BATEAN"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "Sartu txartela PC batean eta ireki <1>SHARE</1> partizioa.<br/>Windows-ek eta macOS-ek kontrolatzaile gehigarria behar dute ext4 partizioa irakurtzeko."
+
+msgid "EXTERNAL DRIVE"
+msgstr "KANPOKO UNITATEA"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "Menua > SISTEMA > SYSTEM SETTINGS > STORAGE DEVICE<1>, aukeratu unitatea eta berrabiarazi. Jokoak gero hemen doaz:</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "unitate horretan."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB EDO NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>Abio-partizioan, editatu </1>system-boot.conf<1> eta gehitu </1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>eta </1>sharenetwork_<1> lerro bat.</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>Ostalaria: </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "Erabiltzailea: <1>root</1>"
+
+msgid "Password:"
+msgstr "Pasahitza:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "Menua > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

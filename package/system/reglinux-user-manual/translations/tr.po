@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "HIZLI BAŞLANGIÇ KILAVUZU"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "Her cihazdan en iyi verimi almak için<br/>en iyi emülatörleri<br/>ve en iyi çekirdekleri seçiyoruz!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> kullanıma hazır:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "İndir, yaz, aç ve oyna!<br/>Sonra <1>sahip olduğun</1> oyunlardan bazılarını kopyala"
+
+msgid "and play more!"
+msgstr "ve daha çok oyna!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "RetroAchievements ve Netplay ile kupa ve başarıların kilidini açabilir, dünyanın her yerinden arkadaşlarına meydan okuyabilirsin!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "Yerleşik bir scraper, oyunlarının üst verilerini, ekran görüntülerini ve videolarını indirmene yardımcı olur."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 REG-Linux yazarları. CC BY-SA 4.0 lisansı: https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "REG-Linux adı ve logosu ile gösterilen diğer ad ve logolar bu lisansın kapsamında değildir ve sahiplerine aittir."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "DÜĞMELER: ANA EKRAN"
+
+msgid "SYSTEMS LIST"
+msgstr "SİSTEM LİSTESİ"
+
+msgid "(MAIN SCREEN)"
+msgstr "(ANA EKRAN)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: önceki grup"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: sonraki grup"
+
+msgid "Quick Access menu (open/close)"
+msgstr "Hızlı Erişim menüsü (aç/kapat)"
+
+msgid "Main menu (open/close)"
+msgstr "Ana menü (aç/kapat)"
+
+msgid "Same as the D-pad"
+msgstr "D-pad ile aynı"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: sonraki şarkı"
+
+msgid "Browse systems"
+msgstr "Sistemlere göz at"
+
+msgid "Random system"
+msgstr "Rastgele sistem"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(veya etkinse Netplay)"
+
+msgid "Navigation bar"
+msgstr "Gezinme çubuğu"
+
+msgid "Quick search"
+msgstr "Hızlı arama"
+
+msgid "Open the system"
+msgstr "Sistemi aç"
+
+msgid "Up/down: volume"
+msgstr "Yukarı/aşağı: ses"
+
+msgid "Left/right: brightness"
+msgstr "Sol/sağ: parlaklık"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: sonraki şarkı"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "Netplay açıkken rastgele sistem için Hızlı arama düğmesini basılı tut."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "Alttaki düğme onaylar, sağdaki geri döner."
+
+msgid "To swap them, go to:"
+msgstr "Yerlerini değiştirmek için:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "Menü > DENETLEYICILER > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "DÜĞMELER: OYUN LİSTESİ"
+
+msgid "GAME"
+msgstr "OYUN"
+
+msgid "LIST"
+msgstr "LİSTESİ"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: sayfa yukarı"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: önceki sistem"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: sayfa aşağı"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: sonraki sistem"
+
+msgid "View Options menu (open/close)"
+msgstr "Seçenekleri Görüntüle menüsü (aç/kapat)"
+
+msgid "Hold: favorites"
+msgstr "Basılı tut: favoriler"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: kayıt durumları"
+
+msgid "Up/down: choose a game"
+msgstr "Yukarı/aşağı: oyun seç"
+
+msgid "Left/right: previous/next system"
+msgstr "Sol/sağ: önceki/sonraki sistem"
+
+msgid "Save States Manager"
+msgstr "Kayıt Durumları Yöneticisi"
+
+msgid "Hold: mark as favorite"
+msgstr "Basılı tut: favori olarak işaretle"
+
+msgid "Back to Systems List"
+msgstr "Sistem Listesine dön"
+
+msgid "Hold: random game"
+msgstr "Basılı tut: rastgele oyun"
+
+msgid "Launch game"
+msgstr "Oyunu başlat"
+
+msgid "Hold: game options"
+msgstr "Basılı tut: oyun seçenekleri"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "Izgara görünümlerinde sol/sağ oyunlar arasında gezer: sistemi değiştirmek için <1>L2</1>/<1>R2</1> kullan."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "OYUN İÇİ HOTKEY'LER"
+
+msgid "HOLD HOTKEY"
+msgstr "HOTKEY'İ BASILI TUT"
+
+msgid "and press a button"
+msgstr "ve bir düğmeye bas"
+
+msgid "Depending on devices,"
+msgstr "Cihaza bağlı olarak"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>HOTKEY şu düğmedir: </1>Guide, Home, Fn veya Select."
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: durumu kaydet"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: geri sar (basılı tut) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: durumu yükle"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: hızlı ileri (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "Guide veya Home düğmesi"
+
+msgid "no Guide or Home button"
+msgstr "yoksa HOTKEY"
+
+msgid "Exit game"
+msgstr "Oyundan çık"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: görüntü modu (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "Sol/sağ: önceki/sonraki kayıt yuvası"
+
+msgid "Up/down: volume (*)"
+msgstr "Yukarı/aşağı: ses (*)"
+
+msgid "Emulator menu"
+msgstr "Emülatör menüsü"
+
+msgid "Screenshot (*)"
+msgstr "Ekran görüntüsü (*)"
+
+msgid "Pause (*)"
+msgstr "Duraklat (*)"
+
+msgid "Reset game"
+msgstr "Oyunu sıfırla"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) Yalnızca entegre Libra modülünde. Varsayılan RetroArch'tır."
+
+msgid "To use Libra, go to:"
+msgstr "Libra'yı kullanmak için:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "Menü > GAMES & EMULATION > OYUN AYARLARI > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "OYUN EKLEME"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "Her oyunu kendi sisteminin klasörüne kopyala, örneğin <1>roms/snes/</1> veya <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "AĞ PAYLAŞIMI (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "Aynı ağda şunu aç:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS ve Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "USB KABLO (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "Aygıt modunda bir USB bağlantı noktası ve şu hizmetlerden biri gerekir:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>Ana bilgisayar: </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "PC'DE SD KART"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "Kartı bir PC'ye tak ve <1>SHARE</1> bölümünü aç.<br/>Windows ve macOS, ext4 bölümünü okumak için ek sürücü gerektirir."
+
+msgid "EXTERNAL DRIVE"
+msgstr "HARİCİ SÜRÜCÜ"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "Menü > SİSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, sürücüyü seç ve yeniden başlat. Oyunlar daha sonra şuraya gider:</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "o sürücüde."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB VEYA NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>Önyükleme bölümünde </1>system-boot.conf<1> dosyasını düzenle, ekle: </1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>ve bir </1>sharenetwork_<1> satırı.</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>Ana bilgisayar: </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "Kullanıcı: <1>root</1>"
+
+msgid "Password:"
+msgstr "Parola:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "Menü > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

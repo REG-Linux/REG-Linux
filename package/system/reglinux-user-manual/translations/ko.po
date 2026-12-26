@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: ko\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "빠른 시작 안내서"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "최고의 에뮬레이터와<br/>최고의 코어를 엄선하여<br/>모든 기기의 성능을 최대한 끌어냅니다!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1>는 바로 사용할 수 있습니다:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "다운로드하고, 기록하고, 켜서 플레이하세요!<br/>그런 다음 <1>소유한</1> 게임을 복사해서"
+
+msgid "and play more!"
+msgstr "더 많이 즐기세요!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "RetroAchievements와 Netplay로 트로피와 업적을 달성하거나 전 세계 친구들에게 도전할 수 있습니다!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "내장 스크레이퍼가 보유한 게임의 메타데이터, 스크린샷, 동영상을 내려받아 줍니다."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 REG-Linux 제작자. CC BY-SA 4.0 라이선스: https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "REG-Linux 이름과 로고, 그리고 표시된 다른 이름과 로고는 이 라이선스의 적용을 받지 않으며 각 소유자에게 있습니다."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "버튼: 메인 화면"
+
+msgid "SYSTEMS LIST"
+msgstr "시스템 목록"
+
+msgid "(MAIN SCREEN)"
+msgstr "(메인 화면)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: 이전 그룹"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: 다음 그룹"
+
+msgid "Quick Access menu (open/close)"
+msgstr "빠른 접근 메뉴 (열기/닫기)"
+
+msgid "Main menu (open/close)"
+msgstr "메인 메뉴 (열기/닫기)"
+
+msgid "Same as the D-pad"
+msgstr "방향 패드와 동일"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: 다음 곡"
+
+msgid "Browse systems"
+msgstr "시스템 탐색"
+
+msgid "Random system"
+msgstr "무작위 시스템"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(활성화 시 Netplay)"
+
+msgid "Navigation bar"
+msgstr "탐색 표시줄"
+
+msgid "Quick search"
+msgstr "빠른 검색"
+
+msgid "Open the system"
+msgstr "시스템 열기"
+
+msgid "Up/down: volume"
+msgstr "위/아래: 음량"
+
+msgid "Left/right: brightness"
+msgstr "왼쪽/오른쪽: 밝기"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: 다음 곡"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "Netplay가 켜져 있으면 빠른 검색 버튼을 길게 눌러 무작위 시스템을 고릅니다."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "아래 버튼은 확인, 오른쪽 버튼은 뒤로 가기입니다."
+
+msgid "To swap them, go to:"
+msgstr "서로 바꾸려면 다음으로 이동하세요:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "메뉴 > 컨트롤러 > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "버튼: 게임 목록"
+
+msgid "GAME"
+msgstr "게임"
+
+msgid "LIST"
+msgstr "목록"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: 이전 페이지"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: 이전 시스템"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: 다음 페이지"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: 다음 시스템"
+
+msgid "View Options menu (open/close)"
+msgstr "옵션 보기 메뉴 (열기/닫기)"
+
+msgid "Hold: favorites"
+msgstr "길게: 즐겨찾기"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: 저장 상태"
+
+msgid "Up/down: choose a game"
+msgstr "위/아래: 게임 선택"
+
+msgid "Left/right: previous/next system"
+msgstr "왼쪽/오른쪽: 이전/다음 시스템"
+
+msgid "Save States Manager"
+msgstr "저장 상태 관리자"
+
+msgid "Hold: mark as favorite"
+msgstr "길게: 즐겨찾기로 표시"
+
+msgid "Back to Systems List"
+msgstr "시스템 목록으로 돌아가기"
+
+msgid "Hold: random game"
+msgstr "길게: 무작위 게임"
+
+msgid "Launch game"
+msgstr "게임 시작"
+
+msgid "Hold: game options"
+msgstr "길게: 게임 옵션"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "격자 보기에서는 왼쪽/오른쪽으로 게임을 이동합니다. 시스템을 바꾸려면 <1>L2</1>/<1>R2</1>를 사용하세요."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "게임 중 핫키"
+
+msgid "HOLD HOTKEY"
+msgstr "핫키를 누른 채"
+
+msgid "and press a button"
+msgstr "버튼을 누르세요"
+
+msgid "Depending on devices,"
+msgstr "기기에 따라"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>핫키는 다음 버튼입니다: </1>Guide, Home, Fn 또는 Select"
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: 상태 저장"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: 되감기 (길게) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: 상태 불러오기"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: 빨리 감기 (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "Guide 또는 Home 버튼이"
+
+msgid "no Guide or Home button"
+msgstr "없을 때의 핫키"
+
+msgid "Exit game"
+msgstr "게임 종료"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: 화면 모드 (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "왼쪽/오른쪽: 이전/다음 저장 슬롯"
+
+msgid "Up/down: volume (*)"
+msgstr "위/아래: 음량 (*)"
+
+msgid "Emulator menu"
+msgstr "에뮬레이터 메뉴"
+
+msgid "Screenshot (*)"
+msgstr "스크린샷 (*)"
+
+msgid "Pause (*)"
+msgstr "일시 정지 (*)"
+
+msgid "Reset game"
+msgstr "게임 재설정"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) 통합 Libra 모듈에서만 가능합니다. 기본값은 RetroArch입니다."
+
+msgid "To use Libra, go to:"
+msgstr "Libra를 사용하려면 다음으로 이동하세요:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "메뉴 > GAMES & EMULATION > 게임 설정 > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "게임 추가"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "각 게임을 해당 시스템 폴더에 복사하세요. 예: <1>roms/snes/</1> 또는 <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "네트워크 공유 (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "같은 네트워크에서 여세요:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS 및 Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "USB 케이블 (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "장치 모드 USB 포트와 다음 서비스 중 하나가 필요합니다:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>호스트: </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "PC의 SD 카드"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "카드를 PC에 넣고 <1>SHARE</1> 파티션을 여세요.<br/>Windows와 macOS는 ext4를 읽으려면 추가 드라이버가 필요합니다."
+
+msgid "EXTERNAL DRIVE"
+msgstr "외장 드라이브"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "메뉴 > 시스템 > SYSTEM SETTINGS > STORAGE DEVICE<1>에서 드라이브를 고르고 다시 시작하세요. 이후 게임 위치는</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "(해당 드라이브)입니다."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB 또는 NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>부트 파티션의 </1>system-boot.conf<1>에 추가: </1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>및 </1>sharenetwork_<1> 줄</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>호스트: </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "사용자: <1>root</1>"
+
+msgid "Password:"
+msgstr "비밀번호:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "메뉴 > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

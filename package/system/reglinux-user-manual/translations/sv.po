@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: sv\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "SNABBSTARTGUIDE"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "Vi väljer de bästa emulatorerna<br/>och de bästa kärnorna,<br/>för att få ut det mesta av varje enhet!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> är klart att använda:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "Ladda ner, flasha, starta och spela!<br/>Kopiera sedan några spel <1>som du äger</1>"
+
+msgid "and play more!"
+msgstr "och spela ännu mer!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "Med RetroAchievements och Netplay kan du låsa upp troféer och prestationer, eller utmana vänner över hela världen!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "En inbyggd scraper hjälper dig ladda ner metadata, skärmbilder och videor för dina spel."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 REG-Linux-författarna. Licensierat under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "Namnet och logotypen för REG-Linux, och andra visade namn och logotyper, omfattas inte av denna licens och tillhör sina ägare."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "KNAPPAR: HUVUDSKÄRM"
+
+msgid "SYSTEMS LIST"
+msgstr "SYSTEMLISTA"
+
+msgid "(MAIN SCREEN)"
+msgstr "(HUVUDSKÄRM)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: föregående grupp"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: nästa grupp"
+
+msgid "Quick Access menu (open/close)"
+msgstr "Snabbåtkomstmeny (öppna/stäng)"
+
+msgid "Main menu (open/close)"
+msgstr "Huvudmeny (öppna/stäng)"
+
+msgid "Same as the D-pad"
+msgstr "Samma som styrkorset"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: nästa låt"
+
+msgid "Browse systems"
+msgstr "Bläddra bland system"
+
+msgid "Random system"
+msgstr "Slumpmässigt system"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(eller Netplay, om aktiverat)"
+
+msgid "Navigation bar"
+msgstr "Navigeringsfält"
+
+msgid "Quick search"
+msgstr "Snabbsökning"
+
+msgid "Open the system"
+msgstr "Öppna systemet"
+
+msgid "Up/down: volume"
+msgstr "Upp/ned: volym"
+
+msgid "Left/right: brightness"
+msgstr "Vänster/höger: ljusstyrka"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: nästa låt"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "Med Netplay på: håll Snabbsökning-knappen för ett slumpmässigt system."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "Den nedre knappen bekräftar och den högra går tillbaka."
+
+msgid "To swap them, go to:"
+msgstr "För att byta dem, gå till:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "Meny > STYRENHETER > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "KNAPPAR: SPELLISTA"
+
+msgid "GAME"
+msgstr "SPEL-"
+
+msgid "LIST"
+msgstr "LISTA"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: sida upp"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: föregående system"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: sida ned"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: nästa system"
+
+msgid "View Options menu (open/close)"
+msgstr "Menyn Visa alternativ (öppna/stäng)"
+
+msgid "Hold: favorites"
+msgstr "Håll: favoriter"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: sparade tillstånd"
+
+msgid "Up/down: choose a game"
+msgstr "Upp/ned: välj ett spel"
+
+msgid "Left/right: previous/next system"
+msgstr "Vänster/höger: föregående/nästa system"
+
+msgid "Save States Manager"
+msgstr "Hantera sparade tillstånd"
+
+msgid "Hold: mark as favorite"
+msgstr "Håll: markera som favorit"
+
+msgid "Back to Systems List"
+msgstr "Tillbaka till systemlistan"
+
+msgid "Hold: random game"
+msgstr "Håll: slumpmässigt spel"
+
+msgid "Launch game"
+msgstr "Starta spelet"
+
+msgid "Hold: game options"
+msgstr "Håll: spelalternativ"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "I rutnätsvyer bläddrar vänster/höger bland spelen: använd <1>L2</1>/<1>R2</1> för att byta system."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "SNABBTANGENTER I SPELET"
+
+msgid "HOLD HOTKEY"
+msgstr "HÅLL SNABBTANGENTEN"
+
+msgid "and press a button"
+msgstr "och tryck på en knapp"
+
+msgid "Depending on devices,"
+msgstr "Beroende på enhet är"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>SNABBTANGENTEN knappen </1>Guide, Home, Fn eller Select."
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: spara tillstånd"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: spola tillbaka (håll) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: ladda tillstånd"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: snabbspolning (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "SNABBTANGENT, om det inte"
+
+msgid "no Guide or Home button"
+msgstr "finns Guide- eller Home-knapp"
+
+msgid "Exit game"
+msgstr "Avsluta spelet"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: visningsläge (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "Vänster/höger: föregående/nästa sparplats"
+
+msgid "Up/down: volume (*)"
+msgstr "Upp/ned: volym (*)"
+
+msgid "Emulator menu"
+msgstr "Emulatormeny"
+
+msgid "Screenshot (*)"
+msgstr "Skärmbild (*)"
+
+msgid "Pause (*)"
+msgstr "Paus (*)"
+
+msgid "Reset game"
+msgstr "Starta om spelet"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) Endast i den integrerade Libra-modulen. Standard är RetroArch."
+
+msgid "To use Libra, go to:"
+msgstr "För att använda Libra, gå till:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "Meny > GAMES & EMULATION > SPELINSTÄLLNINGAR > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "LÄGGA TILL SPEL"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "Kopiera varje spel till mappen för dess system, till exempel <1>roms/snes/</1> eller <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "NÄTVERKSRESURS (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "På samma nätverk, öppna:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS och Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "USB-KABEL (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "Kräver en USB-port i enhetsläge och en av dessa tjänster:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>Värd: </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "SD-KORT I EN DATOR"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "Sätt kortet i en dator och öppna partitionen <1>SHARE</1>.<br/>Windows och macOS behöver en extra drivrutin för att läsa ext4-partitionen."
+
+msgid "EXTERNAL DRIVE"
+msgstr "EXTERN ENHET"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "Meny > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, välj enheten och starta om. Spelen läggs sedan i</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "på den enheten."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB ELLER NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>På startpartitionen, redigera </1>system-boot.conf<1> och lägg till </1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>och en </1>sharenetwork_<1>-rad.</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>Värd: </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "Användare: <1>root</1>"
+
+msgid "Password:"
+msgstr "Lösenord:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "Meny > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+
