@@ -23,7 +23,13 @@ LIBRETRO_SUPERMODEL_PLATFORM = unix
 else ifeq ($(BR2_PACKAGE_HAS_LIBGLES),y)
 # GLES3/New3D renderer (no GLU needed)
 LIBRETRO_SUPERMODEL_DEPENDENCIES += libgles
+ifeq ($(BR2_aarch64),y)
 LIBRETRO_SUPERMODEL_PLATFORM = aarch64
+else
+# platform=aarch64 selects the 64-bit JIT whatever the compiler targets
+LIBRETRO_SUPERMODEL_PLATFORM = unix
+LIBRETRO_SUPERMODEL_MAKE_OPTS += GLES=1
+endif
 endif
 
 define LIBRETRO_SUPERMODEL_BUILD_CMDS
@@ -33,6 +39,7 @@ define LIBRETRO_SUPERMODEL_BUILD_CMDS
 	    LD="$(TARGET_CXX)" -C $(@D) -f Makefile \
 	    platform="$(LIBRETRO_SUPERMODEL_PLATFORM)" \
 	    CROSS_COMPILE="$(TARGET_CROSS)" \
+	    $(LIBRETRO_SUPERMODEL_MAKE_OPTS) \
 	    GIT_VERSION="-$(shell echo $(LIBRETRO_SUPERMODEL_VERSION) | cut -c 1-7)"
 endef
 

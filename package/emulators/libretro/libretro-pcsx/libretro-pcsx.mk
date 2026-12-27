@@ -41,8 +41,10 @@ LIBRETRO_PCSX_PLATFORM = unix
 LIBRETRO_PCSX_EXTRA_OPTIONS = HAVE_LIGHTREC=1 LIGHTREC_CUSTOM_MAP=0
 endif
 
+# OBJDIR: the default one has the platform in its name, and ours can have spaces
 define LIBRETRO_PCSX_BUILD_CMDS
 	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" -C $(@D) -f Makefile.libretro platform="$(LIBRETRO_PCSX_PLATFORM)" $(LIBRETRO_PCSX_EXTRA_OPTIONS) \
+        OBJDIR=obj/libretro \
         GIT_VERSION="-$(shell echo $(LIBRETRO_PCSX_VERSION) | cut -c 1-7)"
 endef
 

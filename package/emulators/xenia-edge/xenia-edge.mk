@@ -51,6 +51,8 @@ XENIA_EDGE_DEPENDENCIES = host-clang libgtk3 sdl2 host-sdl2 xlib_libX11 xlib_lib
 # now that host-lld is wired through prebuild.sh llvm's tarball harvest,
 # dropped the --disable-lto workaround below.
 XENIA_EDGE_DEPENDENCIES += host-lld host-llvm
+# Downloads go through wxWebRequest, whose only Linux backend is libcurl
+XENIA_EDGE_DEPENDENCIES += libcurl
 
 # edge's xenia-build.py collapsed xenia-canary's separate "premake" +
 # "build" steps into one "build" subcommand (it runs cmake configure itself

@@ -26,7 +26,7 @@ EKA2L1_CONF_OPTS += -DENABLE_PROGRAMS=OFF # for mbedtls
 # Bundled freetype: Symbian fonts need none of these; do not let it pick
 # whatever the staging dir happens to have
 EKA2L1_CONF_OPTS += -DFT_DISABLE_PNG=ON -DFT_DISABLE_BZIP2=ON -DFT_DISABLE_BROTLI=ON
-# The system FFmpeg (patch 0001), with the EPOC Record demuxer and the
+# The system FFmpeg, with the EPOC Record demuxer and the
 # opencore AMR-NB encoder EKA2L1's own FFmpeg build has (board/patches/ffmpeg)
 EKA2L1_CONF_OPTS += -DEKA2L1_USE_SYSTEM_FFMPEG=ON
 

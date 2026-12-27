@@ -1,12 +1,21 @@
---- a/src/libretro/libretro_host_interface.cpp	2025-04-28 21:29:23.638444609 +0200
-+++ b/src/libretro/libretro_host_interface.cpp	2025-04-28 21:29:43.986902068 +0200
-@@ -1652,8 +1652,7 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] libretro-swanstation: force prefer gles true
+
+[romain.tisserand@gmail.com: the patch had no author line; From: is the
+ author of REG commit 5253d69d1d (2025-04-28), which added it]
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/src/libretro/libretro_host_interface.c b/src/libretro/libretro_host_interface.c
+index f1b8a91..a965462 100644
+--- a/src/libretro/libretro_host_interface.c
++++ b/src/libretro/libretro_host_interface.c
+@@ -527,8 +527,7 @@ static void request_hardware_context(void)
+    memset(&s_hw.callback, 0, sizeof(s_hw.callback));
+    s_hw.callback.context_reset   = context_reset;
+    s_hw.callback.context_destroy = context_destroy;
+-   s_hw.valid = host_display_request_context(renderer, &s_hw.callback,
+-         preferred == RETRO_HW_CONTEXT_OPENGLES2 || preferred == RETRO_HW_CONTEXT_OPENGLES_VERSION);
++   s_hw.valid = host_display_request_context(renderer, &s_hw.callback, true);
+ }
  
-     case GPURenderer::HardwareOpenGL:
-     {
--      const bool prefer_gles =
--        (preferred_renderer == RETRO_HW_CONTEXT_OPENGLES2 || preferred_renderer == RETRO_HW_CONTEXT_OPENGLES_VERSION);
-+      const bool prefer_gles = true;
-       m_hw_render_callback_valid =
-         LibretroOpenGLHostDisplay::RequestHardwareRendererContext(&m_hw_render_callback, prefer_gles);
-     }
+ /*
