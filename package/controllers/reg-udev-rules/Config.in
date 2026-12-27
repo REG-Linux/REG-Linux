@@ -1,0 +1,5 @@
+config BR2_PACKAGE_REG_UDEV_RULES
+	bool "reg-udev-rules"
+
+	select BR2_PACKAGE_USB_MODESWITCH
+

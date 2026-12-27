@@ -1,0 +1,8 @@
+{
+  "bool": {
+    "CheckBiosesAtLaunch": false
+  },
+  "int": {
+    "MusicVolume": 60
+  }
+}

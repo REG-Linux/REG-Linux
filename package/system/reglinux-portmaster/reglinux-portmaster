@@ -1,0 +1,261 @@
+#!/bin/dash
+#
+# reglinux-portmaster install|update|status|uninstall|offer|boot
+#
+# PortMaster is not part of the image: this installs it on request (the
+# "Install PortMaster" entry in Ports), and PortMaster updates itself afterwards.
+#
+# install    boards with sidecars (reglinux-glibc-mount): download the glibc
+#            sidecars this image expects into /userdata/system/glibc and mount
+#            them (sidecars already there, with their .squashfs.md5 and
+#            .VERSION, are checked and used instead: that is how to install
+#            them by hand). Then download PortMaster's
+#            installer and run it: PortMaster goes to /userdata/saves/PortMaster,
+#            its launcher to /userdata/roms/ports/PortMaster.sh.
+# update     refresh the sidecars when they don't match this image (after a system
+#            upgrade); install PortMaster if it is missing.
+# status     key=value lines for the frontend:
+#              portmaster=installed|missing   portmaster_version=<version>
+#              sidecar_<arch>=ok|missing|outdated|unmounted   (boards with sidecars)
+# uninstall  remove PortMaster and the sidecars; installed ports are kept. The
+#            install entry is offered again.
+# offer      put "Install PortMaster.sh" in Ports, once, while PortMaster isn't
+#            installed. Deleting it keeps it away.
+# boot       boot script S13portmaster: offer, and with PortMaster installed,
+#            update in the background when a sidecar is missing or outdated
+#            (after a system upgrade), once the network is up.
+#
+# Where PortMaster and the sidecars come from: /usr/share/reglinux/portmaster.conf.
+# REG_PM_ROOT puts every path under another root (for testing).
+#
+
+R="${REG_PM_ROOT:-}"
+CONF="$R/usr/share/reglinux/portmaster.conf"
+[ -f "$CONF" ] && . "$CONF"
+
+PM_HOME="$R/userdata/saves"
+HOME_DIR="$R/userdata/system"
+PORTS_DIR="$R/userdata/roms/ports"
+GLIBC_DIR="$R/userdata/system/glibc"
+CACHE_DIR="$R/userdata/system/cache"
+LOGFILE="$R/userdata/system/logs/reglinux-portmaster.log"
+SIDECAR_ARCHS="$(cat "$R/usr/share/reglinux/glibc-sidecar.archs" 2>/dev/null)"
+OFFER_ENTRY="Install PortMaster.sh"
+OFFER_SRC="$R/usr/share/reglinux/portmaster/$OFFER_ENTRY"
+OFFER_MARK="$R/userdata/system/.portmaster-offered"
+
+log() {
+	mkdir -p "$(dirname "$LOGFILE")" 2>/dev/null
+	echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOGFILE" 2>/dev/null
+	echo "$*"
+}
+
+fail() {
+	log "error: $*"
+	exit 1
+}
+
+# download <url> <file>: to <file>.part, then renamed
+download() {
+	curl -fsSL --retry 3 --connect-timeout 15 -o "$2.part" "$1" || { rm -f "$2.part"; return 1; }
+	mv -f "$2.part" "$2"
+}
+
+mount_point() {
+	case "$1" in
+		aarch64) echo "$R/usr/glibc" ;;
+		armhf)   echo "$R/usr/glibc32" ;;
+	esac
+}
+
+# sidecar_state <arch>: ok, missing, outdated or unmounted
+sidecar_state() {
+	f="$GLIBC_DIR/glibc-$1.squashfs"
+	[ -f "$f" ] || { echo missing; return; }
+	expected="$(cat "$R/usr/share/reglinux/glibc-sidecar.version" 2>/dev/null)"
+	have="$(cat "$GLIBC_DIR/glibc-$1.VERSION" 2>/dev/null)"
+	[ -n "$expected" ] && [ "$have" != "$expected" ] && { echo outdated; return; }
+	mountpoint -q "$(mount_point "$1")" 2>/dev/null || { echo unmounted; return; }
+	echo ok
+}
+
+install_sidecar() {
+	a="$1"
+	name="glibc-$a"
+	url="$SIDECAR_URL/$name"
+	tmp="$GLIBC_DIR/.download"
+	log "Downloading the $a glibc sidecar"
+	# a failed download only leaves files here, never in place of a working sidecar
+	rm -rf "$tmp"
+	mkdir -p "$tmp" || fail "cannot create $tmp"
+	for ext in squashfs squashfs.md5 VERSION; do
+		if ! download "$url.$ext" "$tmp/$name.$ext"; then
+			rm -rf "$tmp"
+			fail "cannot download $url.$ext (or put $name.squashfs, .squashfs.md5 and .VERSION in $GLIBC_DIR)"
+		fi
+	done
+	want="$(cut -d' ' -f1 < "$tmp/$name.squashfs.md5")"
+	got="$(md5sum "$tmp/$name.squashfs" | cut -d' ' -f1)"
+	if [ -z "$want" ] || [ "$want" != "$got" ]; then
+		rm -rf "$tmp"
+		fail "$name.squashfs is damaged (md5 $got, expected $want)"
+	fi
+
+	# Replace a mounted older one: nothing from the sidecar runs while the frontend
+	# runs this
+	m="$(mount_point "$a")"
+	mountpoint -q "$m" 2>/dev/null && { umount "$m" || fail "cannot unmount the old sidecar from $m"; }
+	mv -f "$tmp/$name.squashfs" "$tmp/$name.squashfs.md5" "$tmp/$name.VERSION" "$GLIBC_DIR/" ||
+		fail "cannot move $name into $GLIBC_DIR"
+	rm -rf "$tmp"
+}
+
+# check_sidecar <arch>: a sidecar already in place (downloaded, or put there by
+# hand) against its .squashfs.md5, when it has one
+check_sidecar() {
+	f="$GLIBC_DIR/glibc-$1.squashfs"
+	[ -f "$f.md5" ] || return 0
+	want="$(cut -d' ' -f1 < "$f.md5")"
+	got="$(md5sum "$f" | cut -d' ' -f1)"
+	[ "$want" = "$got" ] || fail "$f is damaged (md5 $got, expected $want): copy it again"
+}
+
+install_sidecars() {
+	[ -n "$SIDECAR_ARCHS" ] || return 0
+	[ -n "$SIDECAR_URL" ] || fail "no SIDECAR_URL in $CONF"
+	for a in $SIDECAR_ARCHS; do
+		case "$(sidecar_state "$a")" in
+			ok|unmounted) check_sidecar "$a" ;;
+			*) install_sidecar "$a" ;;
+		esac
+	done
+	if command -v reglinux-glibc-mount >/dev/null 2>&1; then
+		reglinux-glibc-mount || fail "cannot mount the glibc sidecars"
+	fi
+}
+
+# PortMaster tools that reset XDG_DATA_HOME to $HOME/.local/share (PortMaster's
+# Weston pack, westonwrap.sh) look for PortMaster there before /roms/ports: point
+# that path at the real install. A real folder there is left alone. FAT /
+# exFAT have no symlinks: bind-mount it instead (as PortMaster's
+# bind_directories), again at each boot over the empty folder left behind.
+link_home() {
+	l="$HOME_DIR/.local/share/PortMaster"
+	t="/userdata/saves/PortMaster"
+	mountpoint -q "$l" 2>/dev/null && return 0
+	if [ -L "$l" ] || [ ! -e "$l" ]; then
+		mkdir -p "$HOME_DIR/.local/share" || return 1
+		ln -sfn "$t" "$l" 2>/dev/null && return 0
+		rm -f "$l"
+		mkdir "$l" || return 1
+	elif [ -n "$(ls -A "$l" 2>/dev/null)" ] || [ ! -d "$l" ]; then
+		return 0
+	fi
+	mkdir -p "$t" && mount --bind "$t" "$l"
+}
+
+install_portmaster() {
+	[ -n "$PM_RELEASE_URL" ] || fail "no PM_RELEASE_URL in $CONF"
+	mkdir -p "$CACHE_DIR" "$PORTS_DIR" || fail "cannot create $CACHE_DIR"
+	tmp="$(mktemp -d "$CACHE_DIR/portmaster.XXXXXX")" || fail "cannot create a folder in $CACHE_DIR"
+	log "Downloading PortMaster"
+	if ! download "$PM_RELEASE_URL/Install.PortMaster.sh" "$tmp/Install.PortMaster.sh"; then
+		rm -rf "$tmp"
+		fail "cannot download $PM_RELEASE_URL/Install.PortMaster.sh"
+	fi
+
+	# PortMaster's own installer (it knows REG-Linux): XDG_DATA_HOME is where it puts
+	# PortMaster, and where port scripts look for it
+	log "Installing PortMaster"
+	( cd "$tmp" && XDG_DATA_HOME=/userdata/saves PM_INSTALL_ROOT="$R" PM_CUR_TTY="$LOGFILE" \
+		PM_INSTALL_SLEEP=0 bash ./Install.PortMaster.sh --nox11 < /dev/null >> "$LOGFILE" 2>&1 )
+	status=$?
+	rm -rf "$tmp"
+	[ "$status" -eq 0 ] && [ -f "$PM_HOME/PortMaster/pugwash" ] || fail "the PortMaster installer failed, see $LOGFILE"
+	# PortMaster.zip has no file modes; its launcher fixes them on its first run, but
+	# ports started before that need gptokeyb & co executable
+	chmod -R +x "$PM_HOME/PortMaster" "$PORTS_DIR/PortMaster.sh"
+	# PortMaster's installer removes it too; not when run from a shell elsewhere
+	rm -f "$PORTS_DIR/$OFFER_ENTRY"
+	link_home
+	log "PortMaster $(cat "$PM_HOME/PortMaster/version" 2>/dev/null) installed"
+}
+
+do_status() {
+	if [ -f "$PM_HOME/PortMaster/pugwash" ]; then
+		echo "portmaster=installed"
+		echo "portmaster_version=$(cat "$PM_HOME/PortMaster/version" 2>/dev/null)"
+	else
+		echo "portmaster=missing"
+	fi
+	for a in $SIDECAR_ARCHS; do
+		echo "sidecar_$a=$(sidecar_state "$a")"
+	done
+}
+
+do_offer() {
+	[ -f "$PM_HOME/PortMaster/pugwash" ] && return 0
+	[ -f "$OFFER_MARK" ] && return 0
+	mkdir -p "$PORTS_DIR" || return 1
+	cp "$OFFER_SRC" "$PORTS_DIR/$OFFER_ENTRY" && chmod +x "$PORTS_DIR/$OFFER_ENTRY" && touch "$OFFER_MARK"
+}
+
+do_boot() {
+	do_offer
+	[ -f "$PM_HOME/PortMaster/pugwash" ] || return 0
+	link_home
+	need=""
+	for a in $SIDECAR_ARCHS; do
+		case "$(sidecar_state "$a")" in missing|outdated) need=y ;; esac
+	done
+	[ -n "$need" ] || return 0
+	# a default route within 5 minutes, else wait for the next boot
+	(
+		i=0
+		while [ "$i" -lt 60 ] && ! awk '$2 == "00000000" { found = 1 } END { exit !found }' /proc/net/route; do
+			sleep 5
+			i=$((i + 1))
+		done
+		[ "$i" -lt 60 ] && "$0" update
+	) < /dev/null > /dev/null 2>&1 &
+}
+
+do_uninstall() {
+	log "Removing PortMaster"
+	for a in $SIDECAR_ARCHS; do
+		m="$(mount_point "$a")"
+		mountpoint -q "$m" 2>/dev/null && umount "$m"
+		rm -f "$GLIBC_DIR/glibc-$a.squashfs" "$GLIBC_DIR/glibc-$a.squashfs.md5" "$GLIBC_DIR/glibc-$a.VERSION"
+	done
+	rm -rf "$PM_HOME/PortMaster" "$PORTS_DIR/PortMaster.sh"
+	[ -L "$HOME_DIR/.local/share/PortMaster" ] && rm -f "$HOME_DIR/.local/share/PortMaster"
+	rm -f "$OFFER_MARK"
+	do_offer
+}
+
+case "$1" in
+	install)
+		install_sidecars
+		install_portmaster
+		;;
+	update)
+		install_sidecars
+		[ -f "$PM_HOME/PortMaster/pugwash" ] || install_portmaster
+		;;
+	status)
+		do_status
+		;;
+	uninstall)
+		do_uninstall
+		;;
+	offer)
+		do_offer
+		;;
+	boot)
+		do_boot
+		;;
+	*)
+		echo "usage: $(basename "$0") install|update|status|uninstall|offer|boot" >&2
+		exit 2
+		;;
+esac

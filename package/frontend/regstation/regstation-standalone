@@ -5,8 +5,6 @@
 
 RESTART_FLAG="/var/run/regstation-standalone"
 LOG_FILE="/userdata/system/logs/display.log"
-SWITCH_SCREEN_REQUEST="/var/run/switch_screen_request"
-SWITCH_SCREEN_CURRENT="/var/run/switch_screen_current"
 
 export HOME=/userdata/system
 export LD_LIBRARY_PATH=/usr/lib/rs-ffmpeg:$LD_LIBRARY_PATH
@@ -35,9 +33,15 @@ _resolve_swaysock() {
     done
 }
 
-# Prefer the user's configured output, then any external (DP/HDMI), then
-# whatever's left; internal panels (DSI/eDP) lose to externals on purpose.
+# regmsgd's pick (global.videooutput, global.dualscreen.external, the connected
+# screens), the one its hotplug follows. Without an answer: the configured
+# output, then any external (DP/HDMI), then whatever's left.
 get_target_output() {
+    _primary=$(regmsg screen primary 2>/dev/null)
+    if [ -n "$_primary" ]; then
+        echo "$_primary"
+        return
+    fi
     _outputs=$(regmsg screen listoutputs 2>/dev/null)
     [ -z "$_outputs" ] && return
     if [ -n "$settings_output" ] && echo "$_outputs" | grep -qxF "$settings_output"; then
@@ -48,6 +52,14 @@ get_target_output() {
     fi
 }
 
+# Built-in panels; anything else is an external screen (regmsgd's dual::is_internal).
+_is_internal() {
+    case "$1" in
+        DSI-*|eDP-*|LVDS-*|DPI-*|SPI-*) return 0 ;;
+    esac
+    return 1
+}
+
 set_language() {
     settings_lang="$(/usr/bin/regmsg systemconf getconfigkey system.language)"
     LC_ALL="${settings_lang:-en_US}.UTF-8"
@@ -56,11 +68,19 @@ set_language() {
 }
 
 configure_rotation() {
-    effective_output=$(regmsg screen getoutput)
+    if [ -n "$WAYLAND_DISPLAY" ] || [ -z "$target_output" ]; then
+        effective_output=$(regmsg screen getoutput)
+    else
+        effective_output=$target_output
+    fi
     [ -z "$effective_output" ] && return
 
     primary_display_rotate="$(/usr/bin/regmsg systemconf getconfigkey "display.rotate.${effective_output}")"
-    [ -z "$primary_display_rotate" ] && primary_display_rotate="$(/usr/bin/regmsg systemconf getconfigkey display.rotate)"
+    # on KMS the plain key is the panel's: a TV plugged beside it is not turned
+    if [ -z "$primary_display_rotate" ] && { [ -n "$WAYLAND_DISPLAY" ] || _is_internal "$effective_output" \
+            || ! regmsg screen listoutputs 2>/dev/null | grep -qE '^(DSI|eDP|LVDS|DPI|SPI)-'; }; then
+        primary_display_rotate="$(/usr/bin/regmsg systemconf getconfigkey display.rotate)"
+    fi
 
     if [ -n "$primary_display_rotate" ]; then
         if [ -n "$WAYLAND_DISPLAY" ]; then
@@ -85,15 +105,35 @@ configure_rotation() {
 configure_resolution() {
     rs_resolution="$(/usr/bin/regmsg systemconf getconfigkey rs.resolution)"
 
+    # the screen REG-Station opens on: without it sway lists every output's
+    # modes (a panel's first) and sets the mode on all of them
+    _out=""
+    [ -n "$target_output" ] && _out="--output $target_output"
+
+    # a mode that screen lacks (a panel's, with a TV plugged) would draw
+    # REG-Station in a corner of it: auto instead
+    if [ -n "$rs_resolution" ] && [ "$rs_resolution" != "auto" ] && [ -n "$_out" ]; then
+        # shellcheck disable=SC2086
+        _modes=$(regmsg screen listmodes $_out 2>/dev/null | cut -d: -f1)
+        if [ -n "$_modes" ] && ! echo "$_modes" | grep -q -e "^${rs_resolution}\$" -e "^${rs_resolution}@"; then
+            log_message "rs.resolution $rs_resolution: not a mode of $target_output, using auto"
+            rs_resolution=""
+        fi
+        unset _modes
+    fi
+
     # "auto" == unset: pick the connector's preferred mode and set it
     # explicitly. `mintomaxresolution` only lowers the CRTC mode, never
     # raises it — without this, switching back to "auto" after 720p stays
     # at 720p.
     if [ -z "$rs_resolution" ] || [ "$rs_resolution" = "auto" ]; then
-        rs_resolution="$(regmsg screen listmodes 2>/dev/null | head -1 | cut -d: -f1)"
+        # shellcheck disable=SC2086
+        rs_resolution="$(regmsg screen listmodes $_out 2>/dev/null | head -1 | cut -d: -f1)"
     fi
 
-    { [ -n "$rs_resolution" ] && regmsg screen setmode "$rs_resolution"; } || regmsg screen mintomaxresolution
+    # shellcheck disable=SC2086
+    { [ -n "$rs_resolution" ] && regmsg screen setmode "$rs_resolution" $_out; } || regmsg screen mintomaxresolution $_out
+    unset _out
 
     # Pass the mode through so SDL3 doesn't fall back to the preferred
     # mode and override what we just set. On panels with a DTS rotation
@@ -111,10 +151,13 @@ configure_resolution() {
                 if [ -n "$WAYLAND_DISPLAY" ]; then
                     # Ask sway directly — regmsgd may have picked KMSDRM at
                     # boot (before sway-ipc existed) and not see the transform.
+                    # The target's transform: the first output may be a
+                    # rotated panel beside the TV REG-Station opens on.
                     _sock=$(_resolve_swaysock)
                     _xform=""
                     if [ -n "$_sock" ]; then
                         _xform=$(SWAYSOCK="$_sock" swaymsg -t get_outputs 2>/dev/null \
+                            | sed -n "/\"name\": \"${target_output:-.*}\"/,/\"transform\"/p" \
                             | grep -m1 '"transform"' \
                             | sed 's/.*"transform": *"\([^"]*\)".*/\1/')
                     fi
@@ -147,7 +190,6 @@ configure_resolution() {
 }
 
 launch_regstation() {
-    regmsg screen getoutput > "${SWITCH_SCREEN_CURRENT}"
 
     # SDL picks the first Wayland-registered output regardless of which
     # one sway has focus on. Race a swaymsg loop against window creation
@@ -193,20 +235,6 @@ launch_regstation() {
 
 touch "${RESTART_FLAG}" || { log_message "Error: Failed to create reboot flag"; exit 1; }
 
-if command -v system-switch-screen-checker > /dev/null 2>&1; then
-    system-switch-screen-checker --init || {
-        log_message "Error: Failed to initialize screen checker"
-        exit 1
-    }
-    # If an external display is already plugged in at boot, no DRM
-    # transition fires to wake udev — schedule a one-shot --force pass
-    # once regstation/RA have come up.
-    (sleep 10 && system-switch-screen-checker --force) >/dev/null 2>&1 &
-else
-    log_message "Error: Command 'system-switch-screen-checker' not found"
-    exit 1
-fi
-
 # Exponential backoff when regstation exits in under MIN_RUN_SECONDS,
 # so SDL-can't-find-display failures don't respawn ~10x/sec.
 MIN_RUN_SECONDS=5
@@ -214,31 +242,40 @@ MAX_BACKOFF_SECONDS=30
 backoff=1
 
 while [ -e "$RESTART_FLAG" ]; do
+    # rebuilt each round (rotation / resolution): a relaunch appended them again
+    rs_customsargs=""
     set_language
 
-    if [ -f "$SWITCH_SCREEN_REQUEST" ]; then
-        settings_output=$(cat "$SWITCH_SCREEN_REQUEST")
-        rm -f "${SWITCH_SCREEN_REQUEST}"
-    else
-        settings_output="$(/usr/bin/regmsg systemconf getconfigkey global.videooutput)"
-    fi
+    settings_output="$(/usr/bin/regmsg systemconf getconfigkey global.videooutput)"
     global_videooutput2="$(/usr/bin/regmsg systemconf getconfigkey global.videooutput2)"
     global_videooutput3="$(/usr/bin/regmsg systemconf getconfigkey global.videooutput3)"
     if [ -n "$settings_output" ]; then
         regmsg screen setoutput "$settings_output" "$global_videooutput2" "$global_videooutput3"
     fi
 
+    # the screen REG-Station opens on (regmsgd's hotplug picks the same, and on
+    # KMS REG-Station restarts when that pick changes)
+    target_output=$(get_target_output)
+    if [ -z "$WAYLAND_DISPLAY" ]; then
+        # bare KMS: SDL opens on the first display it lists, and lists this
+        # one first (it names them as DRM does)
+        if [ -n "$target_output" ]; then
+            export SDL_VIDEO_DISPLAY_PRIORITY="$target_output"
+        else
+            unset SDL_VIDEO_DISPLAY_PRIORITY
+        fi
+        # opening on an external screen: the panels black, then off (SDL put
+        # back whatever they showed before it); else they are REG-Station's
+        regmsg screen blankpanels >/dev/null 2>&1
+    fi
+
     configure_rotation "$settings_output" "$global_videooutput2" "$global_videooutput3"
     configure_resolution "$settings_output" "$global_videooutput2" "$global_videooutput3"
 
-    target_output=""
-    if [ -n "$WAYLAND_DISPLAY" ]; then
-        target_output=$(get_target_output)
-        if [ -n "$target_output" ]; then
-            _sock=$(_resolve_swaysock)
-            [ -n "$_sock" ] && SWAYSOCK="$_sock" swaymsg "focus output $target_output" 2>/dev/null || true
-            unset _sock
-        fi
+    if [ -n "$WAYLAND_DISPLAY" ] && [ -n "$target_output" ]; then
+        _sock=$(_resolve_swaysock)
+        [ -n "$_sock" ] && SWAYSOCK="$_sock" swaymsg "focus output $target_output" 2>/dev/null || true
+        unset _sock
     fi
 
     _start=$(date +%s)

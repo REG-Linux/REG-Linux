@@ -7,7 +7,7 @@ seat * hide_cursor 500
 # Default wallpaper
 output * bg #000000 solid_color
 
-# Set keyboard layout (default US)
+# Keyboard layout: US until regmsg applies system.kblayout / kbvariant
 input * {
     xkb_layout "us"
 }
@@ -41,3 +41,4 @@ include /etc/sway/boards/$REG_BOARD_MODEL.conf
 exec /usr/bin/system-mouse hide
 exec /usr/bin/regstation-standalone
 exec /usr/bin/regmsg screen maptouchscreen
+exec /usr/bin/regmsg screen applykeyboard

@@ -1,0 +1,12 @@
+# BatleXP G350 default values
+
+# Enable Suspend on handheld targets
+system.suspendmode=suspend
+
+# In games: CPU, GPU and memory clocks on performance (regmsgd).
+# A power mode set in the menu takes precedence.
+system.game.powermode=highperformance
+
+# No SMB sharing by default: no network on board, only USB dongles.
+# Turning SAMBA on in the menu brings it back.
+system.services=SSH

@@ -47,6 +47,8 @@ function key(v,    base, rest, a, stage, n) {
 
 do_upgrade() {
     board=${1:-$(cat /boot/boot/system.board 2> /dev/null)}
+    # boards whose image was merged into another one
+    [ "${board}" = "odroid-n2plus" ] && board=odroid-n2
     [ -n "${board}" ] || exit 12
     installed=$(cut -d' ' -f1 /usr/share/reglinux/system.version 2> /dev/null)
     tag=$(release_files | awk -F'\t' -v file="boot-${board}.tar.zst" -v installed="${installed}" -v beta="$(beta)" "${AWK_KEY}"'

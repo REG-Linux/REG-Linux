@@ -1,0 +1,4 @@
+# Asus Tinker Board default values
+
+# HDMI by default: auto picks the on-board USB codec (headphone jack)
+audio.device=alsa_output._sys_devices_platform_sound_sound_card0.hdmi-stereo

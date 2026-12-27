@@ -1,3 +1,18 @@
 #!/bin/dash
-# force a date over 1980 because of fat32 (to make rsync to work)
-[ "$1" = "start" ] && [ "$(date +%Y)" -lt 1980 ] && exec date -s '1980-01-01 01:00:00'
+[ "$1" = "start" ] || exit 0
+_floor=$(stat -c %Y /usr/share/reglinux/system.version 2>/dev/null)
+# 315532800 = 1980-01-01 UTC, the previous behaviour, if the file is missing.
+[ -n "$_floor" ] || _floor=315532800
+[ "$(date +%s)" -lt "$_floor" ] && date -s "@$_floor"
+exit 0
+# Give the clock a sane floor before anything that needs it runs.
+# This used to force 1980-01-01, chosen only to clear FAT32's epoch so rsync works.
+# But 1980 breaks every TLS client on the system until ntpd syncs.
+# Floor at the image build date instead, taken from the mtime of the version
+# file reglinux-system installs. Still far above FAT32's epoch, but
+# recent enough that certificates validate. S49ntp corrects it properly once
+# the network is up -- this only has to be plausible, not accurate.
+#
+# Caveat: an image older than a certificate's issue date can still see "not
+# valid yet" for a freshly renewed cert (Let's Encrypt rotates ~90 days). That
+# is a far smaller window than "always", and ntpd closes it shortly after boot.

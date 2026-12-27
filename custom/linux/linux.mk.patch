@@ -1,0 +1,16 @@
+diff --git a/linux/linux.mk b/linux/linux.mk
+index a6f8901ba9..f63bc4ec62 100644
+--- a/linux/linux.mk
++++ b/linux/linux.mk
+@@ -95,6 +95,11 @@ LINUX_KCONFIG_DEPENDENCIES = \
+ # toolchain before we can call the configurators.
+ LINUX_KCONFIG_DEPENDENCIES += toolchain
+ 
++# kconfig probes openssl for ML-DSA module signing keys (7.3+). Without our
++# host-openssl at kconfig time it sees the system one, and the build-time
++# syncconfig then stops on a NEW key-type prompt.
++LINUX_KCONFIG_DEPENDENCIES += host-openssl
++
+ # host tools needed for kernel compression
+ ifeq ($(BR2_LINUX_KERNEL_LZ4),y)
+ LINUX_DEPENDENCIES += host-lz4

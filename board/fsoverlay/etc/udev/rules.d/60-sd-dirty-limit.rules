@@ -1,0 +1,13 @@
+# Cap the dirty page cache of SD/eMMC cards at 256 MiB.
+#
+# By default a block device may hold up to vm.dirty_ratio (20%) of RAM in
+# dirty pages, about 3 GB on a 16 GB handheld. An SD card writes at
+# 10-20 MB/s, so that backlog takes minutes to drain, and every ext4
+# journal commit (unlink, fsync, close) waits behind it in data=ordered
+# mode. A large Samba copy from Nautilus/gvfs then stalls long enough for
+# the client to time out: the copy aborts around 2.7 GB and deleting the
+# file times out. With a 256 MiB per-device cap the backlog stays small,
+# writes flow continuously, and other block devices keep the defaults.
+# max_bytes and strict_limit need Linux 6.2 or later.
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="mmcblk[0-9]|mmcblk[0-9][0-9]", \
+  ATTR{bdi/max_bytes}="268435456", ATTR{bdi/strict_limit}="1"

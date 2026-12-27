@@ -1,4 +1,0 @@
-config BR2_PACKAGE_REGLINUX_NOTICE
-    bool "reglinux-notice"
-    help
-      REG-Linux pdf notice

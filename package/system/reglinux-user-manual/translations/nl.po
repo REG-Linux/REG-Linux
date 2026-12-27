@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "SNELSTARTGIDS"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "We selecteren de beste emulators<br/>en de beste cores,<br/>om het maximale uit elk apparaat te halen!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> is klaar voor gebruik:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "Downloaden, flashen, aanzetten en spelen!<br/>Kopieer daarna enkele games <1>die je bezit</1>"
+
+msgid "and play more!"
+msgstr "en speel nog meer!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "Met RetroAchievements en Netplay kun je trofeeën en prestaties ontgrendelen, of vrienden over de hele wereld uitdagen!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "Een ingebouwde scraper helpt je de metadata, schermafbeeldingen en video's van je games te downloaden."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 De auteurs van REG-Linux. Gelicentieerd onder CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "De naam en het logo van REG-Linux, en andere getoonde namen en logo's, vallen niet onder deze licentie en zijn eigendom van hun eigenaren."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "KNOPPEN: HOOFDSCHERM"
+
+msgid "SYSTEMS LIST"
+msgstr "SYSTEEMLIJST"
+
+msgid "(MAIN SCREEN)"
+msgstr "(HOOFDSCHERM)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: vorige groep"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: volgende groep"
+
+msgid "Quick Access menu (open/close)"
+msgstr "Snelle toegang-menu (openen/sluiten)"
+
+msgid "Main menu (open/close)"
+msgstr "Hoofdmenu (openen/sluiten)"
+
+msgid "Same as the D-pad"
+msgstr "Hetzelfde als de D-pad"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: volgend nummer"
+
+msgid "Browse systems"
+msgstr "Door systemen bladeren"
+
+msgid "Random system"
+msgstr "Willekeurig systeem"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(of Netplay, indien actief)"
+
+msgid "Navigation bar"
+msgstr "Navigatiebalk"
+
+msgid "Quick search"
+msgstr "Snel zoeken"
+
+msgid "Open the system"
+msgstr "Systeem openen"
+
+msgid "Up/down: volume"
+msgstr "Omhoog/omlaag: volume"
+
+msgid "Left/right: brightness"
+msgstr "Links/rechts: helderheid"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: volgend nummer"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "Met Netplay aan: houd de knop Snel zoeken ingedrukt voor een willekeurig systeem."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "De onderste knop bevestigt en de rechter gaat terug."
+
+msgid "To swap them, go to:"
+msgstr "Om ze te wisselen, ga naar:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "KNOPPEN: GAMELIJST"
+
+msgid "GAME"
+msgstr "GAME-"
+
+msgid "LIST"
+msgstr "LIJST"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: pagina omhoog"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: vorig systeem"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: pagina omlaag"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: volgend systeem"
+
+msgid "View Options menu (open/close)"
+msgstr "Menu Opties weergeven (openen/sluiten)"
+
+msgid "Hold: favorites"
+msgstr "Vasthouden: favorieten"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: opslagstaten"
+
+msgid "Up/down: choose a game"
+msgstr "Omhoog/omlaag: game kiezen"
+
+msgid "Left/right: previous/next system"
+msgstr "Links/rechts: vorig/volgend systeem"
+
+msgid "Save States Manager"
+msgstr "Beheer van opslagstaten"
+
+msgid "Hold: mark as favorite"
+msgstr "Vasthouden: als favoriet markeren"
+
+msgid "Back to Systems List"
+msgstr "Terug naar systeemlijst"
+
+msgid "Hold: random game"
+msgstr "Vasthouden: willekeurige game"
+
+msgid "Launch game"
+msgstr "Game starten"
+
+msgid "Hold: game options"
+msgstr "Vasthouden: game-opties"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "In rasterweergaven bladert links/rechts door de games: gebruik <1>L2</1>/<1>R2</1> om van systeem te wisselen."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "SNELTOETSEN IN GAME"
+
+msgid "HOLD HOTKEY"
+msgstr "HOUD SNELTOETS INGEDRUKT"
+
+msgid "and press a button"
+msgstr "en druk op een knop"
+
+msgid "Depending on devices,"
+msgstr "Afhankelijk van het apparaat"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>is de SNELTOETS de knop </1>Guide, Home, Fn of Select."
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: staat opslaan"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: terugspoelen (vasthouden) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: staat laden"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: snel vooruit (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "SNELTOETS, als er geen"
+
+msgid "no Guide or Home button"
+msgstr "Guide- of Home-knop is"
+
+msgid "Exit game"
+msgstr "Game afsluiten"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: weergavemodus (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "Links/rechts: vorig/volgend opslagslot"
+
+msgid "Up/down: volume (*)"
+msgstr "Omhoog/omlaag: volume (*)"
+
+msgid "Emulator menu"
+msgstr "Emulatormenu"
+
+msgid "Screenshot (*)"
+msgstr "Schermafbeelding (*)"
+
+msgid "Pause (*)"
+msgstr "Pauze (*)"
+
+msgid "Reset game"
+msgstr "Game herstarten"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) Alleen in de geïntegreerde Libra-module. RetroArch is de standaard."
+
+msgid "To use Libra, go to:"
+msgstr "Om Libra te gebruiken, ga naar:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "Menu > GAMES & EMULATION > GAME-INSTELLINGEN > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "GAMES TOEVOEGEN"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "Kopieer elke game naar de map van zijn systeem, zoals <1>roms/snes/</1> of <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "NETWERKSHARE (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "Open op hetzelfde netwerk:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS en Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "USB-KABEL (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "Vereist een USB-poort in apparaatmodus en een van deze services:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>Host: </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "SD-KAART IN EEN PC"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "Plaats de kaart in een pc en open de partitie <1>SHARE</1>.<br/>Windows en macOS hebben een extra stuurprogramma nodig voor de ext4-partitie."
+
+msgid "EXTERNAL DRIVE"
+msgstr "EXTERNE SCHIJF"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "Menu > SYSTEEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, kies de schijf en herstart. Games komen dan in</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "op die schijf."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB OF NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>Bewerk op de opstartpartitie </1>system-boot.conf<1> en voeg toe: </1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>en een </1>sharenetwork_<1>-regel.</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>Host: </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "Gebruiker: <1>root</1>"
+
+msgid "Password:"
+msgstr "Wachtwoord:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

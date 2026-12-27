@@ -99,7 +99,7 @@ define NFS_UTILS_INSTALL_INIT_SYSV
 endef
 
 # rpcbind is only needed by the NFS server: S60nfs starts it when
-# system.nfs.enabled=1, so it does not run on every boot.
+# the NFS service is on, so it does not run on every boot.
 define NFS_UTILS_RPCBIND_ON_DEMAND
 	if [ -f $(TARGET_DIR)/etc/init.d/S30rpcbind ]; then \
 		mv -f $(TARGET_DIR)/etc/init.d/S30rpcbind $(TARGET_DIR)/etc/init.d/rpcbind; \

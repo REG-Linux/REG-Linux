@@ -1,5 +1,5 @@
 #!/bin/dash
-system_services="$(/usr/bin/regmsg systemconf getconfigkey system.services)"
+system_services="$(/usr/bin/system-services get)"
 [ -z "$system_services" ] && { printf 'All services are disabled [ok]\n'; exit 0; }
 
 # Service names consists only of letters, digits, and underscores, and starts with a letter or underscore.
@@ -49,4 +49,9 @@ process_services() {
 
 process_services User /userdata/system/services "$1"
 process_services System /usr/share/reglinux/services "$1"
-[ "$1" = "stop" ] && wait    # wait for spawned scripts to finish on stop condition
+if [ "$1" = "stop" ]; then
+    wait    # wait for spawned scripts to finish on stop condition
+    # Change scren to "GAME OVER"
+    /usr/sbin/plymouthd --mode=shutdown --graphical-boot --attach-to-session
+    /usr/bin/plymouth --show-splash
+fi

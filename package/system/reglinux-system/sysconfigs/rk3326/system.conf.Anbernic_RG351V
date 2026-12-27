@@ -1,0 +1,8 @@
+# Anbernic RG351V default values
+
+# Enable Suspend on handheld targets
+system.suspendmode=suspend
+
+# In games: CPU, GPU and memory clocks on performance (regmsgd).
+# A power mode set in the menu takes precedence.
+system.game.powermode=highperformance

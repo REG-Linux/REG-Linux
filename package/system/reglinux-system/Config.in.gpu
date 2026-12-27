@@ -20,8 +20,9 @@ config BR2_PACKAGE_REGLINUX_VULKAN
 	# Zink for OpenGL on-the-top of Vulkan
 	select BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_ZINK		if BR2_PACKAGE_MESA3D
 
-	# for debug purposes
-	select BR2_PACKAGE_MESA3D_VULKAN_DRIVER_LAVAPIPE	if BR2_x86_64
+	# Software Vulkan: the only Vulkan of the virtual (QEMU) target, and a
+	# debug aid elsewhere, so not in x86_64 release images
+	select BR2_PACKAGE_MESA3D_VULKAN_DRIVER_LAVAPIPE	if BR2_x86_64 && (BR2_PACKAGE_SYSTEM_VIRTUAL_TARGET || !BR2_PACKAGE_REGLINUX_RELEASE)
 
 	help
 	  Vulkan support for REG-Linux

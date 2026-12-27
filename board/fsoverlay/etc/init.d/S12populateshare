@@ -1,68 +1,172 @@
 #!/bin/dash
 
+# /userdata on FAT / exFAT has no symlinks, so unsquashfs leaves the seed
+# image's links out (and exits 2). A file link gets a copy of its target; a
+# folder link is bind-mounted at each boot instead (BINDS), as fs.symlink does.
+BINDS="/userdata/system/.datainit-binds"
+
+# only symlinks failed: exit 2 with no other error in the log
+only_symlinks_failed() {
+    [ "$1" -eq 2 ] || return 1
+    grep -q "failed to create symlink" "$2" || return 1
+    ! grep -iE "fail|error|fatal" "$2" | grep -qv "failed to create symlink .*Operation not permitted"
+}
+
+# fill the image's links missing from /userdata (a link to a link needs a
+# second pass)
+datainit_links() {
+    TAB=$(printf '\t')
+    LINKS=$(unsquashfs -lls "$1" 2> /dev/null |
+        sed -n "s|^l.* squashfs-root/\(.*\) -> \(.*\)$|\1${TAB}\2|p")
+    : > "$BINDS.new"
+    for PASS in 1 2 3; do
+        printf '%s\n' "$LINKS" | while IFS="$TAB" read -r LPATH LTARGET; do
+            [ -n "$LPATH" ] || continue
+            DST="/userdata/$LPATH"
+            case "$LTARGET" in
+                /*) SRC="$LTARGET" ;;
+                *) SRC="${DST%/*}/$LTARGET" ;;
+            esac
+            if [ -d "$SRC" ]; then
+                [ "$PASS" = 1 ] && printf '%s\t%s\n' "$DST" "$SRC" >> "$BINDS.new"
+            elif [ -f "$SRC" ] && [ ! -e "$DST" ]; then
+                cp "$SRC" "$DST"
+            fi
+        done
+    done
+    if [ -s "$BINDS.new" ]; then mv -f "$BINDS.new" "$BINDS"; else rm -f "$BINDS.new"; fi
+}
+
+# unsquashfs option keeping the user's own configs. Only those that exist: early
+# boot can create /userdata/system before a fresh install is seeded.
+user_configs() {
+    KEEP=""
+    for CFG in system.conf configs/regstation/gamecontrollerdb.txt configs/regstation/rs_settings.json; do
+        [ -e "/userdata/system/$CFG" ] && KEEP="$KEEP '... ${CFG##*/}'"
+    done
+    [ -n "$KEEP" ] && printf '%s' "-ex$KEEP \\; "
+}
+
 case "$1" in
     start)
         TOTALSTEPS=0
         CURRENTSTEP=0
 
-        # Read list of files/dirs to check
-        # Directories deleted by user will be recreated when booting.
-        # The user can delete the content or add its own files.
-        # To reset the directory or update it, the user has to remove the directory
-        # (we are unable to differenciate new files from REG-linux update from a file removed by the user)
-        LIST=""
-        EMPTYSHARE=""
-        while IFS= read -r files && [ -n "$files" ]; do
-            { [ -e "/userdata/$files" ] && EMPTYSHARE="no"; } || LIST="$files $LIST"
-        done < /usr/share/reglinux/datainit.list
+        # The seed image and its manifest live on the FAT boot partition.
+        DATAINIT="/boot/boot/datainit"
+        DATAINIT_LIST="/boot/boot/datainit.list"
+        # present while an extraction runs: left behind if it was killed (OOM, power cut)
+        INCOMPLETE="/userdata/system/.datainit-incomplete"
 
-        SYSVER=""
-        USRVER=""
-        [ -r "/usr/share/reglinux/system.version" ] && IFS= read -r SYSVER < "/usr/share/reglinux/system.version" 2>/dev/null
-        [ -r "/userdata/system/data.version" ] && IFS= read -r USRVER < "/userdata/system/data.version" 2>/dev/null
-        if [ -n "$EMPTYSHARE" ] && [ "$SYSVER" != "$USRVER" ]; then
-            LIST="$LIST 'roms/*/_info.txt' '*/readme.txt' 'bios/' 'roms/iortcw/main/' 'system/'"
-            EXCLUDELIST="-ex '... gamecontrollerdb.txt' '... system.conf' '... es_settings.cfg' \; "
-        else
-            EXCLUDELIST=""
-        fi
-        if [ -n "$LIST" ]; then
-            TOTALSTEPS=$((TOTALSTEPS + 3))
-            CURRENTSTEP=100
-
-            # Start UPDATING splash
-            if [ "$(system-part share)" = "tmpfs" ]; then
-                /usr/bin/plymouth change-mode --system-reset
-            else
-                /usr/bin/plymouth change-mode --updates
-            fi
-            /usr/bin/plymouth system-update --progress $((CURRENTSTEP / TOTALSTEPS))
-
+        if [ ! -f "$DATAINIT" ] || [ ! -f "$DATAINIT_LIST" ]; then
+            # /boot is user-writable from a PC, so a missing image has to be loud:
+            # never stamp data.version over a /userdata we did not actually seed.
             mkdir -p /userdata/system/logs
+            echo "ERROR: $DATAINIT or $DATAINIT_LIST missing - /userdata not seeded" \
+                > /userdata/system/logs/extracted.files.log
+        else
+            # Read list of files/dirs to check
+            # Directories deleted by user will be recreated when booting.
+            # The user can delete the content or add its own files.
+            # To reset the directory or update it, the user has to remove the directory
+            # (we are unable to differenciate new files from REG-linux update from a file removed by the user)
+            LIST=""
+            EMPTYSHARE=""
+            while IFS= read -r files && [ -n "$files" ]; do
+                { [ -e "/userdata/$files" ] && EMPTYSHARE="no"; } || LIST="$files $LIST"
+            done < "$DATAINIT_LIST"
 
-            LOGFILE="/userdata/system/logs/extracted.files.log"
-            if [ -n "$EMPTYSHARE" ]; then
-                /usr/bin/plymouth display-message --text="Updating BIOS and other files in /userdata"
-                printf '%s\n%s\n\n' \
-                    "Updating BIOS and other files in /userdata" \
-                    "unsquashfs -f -d /userdata $EXCLUDELIST /usr/share/reglinux/datainit.squashfs $LIST" \
-                    > "$LOGFILE"
-                eval "unsquashfs -f -i -d /userdata $EXCLUDELIST /usr/share/reglinux/datainit.squashfs $LIST" >> "$LOGFILE" 2>&1
-            else
-                /usr/bin/plymouth display-message --text="Extracting files to /userdata"
-                printf '%s\n%s\n\n' \
-                    "Extracting files to /userdata" \
-                    "unsquashfs -f -d /userdata /usr/share/reglinux/datainit.squashfs" \
-                    > "$LOGFILE"
-                unsquashfs -f -i -d /userdata /usr/share/reglinux/datainit.squashfs >> "$LOGFILE" 2>&1
+            SYSVER=""
+            USRVER=""
+            EXCLUDELIST=""
+            [ -r "/usr/share/reglinux/system.version" ] && IFS= read -r SYSVER < "/usr/share/reglinux/system.version" 2>/dev/null
+            [ -r "/userdata/system/data.version" ] && IFS= read -r USRVER < "/userdata/system/data.version" 2>/dev/null
+            if [ -n "$SYSVER" ] && [ "$SYSVER" != "$USRVER" ]; then
+                if [ -n "$EMPTYSHARE" ]; then
+                    LIST="$LIST 'roms/*/_info.txt' '*/readme.txt' 'bios/' 'roms/iortcw/main/' 'system/'"
+                    EXCLUDELIST="$(user_configs)"
+                fi
+                # Configs generated on device by `es-system regenerate` win over the image's, retire them on a version change; renamed, not deleted.
+                for genfile in rs_systems.cfg rs_features.json; do
+                    [ -f "/userdata/system/configs/regstation/$genfile" ] && mv -f "/userdata/system/configs/regstation/$genfile" "/userdata/system/configs/regstation/$genfile.stale"
+                done
             fi
-            # Save version to avoid redoing on every boot
-            cp /usr/share/reglinux/system.version /userdata/system/data.version 2>/dev/null
+            # the last extraction died halfway (truncated files): redo it whole, keep user configs
+            RETRY=""
+            if [ -e "$INCOMPLETE" ]; then
+                RETRY="yes"
+                LIST=""
+                EMPTYSHARE=""
+                EXCLUDELIST="$(user_configs)"
+            fi
+            if [ -n "$LIST" ] || [ -n "$RETRY" ]; then
+                TOTALSTEPS=$((TOTALSTEPS + 3))
+                CURRENTSTEP=100
 
-            CURRENTSTEP=$((CURRENTSTEP + 100))
-            /usr/bin/plymouth system-update --progress $((CURRENTSTEP / TOTALSTEPS))
-            /usr/bin/plymouth display-message --text="Creating special folders and links"
+                # Start UPDATING splash
+                if [ "$(system-part share)" = "tmpfs" ]; then
+                    /usr/bin/plymouth change-mode --system-reset
+                else
+                    /usr/bin/plymouth change-mode --updates
+                fi
+                /usr/bin/plymouth system-update --progress $((CURRENTSTEP / TOTALSTEPS))
+
+                mkdir -p /userdata/system/logs
+
+                LOGFILE="/userdata/system/logs/extracted.files.log"
+                # unsquashfs data + fragment queues default to 256 MB each and fill up when
+                # the card writes slower than it reads: size them from free RAM (1/8 each)
+                QUEUE=$(awk '/^MemAvailable:/ { print int($2 / 8192) }' /proc/meminfo)
+                [ "${QUEUE:-0}" -lt 8 ] && QUEUE=8
+                [ "$QUEUE" -gt 256 ] && QUEUE=256
+                QUEUES="-da $QUEUE -fr $QUEUE"
+                touch "$INCOMPLETE"
+                if [ -n "$EMPTYSHARE" ]; then
+                    /usr/bin/plymouth display-message --text="Updating BIOS and other files in /userdata"
+                    printf '%s\n%s\n\n' \
+                        "Updating BIOS and other files in /userdata" \
+                        "unsquashfs -f $QUEUES -d /userdata $EXCLUDELIST $DATAINIT $LIST" \
+                        > "$LOGFILE"
+                    eval "unsquashfs -f -i $QUEUES -d /userdata $EXCLUDELIST $DATAINIT $LIST" >> "$LOGFILE" 2>&1
+                else
+                    /usr/bin/plymouth display-message --text="Extracting files to /userdata"
+                    printf '%s\n%s\n\n' \
+                        "Extracting files to /userdata" \
+                        "unsquashfs -f $QUEUES -d /userdata $EXCLUDELIST $DATAINIT" \
+                        > "$LOGFILE"
+                    eval "unsquashfs -f -i $QUEUES -d /userdata $EXCLUDELIST $DATAINIT" >> "$LOGFILE" 2>&1
+                fi
+                RC=$?
+                if only_symlinks_failed "$RC" "$LOGFILE"; then
+                    echo "no symlinks on this filesystem: copying their files instead" >> "$LOGFILE"
+                    datainit_links "$DATAINIT"
+                    RC=0
+                fi
+                if [ "$RC" -eq 0 ]; then
+                    rm -f "$INCOMPLETE"
+                    # Save version to avoid redoing on every boot
+                    cp /usr/share/reglinux/system.version /userdata/system/data.version 2>/dev/null
+                else
+                    echo "ERROR: unsquashfs exited $RC - extraction redone on next boot" >> "$LOGFILE"
+                fi
+                sync
+
+                CURRENTSTEP=$((CURRENTSTEP + 100))
+                /usr/bin/plymouth system-update --progress $((CURRENTSTEP / TOTALSTEPS))
+                /usr/bin/plymouth display-message --text="Creating special folders and links"
+            fi
         fi
+
+        # the seed image's folder links, as bind mounts (see datainit_links)
+        if [ -s "$BINDS" ]; then
+            TAB=$(printf '\t')
+            while IFS="$TAB" read -r DST SRC; do
+                [ -d "$SRC" ] || continue
+                mountpoint -q "$DST" 2> /dev/null && continue
+                mkdir -p "$DST" && [ -z "$(ls -A "$DST")" ] && mount --bind "$SRC" "$DST"
+            done < "$BINDS"
+        fi
+
         # udev: symlink for persistent rules
         mkdir -p /userdata/system/udev/rules.d
         rm -rf /run/udev/rules.d
@@ -74,35 +178,15 @@ case "$1" in
         ln -sf "$MACHINE_ID_FILE" /var/lib/dbus/machine-id
         ln -sf "$MACHINE_ID_FILE" /etc/machine-id
 
-        # Load system.conf to regmsg daemon
-        # One-time sync of USB gadget defaults from /boot/system-boot.conf
-        USB_BOOT_SYNC_MARKER="/userdata/system/.cache/usb-boot-sync.done"
-        if [ -r /boot/system-boot.conf ] && [ ! -f "${USB_BOOT_SYNC_MARKER}" ] && [ -w /userdata/system/system.conf ]; then
-            for key in system.usb.mtp system.usb.adb system.usb.mode; do
-                boot_val="$(awk -F= -v k="${key}" '$0 !~ /^[[:space:]]*#/ && $1 == k {print $2; exit}' /boot/system-boot.conf)"
-                if [ -n "${boot_val}" ] && ! grep -q -E "^[[:space:]]*${key}=" /userdata/system/system.conf; then
-                    /usr/bin/regmsg systemconf setconfigkey /userdata/system/system.conf "${key}" "${boot_val}" >/dev/null 2>&1 || true
-                fi
-            done
-            mkdir -p /userdata/system/.cache
-            touch "${USB_BOOT_SYNC_MARKER}"
-        fi
-
-        if [ -s /userdata/system/system.conf ]; then
-            if [ ! -f /var/run/regmsgd.sock ]; then
-                # Waits for the daemon to start
-                count=0
-                while [ "$count" -lt 20 ]; do
-                    # Check if the daemon is running more efficiently
-                    if [ -f /var/run/regmsgd.pid ]; then
-                        break
-                    fi
-                    sleep 0.2
-                    count=$((count + 1))
-                done
-            fi
-            /usr/bin/regmsg systemconf loadconfig /userdata/system/system.conf
-        fi
+        # Load system.conf into the regmsg daemon. This is also where the daemon
+        # moves any boot-only key still left in system.conf over to
+        # /boot/system-boot.conf, commenting out the line it came from.
+        count=0
+        while [ ! -S /var/run/regmsgd.sock ] && [ "$count" -lt 20 ]; do
+            sleep 0.2
+            count=$((count + 1))
+        done
+        [ -s /userdata/system/system.conf ] && /usr/bin/regmsg systemconf loadconfig /userdata/system/system.conf
 
         # Run user script if exists
         if [ -x /boot/postshare.sh ]; then
@@ -118,8 +202,8 @@ case "$1" in
         if [ "$TOTALSTEPS" -gt 0 ]; then
             /usr/bin/plymouth system-update --progress 100
             /usr/bin/plymouth display-message --text=" "
-            /usr/bin/plymouth change-mode --boot-up
-            /usr/bin/plymouth --show-splash
+            # No --show-splash after this: the splash is already up.
+            /usr/bin/plymouth change-mode --reboot
         fi
         ;;
     stop)

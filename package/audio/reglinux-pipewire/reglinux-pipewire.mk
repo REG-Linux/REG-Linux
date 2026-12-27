@@ -34,6 +34,8 @@ define REGLINUX_PIPEWIRE_INSTALL_TARGET_CMDS
 	# init script
 	install -m 0755 $(BR2_EXTERNAL_REGLINUX_PATH)/package/audio/reglinux-pipewire/Saudio \
 		$(TARGET_DIR)/etc/init.d/S06audio
+	install -m 0755 $(BR2_EXTERNAL_REGLINUX_PATH)/package/audio/reglinux-pipewire/amlogic-audio-setup \
+		$(TARGET_DIR)/usr/bin/amlogic-audio-setup
 
 	# Boot restore of audio device/profile/volume is handled natively by
 	# regmsgd (audio::apply_boot); S27audioconfig is no longer installed.
@@ -56,9 +58,23 @@ define REGLINUX_PIPEWIRE_INSTALL_TARGET_CMDS
 		$(TARGET_DIR)/usr/share/wireplumber/wireplumber.conf.d/80-disable-device-reservation.conf
 	cp $(BR2_EXTERNAL_REGLINUX_PATH)/package/audio/reglinux-pipewire/51-hdmi-audio-format.conf \
 		$(TARGET_DIR)/usr/share/wireplumber/wireplumber.conf.d/51-hdmi-audio-format.conf
+	cp $(BR2_EXTERNAL_REGLINUX_PATH)/package/audio/reglinux-pipewire/52-display-sink-names.conf \
+		$(TARGET_DIR)/usr/share/wireplumber/wireplumber.conf.d/52-display-sink-names.conf
 	cp $(BR2_EXTERNAL_REGLINUX_PATH)/package/audio/reglinux-pipewire/53-display-sink-priority.conf \
 		$(TARGET_DIR)/usr/share/wireplumber/wireplumber.conf.d/53-display-sink-priority.conf
+	cp $(BR2_EXTERNAL_REGLINUX_PATH)/package/audio/reglinux-pipewire/54-virtual-card-priority.conf \
+		$(TARGET_DIR)/usr/share/wireplumber/wireplumber.conf.d/54-virtual-card-priority.conf
 
+endef
+
+# REG's pipewire.conf replaces pipewire's own. Not at install time: in a
+# per-package build pipewire's copy is also in wireplumber's, sdl2's... dirs,
+# and the final target is assembled from all of them in package-name order,
+# so which copy wins depends on names (and a plain cp over the hardlinked
+# copy rewrote every dir sharing it, which is what made it work by accident).
+# A target-finalize hook runs on the assembled target: it always wins.
+define REGLINUX_PIPEWIRE_CONF
+	rm -f $(TARGET_DIR)/usr/share/pipewire/pipewire.conf
 	cp $(BR2_EXTERNAL_REGLINUX_PATH)/package/audio/reglinux-pipewire/pipewire.conf \
 		$(TARGET_DIR)/usr/share/pipewire/pipewire.conf
 endef

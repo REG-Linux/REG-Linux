@@ -4,36 +4,44 @@
 umask 022    # set folder permissions to 755 and files to 644
 mkdir -p \
   /run/udev \
+  /run/user/0 \
   /run/network \
   /var/cache \
   /var/lib/bluetooth \
-  /var/lib/connman \
   /var/lib/dbus \
   /var/lib/samba/private \
   /var/lib/seedrng \
-  /var/lib/sixad/profiles \
-  /var/log \
+  /var/log/regmsg \
   /var/opt \
   /var/tmp
 ln -sf /run /var/run
 chmod 755 /var/run
 
-# sixad profile
-ln -sf /etc/sixad.profile /var/lib/sixad/profiles/default
+# XDG runtime dir for root — needed before any user session so init daemons get a canonical XDG_RUNTIME_DIR. 0700 per spec.
+chmod 0700 /run/user/0
+chown 0:0 /run/user/0
 
-# custom network config
-ln -sf /userdata/system/network-connman.config /var/lib/connman/system-custom.config
-ln -sf /boot/network-connman.config /var/lib/connman/system-boot-custom.config
+# loopback (dhcpcd leaves lo alone)
+ifconfig lo 127.0.0.1 up
 
 # reglinux sysconfigs
 { [ -f "/sys/firmware/devicetree/base/model" ] && system_model=$(tr -d '\0' </sys/firmware/devicetree/base/model 2>/dev/null); } || {
   [ -f "/sys/devices/virtual/dmi/id/product_name" ] && system_model=$(tr -d '\0' </sys/devices/virtual/dmi/id/product_name 2>/dev/null); }
 { [ -z "$system_model" ] || [ "$system_model" = "Default string" ]; } && [ -f "/sys/devices/virtual/dmi/id/board_name" ] && system_model=$(tr -d '\0' </sys/devices/virtual/dmi/id/board_name 2>/dev/null)
+# boards whose DT model is shared by several devices (stock vendor DT) ship a
+# board-model-detect that prints the real model, or nothing
+if [ -x /usr/bin/board-model-detect ]; then
+  _m=$(/usr/bin/board-model-detect 2>/dev/null)
+  [ -n "$_m" ] && system_model="$_m"
+  unset _m
+fi
 [ -n "$system_model" ] && system_model=$(echo "$system_model" | sed 's/[^[:alnum:]]/_/g')
+# single source for the model; /etc/profile.d/50-board.sh exports it
+[ -n "$system_model" ] && printf '%s\n' "$system_model" > /run/board-model
 { [ -e "/usr/share/reglinux/sysconfigs/system.conf.$system_model" ] && ln -sf "/usr/share/reglinux/sysconfigs/system.conf.$system_model" /usr/share/reglinux/sysconfigs/system.conf; } || touch /usr/share/reglinux/sysconfigs/system.conf
 
 if command -v ldconfig > /dev/null 2>&1 && ! grep -q '^/usr/lib$' /etc/ld.so.conf > /dev/null 2>&1; then
   # populate ld cache — only if needed
-  printf '%s\n' /usr/lib /lib /lib32 > /etc/ld.so.conf
+  printf '%s\n' /usr/lib /lib /lib32 /var/run/nvidia/lib /var/run/nvidia/lib32 > /etc/ld.so.conf
   ldconfig &
 fi

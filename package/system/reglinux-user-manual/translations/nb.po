@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: nb\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "HURTIGSTARTGUIDE"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "Vi velger de beste emulatorene<br/>og de beste kjernene,<br/>for å få mest mulig ut av hver enhet!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> er klart til bruk:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "Last ned, flash, slå på og spill!<br/>Kopier så noen av spillene <1>du eier</1>"
+
+msgid "and play more!"
+msgstr "og spill enda mer!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "Med RetroAchievements og Netplay kan du låse opp troféer og prestasjoner, eller utfordre venner over hele verden!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "En innebygd scraper hjelper deg å laste ned metadata, skjermbilder og videoer av spillene dine."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 REG-Linux-forfatterne. Lisensiert under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "Navnet og logoen til REG-Linux, og andre viste navn og logoer, dekkes ikke av denne lisensen og tilhører sine eiere."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "KNAPPER: HOVEDSKJERM"
+
+msgid "SYSTEMS LIST"
+msgstr "SYSTEMLISTE"
+
+msgid "(MAIN SCREEN)"
+msgstr "(HOVEDSKJERM)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: forrige gruppe"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: neste gruppe"
+
+msgid "Quick Access menu (open/close)"
+msgstr "Hurtigtilgang-meny (åpne/lukke)"
+
+msgid "Main menu (open/close)"
+msgstr "Hovedmeny (åpne/lukke)"
+
+msgid "Same as the D-pad"
+msgstr "Samme som styrekorset"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: neste sang"
+
+msgid "Browse systems"
+msgstr "Bla gjennom systemer"
+
+msgid "Random system"
+msgstr "Tilfeldig system"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(eller Netplay, hvis aktivert)"
+
+msgid "Navigation bar"
+msgstr "Navigasjonslinje"
+
+msgid "Quick search"
+msgstr "Hurtigsøk"
+
+msgid "Open the system"
+msgstr "Åpne systemet"
+
+msgid "Up/down: volume"
+msgstr "Opp/ned: volum"
+
+msgid "Left/right: brightness"
+msgstr "Venstre/høyre: lysstyrke"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: neste sang"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "Med Netplay på: hold Hurtigsøk-knappen for et tilfeldig system."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "Den nederste knappen bekrefter og den høyre går tilbake."
+
+msgid "To swap them, go to:"
+msgstr "For å bytte dem, gå til:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "Meny > KONTROLLERE > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "KNAPPER: SPILLISTE"
+
+msgid "GAME"
+msgstr "SPILL-"
+
+msgid "LIST"
+msgstr "LISTE"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: side opp"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: forrige system"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: side ned"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: neste system"
+
+msgid "View Options menu (open/close)"
+msgstr "Menyen Vis alternativer (åpne/lukke)"
+
+msgid "Hold: favorites"
+msgstr "Hold: favoritter"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: lagrede tilstander"
+
+msgid "Up/down: choose a game"
+msgstr "Opp/ned: velg et spill"
+
+msgid "Left/right: previous/next system"
+msgstr "Venstre/høyre: forrige/neste system"
+
+msgid "Save States Manager"
+msgstr "Behandle lagrede tilstander"
+
+msgid "Hold: mark as favorite"
+msgstr "Hold: merk som favoritt"
+
+msgid "Back to Systems List"
+msgstr "Tilbake til systemlisten"
+
+msgid "Hold: random game"
+msgstr "Hold: tilfeldig spill"
+
+msgid "Launch game"
+msgstr "Start spillet"
+
+msgid "Hold: game options"
+msgstr "Hold: spillalternativer"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "I rutenettvisning blar venstre/høyre gjennom spillene: bruk <1>L2</1>/<1>R2</1> for å bytte system."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "HURTIGTASTER I SPILLET"
+
+msgid "HOLD HOTKEY"
+msgstr "HOLD HURTIGTASTEN"
+
+msgid "and press a button"
+msgstr "og trykk på en knapp"
+
+msgid "Depending on devices,"
+msgstr "Avhengig av enhet er"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>HURTIGTASTEN knappen </1>Guide, Home, Fn eller Select."
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: lagre tilstand"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: spol tilbake (hold) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: last tilstand"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: hurtigspoling (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "HURTIGTAST, hvis det ikke"
+
+msgid "no Guide or Home button"
+msgstr "finnes Guide- eller Home-knapp"
+
+msgid "Exit game"
+msgstr "Avslutt spillet"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: visningsmodus (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "Venstre/høyre: forrige/neste lagringsplass"
+
+msgid "Up/down: volume (*)"
+msgstr "Opp/ned: volum (*)"
+
+msgid "Emulator menu"
+msgstr "Emulatormeny"
+
+msgid "Screenshot (*)"
+msgstr "Skjermbilde (*)"
+
+msgid "Pause (*)"
+msgstr "Pause (*)"
+
+msgid "Reset game"
+msgstr "Start spillet på nytt"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) Bare i den integrerte Libra-modulen. Standard er RetroArch."
+
+msgid "To use Libra, go to:"
+msgstr "For å bruke Libra, gå til:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "Meny > GAMES & EMULATION > INNSTILLINGER FOR SPILL > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "LEGGE TIL SPILL"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "Kopier hvert spill til mappen for systemet, for eksempel <1>roms/snes/</1> eller <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "NETTVERKSDELING (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "På samme nettverk, åpne:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS og Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "USB-KABEL (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "Krever en USB-port i enhetsmodus og én av disse tjenestene:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>Vert: </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "SD-KORT I EN PC"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "Sett kortet i en PC og åpne partisjonen <1>SHARE</1>.<br/>Windows og macOS trenger en ekstra driver for å lese ext4-partisjonen."
+
+msgid "EXTERNAL DRIVE"
+msgstr "EKSTERN DISK"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "Meny > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, velg disken og start på nytt. Spillene legges så i</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "på den disken."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB ELLER NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>På oppstartspartisjonen, rediger </1>system-boot.conf<1> og legg til </1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>og en </1>sharenetwork_<1>-linje.</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>Vert: </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "Bruker: <1>root</1>"
+
+msgid "Password:"
+msgstr "Passord:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "Meny > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

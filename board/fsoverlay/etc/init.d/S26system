@@ -10,6 +10,36 @@ reg_xarcade2jstick() {
     fi
 }
 
+# The console keymap of an xkb layout (most share the name)
+reg_keymap() {
+    case "$1" in
+        gb) echo uk ;;
+        br) echo br-abnt2 ;;
+        pt) echo pt-latin1 ;;
+        tr) echo tr_q-latin5 ;;
+        jp) echo jp106 ;;
+        se) echo se-lat6 ;;
+        sk) echo sk-qwerty ;;
+        *) echo "$1" ;;
+    esac
+}
+
+# system.kblayout on the text console (regmsgd sets sway's); unset or
+# auto: the language's country, then the language, then us
+reg_loadkeys() {
+    layout="$(/usr/bin/regmsg systemconf getconfigkey system.kblayout)"
+    if [ -z "$layout" ] || [ "$layout" = auto ]; then
+        lang="$(/usr/bin/regmsg systemconf getconfigkey system.language)"
+        lang="${lang%%[.@]*}"
+        country="$(printf '%s' "${lang#*_}" | tr 'A-Z' 'a-z')"
+        for k in "$(reg_keymap "$country")" "${lang%%_*}"; do
+            [ -n "$k" ] && loadkeys "$k" >/dev/null 2>&1 && return
+        done
+        layout=us
+    fi
+    loadkeys "$(reg_keymap "$layout")" >/dev/null 2>&1 || loadkeys us >/dev/null 2>&1
+}
+
 reg_hostname() {
     reghostname="$(/usr/bin/regmsg systemconf getconfigkey system.hostname)"
     # If hostname is set by user, use it, else get current DHCP hostname
@@ -25,8 +55,7 @@ case "$1" in
   start)
     # Run async tasks in background
     printf "Starting system: "
-    system_kblayout="$(/usr/bin/regmsg systemconf getconfigkey system.kblayout)"; loadkeys "${system_kblayout:-us}" &
-    system_timezone="$(/usr/bin/regmsg systemconf getconfigkey system.timezone)"; [ -n "$system_timezone" ] && { /usr/bin/system-config tz "$system_timezone" & }
+    reg_loadkeys &
     [ "$(/usr/bin/regmsg systemconf getconfigkey controllers.xarcade.enabled)" = "1" ] && { reg_xarcade2jstick & }
     reg_hostname &
     echo '/userdata/system/logs/core.%e' > /proc/sys/kernel/core_pattern

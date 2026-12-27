@@ -524,9 +524,9 @@ libretro:
         anybor_file_logging:
           group: ADVANCED OPTIONS
           prompt: GAME LOGS
-          description: Write the engine's OpenBorLog.txt and ScriptLog.txt to the game's Logs folder.
+          description: Write the engine's OpenBorLog.txt and ScriptLog.txt to /var/log. Lost on reboot.
           choices:
-            "Off": "Off"
+            "Off (Default)": "Off"
             "On": "On"
     arduous:
       features: [cheevos]
@@ -8692,6 +8692,10 @@ hatari:
         "ASCI": ASCI
 
 melonds:
+  # netplay: melonDS's LAN session (regmsg nds.lan_args)
+  cores:
+    "melonds":
+      features: [netplay]
   shared:
     [
       powermode,
@@ -8706,8 +8710,25 @@ melonds:
       bezel.tattoo_corner,
       bezel.tattoo_file,
       bezel.resize_tattoo,
+      screenswap_key,
     ]
   cfeatures:
+    # SCREEN SWAP KEY with the FN switch (the shared one is not built for
+    # t527). regmsgd gives the switch to the game only while the board's key
+    # map leaves it free; else the FN choices act as Auto.
+    screenswap_key:
+      archs_include: [t527]
+      group: CONTROLS
+      prompt: SCREEN SWAP KEY
+      description: The key that swaps the screens while the game runs. L3/R3 shows the top / bottom screen first, L3 or R3 alone swaps them, the FN switch shows the top screen first on the L3 side and the bottom one on the R3 side (reversed, the other way round). Auto is L3/R3 and FN. Not used with an external screen.
+      choices:
+        "Auto (L3/R3 and FN)": auto
+        "L3/R3": l3r3
+        "L3": l3
+        "R3": r3
+        "FN": fn
+        "FN (reversed)": fn_reversed
+        "Off": "off"
     melonds_renderer:
       prompt: GRAPHICS API
       description: Choose which graphics API library to use.

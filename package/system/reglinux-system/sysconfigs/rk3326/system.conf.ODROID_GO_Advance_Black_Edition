@@ -6,5 +6,6 @@ system.rs.environment=wayland
 # Enable Suspend on handheld targets
 system.suspendmode=suspend
 
-# Delay time for suspend mode
-system.shutdowndelay=1
+# In games: CPU, GPU and memory clocks on performance (regmsgd).
+# A power mode set in the menu takes precedence.
+system.game.powermode=highperformance

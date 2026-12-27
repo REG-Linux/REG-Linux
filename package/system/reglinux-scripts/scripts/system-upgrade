@@ -134,6 +134,8 @@ quit_script() {
 echo "Starting upgrade process..."
 
 board=$(cat /boot/boot/system.board)
+# boards whose image was merged into another one
+[ "$board" = "odroid-n2plus" ] && board=odroid-n2
 
 # Force the update file to be stored in "share_internal"
 # Check if share_internal is already mounted (test /userdata first because sometimes is also mounted under /media)

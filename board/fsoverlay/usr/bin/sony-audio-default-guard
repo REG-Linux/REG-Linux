@@ -1,0 +1,94 @@
+#!/bin/dash
+# Keep a Sony controller's built-in USB audio sink from hijacking the
+# default audio sink.
+#
+# DualShock 4 / DualSense / DualSense Edge (all USB vendor 054c) expose a
+# USB-Audio-class sink (speaker + 3.5mm jack). WirePlumber gives USB sinks an
+# inflated priority (1109), so whenever one is present it wins the default-sink
+# auto-pick over the internal Speaker (728) and HDMI/DisplayPort (1000) — audio
+# then plays into a disconnected controller jack. A per-device priority rule
+# does NOT work on this build: monitor.alsa.rules loads but never matches the
+# controller node (an ACP node-creation property-timing quirk). A *configured*
+# default (wpctl set-default) is respected and resists auto-switch, so this
+# helper re-asserts the internal sink as default whenever the controller has
+# stolen it.
+#
+# Invoked from udev (96-sony-audio-default.rules) on a Sony sound device add.
+# At hotplug WirePlumber is already up; at coldplug (controller present at
+# boot) it waits for PipeWire to come up first. Detaches from udev via setsid
+# so the udev worker is not blocked.
+
+case "$1" in
+    --worker) ;;                                       # fall through to worker
+    *) setsid "$0" --worker </dev/null >/dev/null 2>&1 & exit 0 ;;
+esac
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/0}"
+
+# Resolve a PipeWire node id from its node.name (empty if absent).
+node_id() {
+    pw-cli ls Node 2>/dev/null | awk -v want="$1" '
+        /^[[:space:]]*id [0-9]+,/ { id = $2; sub(/,$/, "", id); next }
+        index($0, "node.name = \"" want "\"") { print id; exit }
+    '
+}
+
+# node.name of the current default audio sink.
+default_sink_name() {
+    wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null \
+        | sed -n 's/.*node.name = "\([^"]*\)".*/\1/p' | head -1
+}
+
+# Choose the internal sink to restore: HDMI/DisplayPort when docked (a DP/HDMI
+# DRM connector is connected), otherwise the built-in Speaker. Never a Sony
+# controller. Falls back to the first non-Sony sink so a board whose main
+# output is e.g. a USB DAC is left on that DAC rather than forced to silence.
+pick_target_name() {
+    docked=0
+    for s in /sys/class/drm/card*-DP-*/status /sys/class/drm/card*-HDMI-*/status; do
+        [ -r "$s" ] || continue
+        [ "$(cat "$s" 2>/dev/null)" = "connected" ] && docked=1
+    done
+
+    sinks="$(pw-cli ls Node 2>/dev/null \
+        | sed -n 's/.*node.name = "\(alsa_output\.[^"]*\)".*/\1/p')"
+    internal="$(printf '%s\n' "$sinks" | grep -vi 'sony')"
+
+    if [ "$docked" = 1 ]; then
+        t="$(printf '%s\n' "$internal" | grep -iE 'displayport|hdmi' | head -1)"
+        [ -n "$t" ] && { printf '%s\n' "$t"; return; }
+    fi
+    t="$(printf '%s\n' "$internal" | grep -i 'speaker' | head -1)"
+    [ -n "$t" ] && { printf '%s\n' "$t"; return; }
+    printf '%s\n' "$internal" | head -1
+}
+
+# Wait for PipeWire to be reachable (covers controller-present-at-boot, where
+# this fires before S06audio). Hotplug returns immediately.
+n=0
+while [ "$n" -lt 90 ]; do
+    wpctl status >/dev/null 2>&1 && break
+    sleep 0.5
+    n=$((n + 1))
+done
+wpctl status >/dev/null 2>&1 || exit 0
+
+# Re-assert the internal default for a short window to win the node-creation /
+# auto-pick race. Stop once the default has stayed off the controller.
+stable=0
+n=0
+while [ "$n" -lt 30 ]; do
+    case "$(default_sink_name)" in
+        *[Ss]ony*)
+            stable=0
+            tid="$(node_id "$(pick_target_name)")"
+            [ -n "$tid" ] && wpctl set-default "$tid" >/dev/null 2>&1
+            ;;
+        *)
+            stable=$((stable + 1))
+            [ "$stable" -ge 4 ] && break
+            ;;
+    esac
+    sleep 0.4
+    n=$((n + 1))
+done

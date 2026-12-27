@@ -1,13 +1,14 @@
 #!/bin/dash
 # Starts dropbear sshd.
 
-# REG-Linux
-[ "$(/usr/bin/regmsg systemconf getconfigkey system.ssh.enabled)" = "0" ] && { echo "SSH services are disabled"; exit 0; }
-
 # Allow customizations from config file
 [ -r /etc/default/dropbear ] && . /etc/default/dropbear
 
 start() {
+	# Only an explicit "off" counts: a dead regmsgd must not lock SSH out
+	/usr/bin/system-services is-enabled SSH
+	[ $? -eq 1 ] && { echo "SSH services are disabled"; return 0; }
+
 	mkdir -p /userdata/system/.ssh
 	chown root:root /userdata/system/.ssh
 	chmod 700 /userdata/system/.ssh

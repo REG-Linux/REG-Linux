@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "クイックスタートガイド"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "最高のエミュレーターと<br/>最高のコアを厳選し、<br/>各デバイスの性能を最大限に引き出します！"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> はすぐに使えます："
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "ダウンロードして書き込み、電源を入れてプレイ！<br/>次に<1>お持ちの</1>ゲームをコピーして"
+
+msgid "and play more!"
+msgstr "もっと遊びましょう！"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "RetroAchievements と Netplay に対応し、トロフィーや実績の解除、世界中の友達との対戦が楽しめます！"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "内蔵スクレイパーで、お持ちのゲームのメタデータ、スクリーンショット、動画をダウンロードできます。"
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 REG-Linux の作者。CC BY-SA 4.0 でライセンス：https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "REG-Linux の名称とロゴ、および掲載されているその他の名称とロゴは、このライセンスの対象外であり、各所有者に帰属します。"
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "ボタン：メイン画面"
+
+msgid "SYSTEMS LIST"
+msgstr "システム一覧"
+
+msgid "(MAIN SCREEN)"
+msgstr "（メイン画面）"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: 前のグループ"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: 次のグループ"
+
+msgid "Quick Access menu (open/close)"
+msgstr "クイックアクセスメニュー（開く/閉じる）"
+
+msgid "Main menu (open/close)"
+msgstr "メインメニュー（開く/閉じる）"
+
+msgid "Same as the D-pad"
+msgstr "十字キーと同じ"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: 次の曲"
+
+msgid "Browse systems"
+msgstr "システムを選ぶ"
+
+msgid "Random system"
+msgstr "ランダムなシステム"
+
+msgid "(or Netplay, if enabled)"
+msgstr "（有効時は Netplay）"
+
+msgid "Navigation bar"
+msgstr "ナビゲーションバー"
+
+msgid "Quick search"
+msgstr "クイック検索"
+
+msgid "Open the system"
+msgstr "システムを開く"
+
+msgid "Up/down: volume"
+msgstr "上/下：音量"
+
+msgid "Left/right: brightness"
+msgstr "左/右：明るさ"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: 次の曲"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "Netplay が有効なときは、クイック検索ボタンを長押しでランダムなシステムを選びます。"
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "下のボタンで決定、右のボタンで戻ります。"
+
+msgid "To swap them, go to:"
+msgstr "入れ替えるには次を開きます："
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "メニュー > コントローラー > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "ボタン：ゲーム一覧"
+
+msgid "GAME"
+msgstr "ゲーム"
+
+msgid "LIST"
+msgstr "一覧"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: 前のページ"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: 前のシステム"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: 次のページ"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: 次のシステム"
+
+msgid "View Options menu (open/close)"
+msgstr "オプション表示メニュー（開く/閉じる）"
+
+msgid "Hold: favorites"
+msgstr "長押し：お気に入り"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: セーブステート"
+
+msgid "Up/down: choose a game"
+msgstr "上/下：ゲームを選ぶ"
+
+msgid "Left/right: previous/next system"
+msgstr "左/右：前/次のシステム"
+
+msgid "Save States Manager"
+msgstr "セーブステート管理"
+
+msgid "Hold: mark as favorite"
+msgstr "長押し：お気に入りに追加"
+
+msgid "Back to Systems List"
+msgstr "システム一覧に戻る"
+
+msgid "Hold: random game"
+msgstr "長押し：ランダムなゲーム"
+
+msgid "Launch game"
+msgstr "ゲームを開始"
+
+msgid "Hold: game options"
+msgstr "長押し：ゲームオプション"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "グリッド表示では左/右でゲームを移動します。システムの切り替えは <1>L2</1>/<1>R2</1> を使います。"
+
+msgid "IN-GAME HOTKEYS"
+msgstr "ゲーム中のホットキー"
+
+msgid "HOLD HOTKEY"
+msgstr "ホットキーを押したまま"
+
+msgid "and press a button"
+msgstr "ボタンを押します"
+
+msgid "Depending on devices,"
+msgstr "デバイスにより、"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>ホットキーは次のボタンです：</1>Guide、Home、Fn、Select"
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: ステートを保存"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: 巻き戻し（長押し） (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: ステートを読み込み"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: 早送り (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "Guide や Home ボタンが"
+
+msgid "no Guide or Home button"
+msgstr "ない場合のホットキー"
+
+msgid "Exit game"
+msgstr "ゲームを終了"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: 表示モード (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "左/右：前/次のセーブスロット"
+
+msgid "Up/down: volume (*)"
+msgstr "上/下：音量 (*)"
+
+msgid "Emulator menu"
+msgstr "エミュレーターメニュー"
+
+msgid "Screenshot (*)"
+msgstr "スクリーンショット (*)"
+
+msgid "Pause (*)"
+msgstr "一時停止 (*)"
+
+msgid "Reset game"
+msgstr "ゲームをリセット"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) 統合された Libra モジュールのみ。標準は RetroArch です。"
+
+msgid "To use Libra, go to:"
+msgstr "Libra を使うには次を開きます："
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "メニュー > GAMES & EMULATION > ゲーム設定 > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "ゲームの追加"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "各ゲームをシステムのフォルダーにコピーします。例：<1>roms/snes/</1> や <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "ネットワーク共有 (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "同じネットワークで開きます："
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS と Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "USB ケーブル (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "デバイスモードの USB ポートと次のいずれかのサービスが必要です："
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>ホスト： </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "PC で SD カード"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "カードを PC に入れ、<1>SHARE</1> パーティションを開きます。<br/>Windows と macOS で ext4 を読むには追加のドライバーが必要です。"
+
+msgid "EXTERNAL DRIVE"
+msgstr "外付けドライブ"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "メニュー > システム > SYSTEM SETTINGS > STORAGE DEVICE<1>でドライブを選んで再起動します。ゲームの保存先は</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "（そのドライブ内）です。"
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB または NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>ブートパーティションの </1>system-boot.conf<1> に追加：</1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>および </1>sharenetwork_<1> の行</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>ホスト： </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "ユーザー： <1>root</1>"
+
+msgid "Password:"
+msgstr "パスワード："
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "メニュー > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

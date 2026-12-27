@@ -3,15 +3,13 @@ case "$1" in
   start|stop|restart|reload)
     ;;
   status)
-    { [ "$(/usr/bin/regmsg systemconf getconfigkey system.ssh.enabled)" = "0" ] && echo "SSH status: disabled"; } || echo "SSH status: enabled"
+    { /usr/bin/system-services is-enabled SSH && echo "SSH status: enabled"; } || echo "SSH status: disabled"
     ;;
   enable|enabled)
-      /usr/bin/regmsg systemconf setconfigkey /userdata/system/system.conf system.ssh.enabled 1
-      /etc/init.d/S50dropbear start
+    /etc/init.d/S50dropbear start
     ;;
   disable|disabled)
-      /etc/init.d/S50dropbear stop
-      /usr/bin/regmsg systemconf setconfigkey /userdata/system/system.conf system.ssh.enabled 0
+    /etc/init.d/S50dropbear stop
     ;;
   *)
     echo "Usage: $0 {start|stop|restart|reload|enable|disable|status}" >&2

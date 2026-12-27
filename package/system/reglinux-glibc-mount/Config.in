@@ -1,0 +1,25 @@
+config BR2_PACKAGE_REGLINUX_GLIBC_MOUNT
+	bool "reglinux glibc mount"
+	# musl boards: aarch64 and ARMv7. glibc boards: aarch64, for the 32-bit
+	# sidecar (they have no 32-bit userland); a board whose CPU or kernel
+	# can't run 32-bit programs unsets it (sm8550)
+	depends on (BR2_TOOLCHAIN_USES_MUSL && (BR2_aarch64 || BR2_ARM_CPU_ARMV7A)) || \
+		(BR2_TOOLCHAIN_USES_GLIBC && BR2_aarch64)
+	# gcompat links the same /lib/ld-linux-* names to musl
+	depends on !BR2_PACKAGE_GCOMPAT
+	# mountpoint, for it and reglinux-portmaster (busybox has none)
+	select BR2_PACKAGE_UTIL_LINUX
+	select BR2_PACKAGE_UTIL_LINUX_MOUNTPOINT
+	help
+	  Image side of the glibc sidecar: the empty mountpoints, the
+	  /lib/ld-linux-* links into them, and a boot script mounting the
+	  sidecar squashfs files that "Install PortMaster" put in
+	  /userdata/system/glibc.
+
+	  aarch64 musl boards: glibc-aarch64 on /usr/glibc, and glibc-armhf
+	  on /usr/glibc32 for 32-bit ports. ARMv7 boards: glibc-armhf on
+	  /usr/glibc32. aarch64 glibc boards: glibc-armhf on /usr/glibc32,
+	  for 32-bit ports.
+
+	  Until a sidecar is installed the links dangle and a glibc program
+	  fails with "not found".

@@ -1,3 +1,19 @@
 #!/bin/dash
-cp -f /var/log/* /userdata/system/logs/
-dmesg > /userdata/system/logs/dmesg.log
+# Copy the system logs to the card at boot and at shutdown
+save_logs() {
+	cp -rf /var/log/* /userdata/system/logs/
+	dmesg > /userdata/system/logs/dmesg.log
+}
+
+case "$1" in
+  start) save_logs ;;
+  # the menu also calls stop after turning the service off
+  stop) if /usr/bin/system-services is-enabled LOGS; then save_logs; fi ;;
+  restart|reload|enable|enabled|disable|disabled) ;;
+  status)
+    { /usr/bin/system-services is-enabled LOGS && echo "LOGS status: enabled"; } || echo "LOGS status: disabled"
+    ;;
+  *)
+    printf 'Usage: %s {start|stop|restart|reload|enable|disable|status}\n' "$0" >&2
+    exit 1
+esac

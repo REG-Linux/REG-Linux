@@ -2,6 +2,13 @@ config BR2_PACKAGE_REGLINUX_RELEASE
 bool "release mode"
 default !BR2_ENABLE_DEBUG
 
+config BR2_PACKAGE_REGLINUX_SYSTEM_RELEASE_TYPE
+	string "release type"
+	default "dev"
+	help
+	  dev, beta.N (e.g. beta.1) or stable. Usually set from the
+	  command line: make <target>-build RELEASE_TYPE=beta.1
+
 ##### define variables to use in this file
 if BR2_PACKAGE_SYSTEM_RPI_MESA3D
 	config BR2_PACKAGE_SYSTEM_TARGET_RPI_ANY

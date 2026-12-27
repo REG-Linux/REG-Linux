@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "PANDUAN MULAI CEPAT"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "Kami memilih emulator terbaik<br/>dan core terbaik,<br/>agar setiap perangkat bekerja maksimal!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> siap digunakan:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "Unduh, flash, nyalakan, dan mainkan!<br/>Lalu salin beberapa game <1>yang Anda miliki</1>"
+
+msgid "and play more!"
+msgstr "dan bermain lebih banyak!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "Dengan RetroAchievements dan Netplay, Anda bisa membuka trofi dan pencapaian, atau menantang teman di seluruh dunia!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "Scraper bawaan membantu mengunduh metadata, tangkapan layar, dan video game Anda."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 Para pembuat REG-Linux. Dilisensikan di bawah CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "Nama dan logo REG-Linux, serta nama dan logo lain yang ditampilkan, tidak tercakup dalam lisensi ini dan merupakan milik pemiliknya."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "TOMBOL: LAYAR UTAMA"
+
+msgid "SYSTEMS LIST"
+msgstr "DAFTAR SISTEM"
+
+msgid "(MAIN SCREEN)"
+msgstr "(LAYAR UTAMA)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: grup sebelumnya"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: grup berikutnya"
+
+msgid "Quick Access menu (open/close)"
+msgstr "Menu Akses Cepat (buka/tutup)"
+
+msgid "Main menu (open/close)"
+msgstr "Menu utama (buka/tutup)"
+
+msgid "Same as the D-pad"
+msgstr "Sama seperti D-pad"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: lagu berikutnya"
+
+msgid "Browse systems"
+msgstr "Jelajahi sistem"
+
+msgid "Random system"
+msgstr "Sistem acak"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(atau Netplay, jika aktif)"
+
+msgid "Navigation bar"
+msgstr "Bilah navigasi"
+
+msgid "Quick search"
+msgstr "Pencarian cepat"
+
+msgid "Open the system"
+msgstr "Buka sistem"
+
+msgid "Up/down: volume"
+msgstr "Atas/bawah: volume"
+
+msgid "Left/right: brightness"
+msgstr "Kiri/kanan: kecerahan"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: lagu berikutnya"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "Saat Netplay aktif, tahan tombol Pencarian cepat untuk sistem acak."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "Tombol bawah mengonfirmasi dan tombol kanan kembali."
+
+msgid "To swap them, go to:"
+msgstr "Untuk menukarnya, buka:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "Menu > KONTROLER > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "TOMBOL: DAFTAR GAME"
+
+msgid "GAME"
+msgstr "DAFTAR"
+
+msgid "LIST"
+msgstr "GAME"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: halaman atas"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: sistem sebelumnya"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: halaman bawah"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: sistem berikutnya"
+
+msgid "View Options menu (open/close)"
+msgstr "Menu Lihat Opsi (buka/tutup)"
+
+msgid "Hold: favorites"
+msgstr "Tahan: favorit"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: status tersimpan"
+
+msgid "Up/down: choose a game"
+msgstr "Atas/bawah: pilih game"
+
+msgid "Left/right: previous/next system"
+msgstr "Kiri/kanan: sistem sebelumnya/berikutnya"
+
+msgid "Save States Manager"
+msgstr "Pengelola Status Tersimpan"
+
+msgid "Hold: mark as favorite"
+msgstr "Tahan: tandai favorit"
+
+msgid "Back to Systems List"
+msgstr "Kembali ke Daftar Sistem"
+
+msgid "Hold: random game"
+msgstr "Tahan: game acak"
+
+msgid "Launch game"
+msgstr "Mulai game"
+
+msgid "Hold: game options"
+msgstr "Tahan: opsi game"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "Dalam tampilan kisi, kiri/kanan berpindah antar game: gunakan <1>L2</1>/<1>R2</1> untuk mengganti sistem."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "HOTKEY DALAM GAME"
+
+msgid "HOLD HOTKEY"
+msgstr "TAHAN TOMBOL HOTKEY"
+
+msgid "and press a button"
+msgstr "dan tekan sebuah tombol"
+
+msgid "Depending on devices,"
+msgstr "Tergantung perangkat,"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>TOMBOL HOTKEY adalah tombol </1>Guide, Home, Fn, atau Select."
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: simpan status"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: putar mundur (tahan) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: muat status"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: maju cepat (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "TOMBOL HOTKEY, jika tidak"
+
+msgid "no Guide or Home button"
+msgstr "ada tombol Guide atau Home"
+
+msgid "Exit game"
+msgstr "Keluar dari game"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: mode tampilan (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "Kiri/kanan: slot simpan sebelumnya/berikutnya"
+
+msgid "Up/down: volume (*)"
+msgstr "Atas/bawah: volume (*)"
+
+msgid "Emulator menu"
+msgstr "Menu emulator"
+
+msgid "Screenshot (*)"
+msgstr "Tangkapan layar (*)"
+
+msgid "Pause (*)"
+msgstr "Jeda (*)"
+
+msgid "Reset game"
+msgstr "Mulai ulang game"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) Hanya di modul terintegrasi Libra. RetroArch adalah default."
+
+msgid "To use Libra, go to:"
+msgstr "Untuk memakai Libra, buka:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "Menu > GAMES & EMULATION > PENGATURAN GAME > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "MENAMBAHKAN GAME"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "Salin setiap game ke folder sistemnya, misalnya <1>roms/snes/</1> atau <1>roms/megadrive/</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "BERBAGI JARINGAN (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "Di jaringan yang sama, buka:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "\\\\REGLINUX\\share<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "smb://reglinux.local/share"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS dan Linux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "KABEL USB (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "Memerlukan port USB dalam mode perangkat dan salah satu layanan ini:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>Host: </1>10.55.0.1"
+
+msgid "SD CARD ON A PC"
+msgstr "KARTU SD DI PC"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "Masukkan kartu ke PC dan buka partisi <1>SHARE</1>.<br/>Windows dan macOS memerlukan driver tambahan untuk membaca partisi ext4."
+
+msgid "EXTERNAL DRIVE"
+msgstr "DRIVE EKSTERNAL"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "Menu > SISTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pilih drive lalu mulai ulang. Game kemudian ditaruh di</1>"
+
+msgid "reglinux/roms/"
+msgstr "reglinux/roms/"
+
+msgid "on that drive."
+msgstr "pada drive tersebut."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB ATAU NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>Di partisi boot, edit </1>system-boot.conf<1> dan tambahkan </1>sharedevice=NETWORK"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>serta baris </1>sharenetwork_<1>.</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>Host: </1>reglinux.local"
+
+msgid "User: <1>root</1>"
+msgstr "Pengguna: <1>root</1>"
+
+msgid "Password:"
+msgstr "Kata sandi:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

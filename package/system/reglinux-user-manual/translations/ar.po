@@ -1,0 +1,299 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "QUICK START GUIDE"
+msgstr "دليل البدء السريع"
+
+msgid "We select the best emulators<br/>and the best cores,<br/>aiming to get the most of each device!"
+msgstr "نختار أفضل المحاكيات<br/>وأفضل النوى،<br/>للحصول على أقصى أداء من كل جهاز!"
+
+msgid "<1>REG-Linux</1> is ready to use:"
+msgstr "<1>REG-Linux</1> جاهز للاستخدام:"
+
+msgid "Download, flash, power on and play!<br/>Then copy some of the games <1>you own</1>"
+msgstr "نزّل واكتب وشغّل والعب!<br/>ثم انسخ بعض الألعاب <1>التي تملكها</1>"
+
+msgid "and play more!"
+msgstr "والعب أكثر!"
+
+msgid "With RetroAchievements and Netplay support, you can unlock trophies and achievements, or challenge your friends all over the world!"
+msgstr "مع RetroAchievements وNetplay، يمكنك فتح الجوائز والإنجازات أو تحدي أصدقائك حول العالم!"
+
+msgid "An integrated scraper will help you download the metadata, screenshots and videos of the games you have."
+msgstr "تساعدك أداة جلب البيانات المدمجة على تنزيل البيانات الوصفية ولقطات الشاشة ومقاطع الفيديو لألعابك."
+
+msgid "© 2026 The REG-Linux authors. Licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+msgstr "© 2026 مؤلفو REG-Linux. مرخّص بموجب CC BY-SA 4.0: ‎https://creativecommons.org/licenses/by-sa/4.0/‎"
+
+msgid "The REG-Linux name and logo, and other names and logos shown, are not covered by this license and belong to their owners."
+msgstr "اسم REG-Linux وشعاره، وغيرهما من الأسماء والشعارات المعروضة، لا تشملها هذه الرخصة وهي ملك لأصحابها."
+
+msgid "BUTTONS: MAIN SCREEN"
+msgstr "الأزرار: الشاشة الرئيسية"
+
+msgid "SYSTEMS LIST"
+msgstr "قائمة الأنظمة"
+
+msgid "(MAIN SCREEN)"
+msgstr "(الشاشة الرئيسية)"
+
+msgid "<1>L1</1>: previous group"
+msgstr "<1>L1</1>: المجموعة السابقة"
+
+msgid "<1>R1</1>: next group"
+msgstr "<1>R1</1>: المجموعة التالية"
+
+msgid "Quick Access menu (open/close)"
+msgstr "قائمة الوصول السريع (فتح/إغلاق)"
+
+msgid "Main menu (open/close)"
+msgstr "القائمة الرئيسية (فتح/إغلاق)"
+
+msgid "Same as the D-pad"
+msgstr "مثل أزرار الاتجاه"
+
+msgid "<1>L3</1>: next song"
+msgstr "<1>L3</1>: الأغنية التالية"
+
+msgid "Browse systems"
+msgstr "تصفح الأنظمة"
+
+msgid "Random system"
+msgstr "نظام عشوائي"
+
+msgid "(or Netplay, if enabled)"
+msgstr "(أو Netplay إن كان مفعلاً)"
+
+msgid "Navigation bar"
+msgstr "شريط التنقل"
+
+msgid "Quick search"
+msgstr "بحث سريع"
+
+msgid "Open the system"
+msgstr "فتح النظام"
+
+msgid "Up/down: volume"
+msgstr "أعلى/أسفل: مستوى الصوت"
+
+msgid "Left/right: brightness"
+msgstr "يسار/يمين: السطوع"
+
+msgid "<1>R3</1>: next song"
+msgstr "<1>R3</1>: الأغنية التالية"
+
+msgid "With Netplay on, hold the Quick search button for a random system."
+msgstr "عند تفعيل Netplay، اضغط مطولاً على زر البحث السريع لاختيار نظام عشوائي."
+
+msgid "The bottom face button confirms and the right one goes back."
+msgstr "الزر السفلي للتأكيد والزر الأيمن للرجوع."
+
+msgid "To swap them, go to:"
+msgstr "لتبديلهما، انتقل إلى:"
+
+msgid "Menu > CONTROLLERS > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+msgstr "القائمة > المتحكمات > CONFIGURE > SWITCH CONFIRM & CANCEL BUTTONS IN REG-STATION"
+
+msgid "BUTTONS: GAME LIST"
+msgstr "الأزرار: قائمة الألعاب"
+
+msgid "GAME"
+msgstr "قائمة"
+
+msgid "LIST"
+msgstr "الألعاب"
+
+msgid "<1>L1</1>: page up"
+msgstr "<1>L1</1>: الصفحة السابقة"
+
+msgid "<1>L2</1>: previous system"
+msgstr "<1>L2</1>: النظام السابق"
+
+msgid "<1>R1</1>: page down"
+msgstr "<1>R1</1>: الصفحة التالية"
+
+msgid "<1>R2</1>: next system"
+msgstr "<1>R2</1>: النظام التالي"
+
+msgid "View Options menu (open/close)"
+msgstr "قائمة عرض الخيارات (فتح/إغلاق)"
+
+msgid "Hold: favorites"
+msgstr "ضغط مطول: المفضلة"
+
+msgid "<1>L3</1>: save states"
+msgstr "<1>L3</1>: الحالات المحفوظة"
+
+msgid "Up/down: choose a game"
+msgstr "أعلى/أسفل: اختيار لعبة"
+
+msgid "Left/right: previous/next system"
+msgstr "يسار/يمين: النظام السابق/التالي"
+
+msgid "Save States Manager"
+msgstr "مدير الحالات المحفوظة"
+
+msgid "Hold: mark as favorite"
+msgstr "ضغط مطول: إضافة إلى المفضلة"
+
+msgid "Back to Systems List"
+msgstr "العودة إلى قائمة الأنظمة"
+
+msgid "Hold: random game"
+msgstr "ضغط مطول: لعبة عشوائية"
+
+msgid "Launch game"
+msgstr "تشغيل اللعبة"
+
+msgid "Hold: game options"
+msgstr "ضغط مطول: خيارات اللعبة"
+
+msgid "In grid layouts, left/right moves through the games: use <1>L2</1>/<1>R2</1> to change system."
+msgstr "في عرض الشبكة، يتنقل يسار/يمين بين الألعاب: استخدم <1>L2</1>/<1>R2</1> لتغيير النظام."
+
+msgid "IN-GAME HOTKEYS"
+msgstr "المفاتيح السريعة أثناء اللعب"
+
+msgid "HOLD HOTKEY"
+msgstr "اضغط باستمرار على المفتاح السريع"
+
+msgid "and press a button"
+msgstr "ثم اضغط زراً"
+
+msgid "Depending on devices,"
+msgstr "حسب الجهاز،"
+
+msgid "<1>HOTKEY is the </1>Guide button, Home, Fn or Select button."
+msgstr "<1>المفتاح السريع هو زر </1>Guide أو Home أو Fn أو Select."
+
+msgid "<1>L1</1>: save state"
+msgstr "<1>L1</1>: حفظ الحالة"
+
+msgid "<1>L2</1>: rewind (hold) (*)"
+msgstr "<1>L2</1>: ترجيع (ضغط مطول) (*)"
+
+msgid "<1>R1</1>: load state"
+msgstr "<1>R1</1>: تحميل الحالة"
+
+msgid "<1>R2</1>: fast-forward (*)"
+msgstr "<1>R2</1>: تقديم سريع (*)"
+
+msgid "HOTKEY, if there is"
+msgstr "المفتاح السريع، إن لم"
+
+msgid "no Guide or Home button"
+msgstr "يوجد زر Guide أو Home"
+
+msgid "Exit game"
+msgstr "الخروج من اللعبة"
+
+msgid "<1>L3</1>: display mode (*)"
+msgstr "<1>L3</1>: وضع العرض (*)"
+
+msgid "Left/right: previous/next save slot"
+msgstr "يسار/يمين: خانة الحفظ السابقة/التالية"
+
+msgid "Up/down: volume (*)"
+msgstr "أعلى/أسفل: مستوى الصوت (*)"
+
+msgid "Emulator menu"
+msgstr "قائمة المحاكي"
+
+msgid "Screenshot (*)"
+msgstr "لقطة شاشة (*)"
+
+msgid "Pause (*)"
+msgstr "إيقاف مؤقت (*)"
+
+msgid "Reset game"
+msgstr "إعادة تشغيل اللعبة"
+
+msgid "(*) Only in the integrated Libra module. RetroArch is the default."
+msgstr "(*) في وحدة Libra المدمجة فقط. RetroArch هو الافتراضي."
+
+msgid "To use Libra, go to:"
+msgstr "لاستخدام Libra، انتقل إلى:"
+
+msgid "Menu > GAMES & EMULATION > GAME SETTINGS > USE LIBRA (IN-PROCESS LIBRETRO)"
+msgstr "القائمة > GAMES & EMULATION > إعدادات اللعبة > USE LIBRA (IN-PROCESS LIBRETRO)"
+
+msgid "ADDING GAMES"
+msgstr "إضافة الألعاب"
+
+msgid "Copy each game into the folder of its system, such as <1>roms/snes/</1> or <1>roms/megadrive/</1>"
+msgstr "انسخ كل لعبة إلى مجلد نظامها، مثل <1>‎roms/snes/‎</1> أو <1>‎roms/megadrive/‎</1>"
+
+msgid "NETWORK SHARE (SAMBA)"
+msgstr "مشاركة الشبكة (SAMBA)"
+
+msgid "On the same network, open:"
+msgstr "على الشبكة نفسها، افتح:"
+
+msgid "\\\\REGLINUX\\share<1> (Windows)</1>"
+msgstr "‎\\\\REGLINUX\\share‎<1> (Windows)</1>"
+
+msgid "smb://reglinux.local/share"
+msgstr "‎smb://reglinux.local/share‎"
+
+msgid "(macOS and Linux)"
+msgstr "(macOS وLinux)"
+
+msgid "USB CABLE (MTP/SSH)"
+msgstr "كابل USB (MTP/SSH)"
+
+msgid "Needs a USB port in device mode and one service:"
+msgstr "يتطلب منفذ USB في وضع الجهاز وإحدى هاتين الخدمتين:"
+
+msgid "<1>MTP: </1>USB_GADGET_MTP"
+msgstr "<1>MTP: </1>USB_GADGET_MTP"
+
+msgid "<1>SSH: </1>USB_GADGET_NET"
+msgstr "<1>SSH: </1>USB_GADGET_NET"
+
+msgid "<1>Host: </1>10.55.0.1"
+msgstr "<1>المضيف: </1>‎10.55.0.1‎"
+
+msgid "SD CARD ON A PC"
+msgstr "بطاقة SD على حاسوب"
+
+msgid "Put the card in a PC and open the <1>SHARE</1> partition.<br/>Windows and macOS need an extra driver to read the ext4 partition."
+msgstr "ضع البطاقة في حاسوب وافتح قسم <1>SHARE</1>.<br/>يحتاج Windows وmacOS إلى برنامج تشغيل إضافي لقراءة قسم ext4."
+
+msgid "EXTERNAL DRIVE"
+msgstr "محرك خارجي"
+
+msgid "Menu > SYSTEM > SYSTEM SETTINGS > STORAGE DEVICE<1>, pick the drive and restart. Games then go in</1>"
+msgstr "القائمة > النظام > SYSTEM SETTINGS > STORAGE DEVICE<1>، اختر المحرك وأعد التشغيل. توضع الألعاب بعدها في</1>"
+
+msgid "reglinux/roms/"
+msgstr "‎reglinux/roms/‎"
+
+msgid "on that drive."
+msgstr "على ذلك المحرك."
+
+msgid "NAS (SMB OR NFS)"
+msgstr "NAS (SMB أو NFS)"
+
+msgid "<1>On the boot partition, edit </1>system-boot.conf<1> to add </1>sharedevice=NETWORK"
+msgstr "<1>في قسم الإقلاع، حرر </1>‎system-boot.conf‎<1> وأضف </1>‎sharedevice=NETWORK‎"
+
+msgid "<1>and a </1>sharenetwork_<1> line.</1>"
+msgstr "<1>وسطر </1>‎sharenetwork_‎<1>.</1>"
+
+msgid "SSH/SFTP"
+msgstr "SSH/SFTP"
+
+msgid "<1>Host: </1>reglinux.local"
+msgstr "<1>المضيف: </1>‎reglinux.local‎"
+
+msgid "User: <1>root</1>"
+msgstr "المستخدم: <1>root</1>"
+
+msgid "Password:"
+msgstr "كلمة المرور:"
+
+msgid "Menu > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+msgstr "القائمة > NETWORK & SERVICES > SECURITY > ROOT PASSWORD"
+

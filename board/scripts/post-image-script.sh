@@ -76,53 +76,66 @@ do
     REGLINUX_POST_IMAGE_SCRIPT="${BR2_EXTERNAL_REGLINUX_PATH}/${TARGET_BOARD_PARENT_PATH}/${REGLINUX_PATHSUBTARGET}/create-boot-script.sh"
     run_with_log "create-boot-${REGLINUX_SUBTARGET}" bash "${REGLINUX_POST_IMAGE_SCRIPT}" "${HOST_DIR}" "${BR2_EXTERNAL_REGLINUX_PATH}/${TARGET_BOARD_PARENT_PATH}/${REGLINUX_PATHSUBTARGET}" "${BUILD_DIR}" "${BINARIES_DIR}" "${TARGET_DIR}" "${REGLINUX_BINARIES_DIR}"
     # add some common files
-    #nope cp -pr "${BINARIES_DIR}/tools"              "${REGLINUX_BINARIES_DIR}/boot/" || exit 1
     cp     "${BINARIES_DIR}/system-boot.conf" "${REGLINUX_BINARIES_DIR}/boot/" || exit 1
+    cp     "${BINARIES_DIR}/datainit"         "${REGLINUX_BINARIES_DIR}/boot/boot/" || exit 1
+    cp     "${BINARIES_DIR}/datainit.list"    "${REGLINUX_BINARIES_DIR}/boot/boot/" || exit 1
     echo   "${REGLINUX_SUBTARGET}" > "${REGLINUX_BINARIES_DIR}/boot/boot/system.board" || exit 1
 
     #### boot-$BOARD.tar.zst ###############
     echo "creating images/${REGLINUX_SUBTARGET}/boot-${REGLINUX_SUBTARGET}.tar.zst"
     mkdir -p "${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}" || exit 1
-    (cd "${REGLINUX_BINARIES_DIR}/boot" && tar -I "zstd" -cf "${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}/boot-${REGLINUX_SUBTARGET}.tar.zst" *) || exit 1
+    (cd "${REGLINUX_BINARIES_DIR}/boot" && tar -I "zstd" --exclude='partitions' --exclude='boot.vfat' -cf "${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}/boot-${REGLINUX_SUBTARGET}.tar.zst" *) || exit 1
 
     # create *.img
     if [ "${REGLINUX_LOWER_TARGET}" = "${REGLINUX_SUBTARGET}" ]; then
-        BATOCERAIMG="${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}/reglinux-${REGLINUX_SUBTARGET}-${SUFFIXVERSION}-${SUFFIXDATE}.img"
+        REGLINUXIMG="${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}/reglinux-${REGLINUX_SUBTARGET}-${SUFFIXVERSION}-${SUFFIXDATE}.img"
     else
-        BATOCERAIMG="${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}/reglinux-${REGLINUX_LOWER_TARGET}-${REGLINUX_SUBTARGET}-${SUFFIXVERSION}-${SUFFIXDATE}.img"
+        REGLINUXIMG="${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}/reglinux-${REGLINUX_LOWER_TARGET}-${REGLINUX_SUBTARGET}-${SUFFIXVERSION}-${SUFFIXDATE}.img"
     fi
-    echo "creating images/${REGLINUX_SUBTARGET}/"$(basename "${BATOCERAIMG}")"..." >&2
-    rm -rf "${GENIMAGE_TMP}" || exit 1
+
     GENIMAGEDIR="${BR2_EXTERNAL_REGLINUX_PATH}/${TARGET_BOARD_PARENT_PATH}/${REGLINUX_PATHSUBTARGET}"
+
+	# Change "label=REGLINUX" to "root=UUID=..." in boot files
+    echo "updating boot files with root=UUID=${VFATUUID}..."
+	find "${REGLINUX_BINARIES_DIR}/boot/" -type f \( -iname "LinuxLoader.cfg" -o -iname "extlinux.conf" -o -iname "cmdline.txt" -o -iname "boot.cmd" -o -iname "boot.ini" -o -iname "uEnv.txt" -o -iname "syslinux.cfg" -o -iname "grub.cfg" \) -exec sed -i "s/label=REGLINUX/root=UUID=$VFATUUID/g" {} \+
+	if [ -f "${REGLINUX_BINARIES_DIR}/boot/boot.cmd" ]; then
+		"${HOST_DIR}/bin/mkimage" -C none -A arm64 -T script -d "${REGLINUX_BINARIES_DIR}/boot/boot.cmd" "${REGLINUX_BINARIES_DIR}/boot/boot.scr" || exit 1
+		rm "${REGLINUX_BINARIES_DIR}/boot/boot.cmd" || exit 1
+	fi
+
+    echo "creating images/${REGLINUX_SUBTARGET}/"$(basename "${REGLINUXIMG}")"..." >&2
+    rm -rf "${GENIMAGE_TMP}" || exit 1
     GENIMAGEFILE="${GENIMAGEDIR}/genimage.cfg"
     FILES=$(find "${REGLINUX_BINARIES_DIR}/boot" -type f | sed -e s+"^${REGLINUX_BINARIES_DIR}/boot/\(.*\)$"+"file \1 \{ image = '\1' }"+ | tr '\n' '@')
     cat "${GENIMAGEFILE}" | sed -e s+'@files'+"${FILES}"+ | tr '@' '\n' > "${REGLINUX_BINARIES_DIR}/genimage.cfg" || exit 1
 	# Include the UUID of boot partition in extraargs
 	sed -i "s/ -n REGLINUX/ -n REGLINUX -i ${VFATUUID//-}/g" "${REGLINUX_BINARIES_DIR}/genimage.cfg" || exit 1
-	# Change "label=REGLINUX" to "uuid= ..." in boot files
-	find "${REGLINUX_BINARIES_DIR}/boot/" -type f \( -iname "LinuxLoader.cfg" -o -iname "extlinux.conf" -o -iname "cmdline.txt" -o -iname "boot.ini" -o -iname "uEnv.txt" -o -iname "syslinux.cfg" -o -iname "grub.cfg" \) -exec sed -i "s/label=REGLINUX/uuid=$VFATUUID/g" {} \+
 
-    # install syslinux
-    if grep -qE "^BR2_TARGET_SYSLINUX=y$" "${BR2_CONFIG}"
-    then
-		GENIMAGEBOOTFILE="${GENIMAGEDIR}/genimage-boot.cfg"
-		echo "installing syslinux" >&2
-		cat "${GENIMAGEBOOTFILE}" | sed -e s+'@files'+"${FILES}"+ | tr '@' '\n' > "${REGLINUX_BINARIES_DIR}/genimage-boot.cfg" || exit 1
-		# Include the UUID of boot partition in extraargs
-		sed -i "s/ -n REGLINUX/ -n REGLINUX -i ${VFATUUID//-}/g" "${REGLINUX_BINARIES_DIR}/genimage-boot.cfg" || exit 1
-		run_with_log "genimage-boot-${REGLINUX_SUBTARGET}" "${HOST_DIR}/bin/genimage" --rootpath="${TARGET_DIR}" --inputpath="${REGLINUX_BINARIES_DIR}/boot" --outputpath="${REGLINUX_BINARIES_DIR}" --config="${REGLINUX_BINARIES_DIR}/genimage-boot.cfg" --tmppath="${GENIMAGE_TMP}"
-		"${HOST_DIR}/bin/syslinux" -i "${REGLINUX_BINARIES_DIR}/boot.vfat" -d "/boot/syslinux" || exit 1
-		# remove genimage temp path as sometimes genimage v14 fails to start
-		rm -rf ${GENIMAGE_TMP}
-		mkdir ${GENIMAGE_TMP}
-    fi
-    ###
     run_with_log "genimage-${REGLINUX_SUBTARGET}" "${HOST_DIR}/bin/genimage" --rootpath="${TARGET_DIR}" --inputpath="${REGLINUX_BINARIES_DIR}/boot" --outputpath="${REGLINUX_BINARIES_DIR}" --config="${REGLINUX_BINARIES_DIR}/genimage.cfg" --tmppath="${GENIMAGE_TMP}"
+
+    "${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/check-boot-space.sh" "${HOST_DIR}" "${REGLINUX_BINARIES_DIR}/boot" "${REGLINUX_BINARIES_DIR}" || exit 1
+
+    # Install GRUB2 BIOS boot code into MBR + link to BIOS boot partition (GPT)
+    if [ -f "${BINARIES_DIR}/grub.img" ]; then
+        echo "installing GRUB2 BIOS boot code" >&2
+        GRUB_BUILD_DIR="${BUILD_DIR}/grub2-$(sed -rn 's/^GRUB2_VERSION = (.*)$/\1/p' "${BR2_EXTERNAL_REGLINUX_PATH}/buildroot/boot/grub2/grub2.mk")/build-i386-pc/grub-core"
+        python3 "${BR2_EXTERNAL_REGLINUX_PATH}/board/scripts/grub-bios-install.py" \
+            "${GRUB_BUILD_DIR}/boot.img" "${BINARIES_DIR}/grub.img" \
+            "${REGLINUX_BINARIES_DIR}/reglinux.img" || exit 1
+    fi
+
+    # Optional board hook: derive extra images from reglinux.img (e.g. an
+    # alternative boot chain). It writes next to REGLINUXIMG; compressed and
+    # checksummed with the main image below.
+    if [ -x "${GENIMAGEDIR}/post-genimage.sh" ]; then
+        "${GENIMAGEDIR}/post-genimage.sh" "${HOST_DIR}" "${GENIMAGEDIR}" \
+            "${REGLINUX_BINARIES_DIR}/reglinux.img" "${REGLINUXIMG}" || exit 1
+    fi
 
     rm -f "${REGLINUX_BINARIES_DIR}/boot.vfat" || exit 1
     rm -f "${REGLINUX_BINARIES_DIR}/userdata.ext4" || exit 1
-    mv "${REGLINUX_BINARIES_DIR}/reglinux.img" "${BATOCERAIMG}" || exit 1
-    "${HOST_DIR}/usr/bin/pigz" -1 -p 4 "${BATOCERAIMG}" || exit 1
+    mv "${REGLINUX_BINARIES_DIR}/reglinux.img" "${REGLINUXIMG}" || exit 1
+    "${HOST_DIR}/usr/bin/pigz" -1 -p 4 "${REGLINUXIMG}" || exit 1
 
     # delete the boot
     rm -rf "${REGLINUX_BINARIES_DIR}/boot" || exit 1
@@ -138,8 +151,10 @@ do
     if [ "${REGLINUX_LOWER_TARGET}" = "${REGLINUX_SUBTARGET}" ]; then
         REGLINUX_SUBTARGET="${REGLINUX_LOWER_TARGET}"
     fi
-    for FILE in "${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}/boot-${REGLINUX_SUBTARGET}.tar.zst" "${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}/reglinux-"*".img.gz"
+    for FILE in "${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}/boot-${REGLINUX_SUBTARGET}.tar.zst" \
+                "${REGLINUX_BINARIES_DIR}/images/${REGLINUX_SUBTARGET}/reglinux-"*".img.gz"
     do
+        [ -e "${FILE}" ] || continue
         echo "creating ${FILE}.md5"
         CKS=$(md5sum "${FILE}" | sed -e s+'^\([^ ]*\) .*$'+'\1'+)
         echo "${CKS}" > "${FILE}.md5"
