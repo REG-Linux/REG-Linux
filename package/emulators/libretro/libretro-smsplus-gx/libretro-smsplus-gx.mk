@@ -3,8 +3,8 @@
 # libretro-smsplus-gx
 #
 ################################################################################
-# Version: Commits on Jun 25, 2026
-LIBRETRO_SMSPLUS_GX_VERSION = 8a63f82d3c3bbf7215a31f86a4aaa13fb68a579f
+# Version: Commits on Nov 23, 2026
+LIBRETRO_SMSPLUS_GX_VERSION = ebb3fe198834b655162aed6a58cba270ff3de508
 LIBRETRO_SMSPLUS_GX_SITE = $(call github,libretro,smsplus-gx,$(LIBRETRO_SMSPLUS_GX_VERSION))
 LIBRETRO_SMSPLUS_GX_LICENSE = GPL-2.0
 

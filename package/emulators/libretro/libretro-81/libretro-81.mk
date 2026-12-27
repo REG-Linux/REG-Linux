@@ -3,8 +3,8 @@
 # libretro-81
 #
 ################################################################################
-# Version.: Commits on Apr 20, 2026
-LIBRETRO_81_VERSION = fa7094910d040baa5fd8b11dbf6a1a618330ecd9
+# Version: Commits on Dec 14, 2026
+LIBRETRO_81_VERSION = 23d3c04f6b0ad608a70a6a958aa2164952a35444
 LIBRETRO_81_SITE = $(call github,libretro,81-libretro,$(LIBRETRO_81_VERSION))
 LIBRETRO_81_LICENSE = GPLv3
 LIBRETRO_81_LICENSE_FILES = LICENSE

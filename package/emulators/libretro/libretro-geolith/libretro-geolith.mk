@@ -4,8 +4,8 @@
 # libretro-geolith
 #
 ################################################################################
-# Version: Commits on Aug 29, 2026
-LIBRETRO_GEOLITH_VERSION = 57622ca5aee387867637d51ec553e0d745f6f210
+# Version: Commits on Nov 30, 2026
+LIBRETRO_GEOLITH_VERSION = b165a0dfbfcb3b048f6da3f61cbeab2cc57f9a43
 LIBRETRO_GEOLITH_SITE = https://github.com/libretro/geolith-libretro.git
 LIBRETRO_GEOLITH_SITE_METHOD = git
 LIBRETRO_GEOLITH_LICENSE = BSD

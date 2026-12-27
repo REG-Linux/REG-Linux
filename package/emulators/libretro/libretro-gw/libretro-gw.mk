@@ -3,8 +3,8 @@
 # libretro-gw
 #
 ################################################################################
-# Version: Commits on Apr 20, 2026
-LIBRETRO_GW_VERSION = 91d599b951e7bfe7e040347f58667cba20074adc
+# Version: Commits on Dec 15, 2026
+LIBRETRO_GW_VERSION = 864cffd1a73acfecc79c9e9daec9f45d71b44efd
 LIBRETRO_GW_SITE = $(call github,libretro,gw-libretro,$(LIBRETRO_GW_VERSION))
 LIBRETRO_GW_LICENSE = Zlib
 

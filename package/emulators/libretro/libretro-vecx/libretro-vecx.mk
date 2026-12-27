@@ -3,8 +3,8 @@
 # libretro-vecx
 #
 ################################################################################
-# Version.: Commits on Apr 11, 2026
-LIBRETRO_VECX_VERSION = 8f671cc9d737f2890c3ce19e177e2984dcae121f
+# Version: Commits on Dec 26, 2026
+LIBRETRO_VECX_VERSION = 12140f798801cff7e4d132b4eb6f0483538ed243
 LIBRETRO_VECX_SITE = $(call github,libretro,libretro-vecx,$(LIBRETRO_VECX_VERSION))
 LIBRETRO_VECX_LICENSE = GPL-3.0
 

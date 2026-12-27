@@ -3,8 +3,8 @@
 # libretro-pocketsnes
 #
 ################################################################################
-# Version: Commits on Jun 25, 2026
-LIBRETRO_POCKETSNES_VERSION = 5bd8bd6d449be8a2ef7909e1aeb2bd8c9c0da8cb
+# Version: Commits on Dec 13, 2026
+LIBRETRO_POCKETSNES_VERSION = 42779d0fae5da7cb66a5fef21f504a079078d91a
 LIBRETRO_POCKETSNES_SITE = $(call github,libretro,snes9x2002,$(LIBRETRO_POCKETSNES_VERSION))
 LIBRETRO_POCKETSNES_LICENSE = Non-commercial, GPL-2.0+ (ZSNES DSP-1 dsp1emu.c, compiled in)
 

@@ -5,7 +5,7 @@
 ################################################################################
 # Community fork of xenia-canary. Pinned to the edge branch HEAD as of
 # 2026-09-01 - not a tag, this project doesn't cut them.
-XENIA_EDGE_VERSION = 7be830a2dd9c7336dedea5f134d0f79adcefb46e
+XENIA_EDGE_VERSION = df27fc2b1dc6e51a29943f4c6d959af571bb83ad
 XENIA_EDGE_SITE = https://github.com/has207/xenia-edge
 XENIA_EDGE_SITE_METHOD = git
 XENIA_EDGE_GIT_SUBMODULES = YES

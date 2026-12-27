@@ -3,8 +3,8 @@
 # libretro-emuscv
 #
 ################################################################################
-# Version: Commits on 18 Out, 2022
-LIBRETRO_EMUSCV_VERSION = dfce10df090ce3f5eb23bdbee289702ec1478246
+# Version: Commits on Oct 14, 2026
+LIBRETRO_EMUSCV_VERSION = 33900ce24f45c429b533fdae7844e04d64a9a1b9
 LIBRETRO_EMUSCV_SITE = https://gitlab.com/MaaaX-EmuSCV/libretro-emuscv.git
 LIBRETRO_EMUSCV_SITE_METHOD = git
 LIBRETRO_EMUSCV_LICENSE = GPLv2

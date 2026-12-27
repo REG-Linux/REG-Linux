@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-CLK_VERSION = 2026-12-10
+CLK_VERSION = 2026-12-17
 CLK_SITE = https://github.com/TomHarte/CLK
 CLK_SITE_METHOD=git
 CLK_LICENSE = GPLv3

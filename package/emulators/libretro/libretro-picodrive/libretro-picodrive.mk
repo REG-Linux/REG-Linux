@@ -4,7 +4,7 @@
 #
 ################################################################################
 # Version: Release on Aug 30, 2026 (unstable, waiting for 2.06)
-LIBRETRO_PICODRIVE_VERSION = ddba40e28304725dc6f3648e62dd024790f56713
+LIBRETRO_PICODRIVE_VERSION = ea492ccde64acd11eb0e492001b9274d4d410d90
 LIBRETRO_PICODRIVE_SITE = https://github.com/irixxxx/picodrive.git
 LIBRETRO_PICODRIVE_SITE_METHOD=git
 LIBRETRO_PICODRIVE_GIT_SUBMODULES=YES

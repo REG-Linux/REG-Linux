@@ -3,8 +3,8 @@
 # libretro-pcsx
 #
 ################################################################################
-# Version: Commits on Sep 1, 2026
-LIBRETRO_PCSX_VERSION = 05c4dbfa8e4d994820b278345316ce8cbed4209f
+# Version: Commits on Dec 14, 2026
+LIBRETRO_PCSX_VERSION = e18c57469424764a191275868fa292da5899cb42
 LIBRETRO_PCSX_SITE = $(call github,libretro,pcsx_rearmed,$(LIBRETRO_PCSX_VERSION))
 LIBRETRO_PCSX_LICENSE = GPLv2
 
