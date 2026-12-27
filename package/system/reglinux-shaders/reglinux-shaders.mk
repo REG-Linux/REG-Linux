@@ -14,7 +14,7 @@
 ################################################################################
 
 # --- glsl-shaders (primary source, always downloaded) ---
-REGLINUX_SHADERS_VERSION = ebe123c55fa8538ec6abfa3eaa22d87f91e36679
+REGLINUX_SHADERS_VERSION = 4e970d4c16a9ea46ae3426d9c339a47326d85082
 REGLINUX_SHADERS_SITE    = https://github.com/libretro/glsl-shaders/archive
 REGLINUX_SHADERS_SOURCE  = $(REGLINUX_SHADERS_VERSION).tar.gz
 REGLINUX_SHADERS_LICENSE = GPL-2.0+
@@ -45,14 +45,6 @@ define REGLINUX_SHADERS_EXTRACT_SLANG
 			-xf $($(PKG)_DL_DIR)/$(REGLINUX_SHADERS_SLANG_TARBALL))
 endef
 REGLINUX_SHADERS_POST_EXTRACT_HOOKS += REGLINUX_SHADERS_EXTRACT_SLANG
-
-# REG's own presets (files/, same layout as glsl-shaders): copied into the
-# extracted tree so the manifest lists them like any upstream preset.
-# crt/crt-mali*: crt-pi with its parameters baked in, for Mali-400/450.
-define REGLINUX_SHADERS_ADD_REG_PRESETS
-	cp -r $(REGLINUX_SHADERS_PKGDIR)/files/. $(@D)/
-endef
-REGLINUX_SHADERS_POST_EXTRACT_HOOKS += REGLINUX_SHADERS_ADD_REG_PRESETS
 
 define REGLINUX_SHADERS_INSTALL_TARGET_CMDS
 	mkdir -p $(REGLINUX_SHADERS_DESTDIR)
