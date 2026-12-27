@@ -1,17 +1,19 @@
 diff --git a/package/pipewire/pipewire.mk b/package/pipewire/pipewire.mk
-index c1dc2aa0cc..e9e3ad1dd1 100644
+index c1dc2aa0cc..02518fc451 100644
 --- a/package/pipewire/pipewire.mk
 +++ b/package/pipewire/pipewire.mk
-@@ -4,7 +4,7 @@
+@@ -4,15 +4,16 @@
  #
  ################################################################################
  
 -PIPEWIRE_VERSION = 1.2.8
+-PIPEWIRE_SOURCE = pipewire-$(PIPEWIRE_VERSION).tar.bz2
+-PIPEWIRE_SITE = https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/$(PIPEWIRE_VERSION)
 +PIPEWIRE_VERSION = 1.4.11
- PIPEWIRE_SOURCE = pipewire-$(PIPEWIRE_VERSION).tar.bz2
- PIPEWIRE_SITE = https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/$(PIPEWIRE_VERSION)
++PIPEWIRE_SITE = $(call github,PipeWire,pipewire,$(PIPEWIRE_VERSION))
  PIPEWIRE_LICENSE = MIT, LGPL-2.1+ (libspa-alsa), GPL-2.0 (libjackserver)
-@@ -13,6 +13,8 @@ PIPEWIRE_INSTALL_STAGING = YES
+ PIPEWIRE_LICENSE_FILES = COPYING LICENSE
+ PIPEWIRE_INSTALL_STAGING = YES
  PIPEWIRE_DEPENDENCIES = host-pkgconf $(TARGET_NLS_DEPENDENCIES)
  PIPEWIRE_LDFLAGS = $(TARGET_NLS_LIBS)
  
@@ -20,7 +22,7 @@ index c1dc2aa0cc..e9e3ad1dd1 100644
  PIPEWIRE_CONF_OPTS += \
  	-Ddocs=disabled \
  	-Dman=disabled \
-@@ -20,7 +22,6 @@ PIPEWIRE_CONF_OPTS += \
+@@ -20,7 +21,6 @@ PIPEWIRE_CONF_OPTS += \
  	-Dspa-plugins=enabled \
  	-Daudiomixer=enabled \
  	-Daudioconvert=enabled \
@@ -28,7 +30,7 @@ index c1dc2aa0cc..e9e3ad1dd1 100644
  	-Dbluez5-codec-lc3plus=disabled \
  	-Dcontrol=enabled \
  	-Daudiotestsrc=enabled \
-@@ -30,8 +31,7 @@ PIPEWIRE_CONF_OPTS += \
+@@ -30,8 +30,7 @@ PIPEWIRE_CONF_OPTS += \
  	-Dvideoconvert=enabled \
  	-Dvideotestsrc=enabled \
  	-Dvolume=enabled \
@@ -38,7 +40,7 @@ index c1dc2aa0cc..e9e3ad1dd1 100644
  	-Dlegacy-rtkit=false \
  	-Davb=disabled \
  	-Droc=disabled \
-@@ -39,7 +39,11 @@ PIPEWIRE_CONF_OPTS += \
+@@ -39,7 +38,11 @@ PIPEWIRE_CONF_OPTS += \
  	-Dlibmysofa=disabled \
  	-Dlibffado=disabled \
  	-Dflatpak=disabled \
@@ -51,7 +53,7 @@ index c1dc2aa0cc..e9e3ad1dd1 100644
  
  ifeq ($(BR2_PACKAGE_DBUS),y)
  PIPEWIRE_CONF_OPTS += -Ddbus=enabled
-@@ -132,12 +136,8 @@ else
+@@ -132,12 +135,8 @@ else
  PIPEWIRE_CONF_OPTS += -Dbluez5=disabled
  endif
  
@@ -65,7 +67,7 @@ index c1dc2aa0cc..e9e3ad1dd1 100644
  
  ifeq ($(BR2_PACKAGE_NCURSES_WCHAR),y)
  PIPEWIRE_DEPENDENCIES += ncurses
-@@ -191,6 +191,14 @@ else
+@@ -191,6 +190,14 @@ else
  PIPEWIRE_CONF_OPTS += -Dlibusb=disabled
  endif
  
@@ -80,7 +82,7 @@ index c1dc2aa0cc..e9e3ad1dd1 100644
  ifeq ($(BR2_PACKAGE_LIBSNDFILE),y)
  PIPEWIRE_CONF_OPTS += -Dpw-cat=enabled -Dsndfile=enabled
  PIPEWIRE_DEPENDENCIES += libsndfile
-@@ -219,13 +227,6 @@ else
+@@ -219,13 +226,6 @@ else
  PIPEWIRE_CONF_OPTS += -Dreadline=disabled
  endif
  
