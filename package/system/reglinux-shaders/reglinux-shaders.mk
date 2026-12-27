@@ -17,8 +17,14 @@
 REGLINUX_SHADERS_VERSION = 4e970d4c16a9ea46ae3426d9c339a47326d85082
 REGLINUX_SHADERS_SITE    = https://github.com/libretro/glsl-shaders/archive
 REGLINUX_SHADERS_SOURCE  = $(REGLINUX_SHADERS_VERSION).tar.gz
-REGLINUX_SHADERS_LICENSE = GPL-2.0+
-REGLINUX_SHADERS_LICENSE_FILES = LICENSE
+# No licence for the whole repository: each shader has its own, in its header.
+# List the GPL text, and one shader for each of the other licences.
+REGLINUX_SHADERS_LICENSE = GPL-2.0+, MIT, ISC, Unlicense, public domain
+REGLINUX_SHADERS_LICENSE_FILES = \
+	crt/shaders/crt-royale/LICENSE.TXT \
+	crt/shaders/crt-lottes-fast.glsl \
+	interpolation/shaders/pixellate.glsl \
+	xbr/shaders/xbr-lv2.glsl
 
 # --- slang-shaders (extra download, only materialised at T4) ---
 REGLINUX_SHADERS_SLANG_VERSION = 11c7f492a07e4fd8940a7d6b367f85ef7effabea
@@ -27,6 +33,8 @@ REGLINUX_SHADERS_SLANG_URL     = https://github.com/libretro/slang-shaders/archi
 
 ifeq ($(BR2_PACKAGE_REGLINUX_SHADERS_GPU_TIER),"T4")
 REGLINUX_SHADERS_EXTRA_DOWNLOADS = $(REGLINUX_SHADERS_SLANG_URL)
+REGLINUX_SHADERS_LICENSE += , GPL-3.0+ (some slang shaders)
+REGLINUX_SHADERS_LICENSE_FILES += slang-shaders/bezel/scanline-classic/COPYING
 endif
 
 REGLINUX_SHADERS_INSTALL_STAGING = NO
