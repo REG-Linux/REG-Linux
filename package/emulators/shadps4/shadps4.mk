@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-SHADPS4_VERSION = v.0.21.0
+SHADPS4_VERSION = v.0.22.0
 SHADPS4_SITE = https://github.com/shadps4-emu/shadPS4.git
 SHADPS4_SITE_METHOD=git
 SHADPS4_GIT_SUBMODULES=YES
@@ -28,6 +28,8 @@ SHADPS4_CONF_OPTS += -DENABLE_UPDATER=OFF
 SHADPS4_CONF_OPTS += -DSDL_X11_XSCRNSAVER=OFF
 # host shaders are compiled at build time: use the host glslang (0002)
 SHADPS4_CONF_OPTS += -DGLSLANG_COMPILER_HOST=$(HOST_DIR)/bin/glslang
+# std::atomic<std::optional<u64>> in the AV player: 16-byte atomics
+SHADPS4_CONF_OPTS += -DCMAKE_CXX_STANDARD_LIBRARIES=-latomic
 
 define SHADPS4_INSTALL_TARGET_CMDS
 	 mkdir -p $(TARGET_DIR)/usr/bin/shadps4

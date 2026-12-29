@@ -1,0 +1,27 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] GLideNHQ: define STDC for zlib-ng
+
+The bundled zstd zlib wrapper includes string.h and stdlib.h only when
+STDC is defined. zlib's zconf.h defines it, zlib-ng's does not:
+
+  zstd/gzwrite.c:161:13: error: implicit declaration of function 'memset'
+
+Only x86 sees this: the patch next to this one makes it use the system
+headers instead of the zlib ones that come with GLideN64.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+diff --git a/src/GLideNHQ/CMakeLists.txt b/src/GLideNHQ/CMakeLists.txt
+index 165bdab..2428b84 100644
+--- a/src/GLideNHQ/CMakeLists.txt
++++ b/src/GLideNHQ/CMakeLists.txt
+@@ -32,7 +32,8 @@ list(APPEND GLideNHQ_SOURCES
+   zstd/gzread.c
+   zstd/gzwrite.c
+ )
+-add_definitions( -DZWRAP_USE_ZSTD )
++# zlib-ng's zconf.h does not define STDC, which gzguts.h needs
++add_definitions( -DZWRAP_USE_ZSTD -DSTDC )
+ 
+ if(MINGW OR PANDORA OR BCMHOST)
+   include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/../osal )

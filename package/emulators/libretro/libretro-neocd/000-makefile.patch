@@ -43,17 +43,6 @@ index 553c233..456652d 100644
  else ifeq ($(platform), linux-portable)
     TARGET := $(TARGET_NAME)_libretro.$(EXT)
     fpic := -fPIC -nostdlib
-@@ -265,8 +265,8 @@
- endif
- 
- ifeq ($(USE_LTO), 1)
--   CFLAGS += -flto -fuse-linker-plugin
--   CXXFLAGS += -flto -fuse-linker-plugin
-+   CFLAGS += -flto=auto -fuse-linker-plugin
-+   CXXFLAGS += -flto=auto -fuse-linker-plugin
- endif
- 
- GIT_VERSION := " $(shell git rev-parse --short HEAD || echo unknown)"
 diff --git a/src/path.cpp b/src/path.cpp
 index 79e7f85..ac0b4a2 100644
 --- a/src/path.cpp

@@ -3,8 +3,8 @@
 # EKA2L1
 #
 ################################################################################
-# Version: Commits on Nov 2, 2026 (includes EKA2L1#916 and #981)
-EKA2L1_VERSION = bf97228c4cb63b0852be693c6f697229e213cd91
+# Version: Commits on Dec 26, 2026
+EKA2L1_VERSION = e01eaebc8d4fe5128d363e99da4478855e575477
 EKA2L1_SITE = https://github.com/EKA2L1/EKA2L1.git
 EKA2L1_SITE_METHOD = git
 EKA2L1_GIT_SUBMODULES = YES
@@ -26,7 +26,7 @@ EKA2L1_CONF_OPTS += -DENABLE_PROGRAMS=OFF # for mbedtls
 # Bundled freetype: Symbian fonts need none of these; do not let it pick
 # whatever the staging dir happens to have
 EKA2L1_CONF_OPTS += -DFT_DISABLE_PNG=ON -DFT_DISABLE_BZIP2=ON -DFT_DISABLE_BROTLI=ON
-# The system FFmpeg (patch 0001), with the EPOC Record demuxer and the
+# The system FFmpeg, with the EPOC Record demuxer and the
 # opencore AMR-NB encoder EKA2L1's own FFmpeg build has (board/patches/ffmpeg)
 EKA2L1_CONF_OPTS += -DEKA2L1_USE_SYSTEM_FFMPEG=ON
 

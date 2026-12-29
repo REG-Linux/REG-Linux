@@ -3,8 +3,8 @@
 # libretro-fmsx
 #
 ################################################################################
-# Version: Commits on Jun 4, 2026
-LIBRETRO_FMSX_VERSION = f013e213458e06d9df718e4bc4b09d46f88aa899
+# Version: Commits on Dec 25, 2026
+LIBRETRO_FMSX_VERSION = 5c468ef2972ae74f20b14e9840f470f3e977b0ca
 LIBRETRO_FMSX_SITE = $(call github,libretro,fmsx-libretro,$(LIBRETRO_FMSX_VERSION))
 LIBRETRO_FMSX_LICENSE = Non-commercial (fMSX licence), GPL-2.0+ (Nuked OPLL, compiled in)
 

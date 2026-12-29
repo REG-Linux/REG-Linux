@@ -5,7 +5,7 @@
 ################################################################################
 
 # Unstable because of WIP aarch64 upstreamed support
-CEMU_VERSION = 2a7f632d26fb1e3d02a07d6a8055c1bb2a391c13
+CEMU_VERSION = c9f3f1b43562e819a393f1cc92ce877484aeb368
 CEMU_SITE = https://github.com/cemu-project/Cemu
 CEMU_LICENSE = GPLv2
 CEMU_SITE_METHOD=git

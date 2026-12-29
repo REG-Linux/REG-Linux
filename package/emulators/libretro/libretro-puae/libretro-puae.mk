@@ -3,8 +3,8 @@
 # libretro-puae
 #
 ################################################################################
-# Version: Commits on May 24, 2025
-LIBRETRO_PUAE_VERSION = f1c248602abb58e7c570feec3f59f4677407b252
+# Version: Commits on Dec 14, 2026
+LIBRETRO_PUAE_VERSION = cf9ae8b26fdb9a8c81f49cb4cc2345df9e758c53
 LIBRETRO_PUAE_SITE = $(call github,libretro,libretro-uae,$(LIBRETRO_PUAE_VERSION))
 LIBRETRO_PUAE_LICENSE = GPL-2.0
 

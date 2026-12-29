@@ -5,7 +5,7 @@
 ################################################################################
 # Version: Commits on Nov 3, 2021
 # Do not upgrade this commit: https://github.com/libretro/libretro-o2em/issues/57
-LIBRETRO_O2EM_VERSION = c039e83f2589cb9d21b9aa5dc211954234ab8c97
+LIBRETRO_O2EM_VERSION = 14629e951febf3ff15d3ecb47cc8b4d010e8f535
 LIBRETRO_O2EM_SITE = $(call github,libretro,libretro-o2em,$(LIBRETRO_O2EM_VERSION))
 LIBRETRO_O2EM_LICENSE = Artistic License
 

@@ -3,8 +3,8 @@
 # libretro-swanstation
 #
 ################################################################################
-# Version: Commits on Aug 11, 2026
-LIBRETRO_SWANSTATION_VERSION = 7f69c199ed88d5723f71dd3a6e9c1b7a45b535a6
+# Version: Commits on Dec 26, 2026
+LIBRETRO_SWANSTATION_VERSION = 2f1c400d4f65b6061f307bcd936ed9337cee3c1f
 LIBRETRO_SWANSTATION_SITE = $(call github,libretro,swanstation,$(LIBRETRO_SWANSTATION_VERSION))
 LIBRETRO_SWANSTATION_LICENSE = GPLv2
 LIBRETRO_SWANSTATION_DEPENDENCIES = fmt boost ffmpeg

@@ -3,8 +3,8 @@
 # libretro-xmil
 #
 ################################################################################
-# Version: Commits on Aug 23, 2026
-LIBRETRO_XMIL_VERSION = 3106aa54ffb244cca4019a6e95dacaa698781bc3
+# Version: Commits on Dec 13, 2026
+LIBRETRO_XMIL_VERSION = b04001664e6f2620e04bc5408b3decda4a185f54
 LIBRETRO_XMIL_SITE = https://github.com/libretro/xmil-libretro
 LIBRETRO_XMIL_SITE_METHOD=git
 LIBRETRO_XMIL_GIT_SUBMODULES=YES

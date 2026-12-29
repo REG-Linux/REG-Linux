@@ -3,8 +3,8 @@
 # libretro-theodore
 #
 ################################################################################
-# Version: Commits on Aug 17, 2026
-LIBRETRO_THEODORE_VERSION = 4d469ce0f71ee046ceb78cdbf8e9f18364aaa918
+# Version: Commits on Dec 26, 2026
+LIBRETRO_THEODORE_VERSION = c9233cea50ace10a5a979a413d429f7e56375e9c
 LIBRETRO_THEODORE_SITE = https://github.com/Zlika/theodore.git
 LIBRETRO_THEODORE_SITE_METHOD = git
 # src/libretro-common is a submodule since Aug 2026; archive tarballs omit it

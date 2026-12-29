@@ -5,36 +5,11 @@ Subject: [PATCH] hack zip msu1 fixup
  author of REG commit 79549aeca0 (2025-10-19), which added it]
 Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
 ---
---- a/loadzip.cpp	2024-10-22 05:46:40.000000000 +0800
-+++ b/loadzip.cpp	2025-10-18 22:56:12.639389318 +0800
-@@ -57,6 +57,13 @@
- 			break;
- 		}
- 
-+		if (len > 4 && name[len - 4] == '.' && name[len - 3] == 's' && name[len - 2] == 'f' && name[len - 1] == 'c')
-+		{
-+			strcpy(filename, name);
-+			filesize = info.uncompressed_size;
-+			break;
-+		}
-+
- 		if (strncasecmp(name, "program.rom", 11) == 0)
- 		{
- 			strcpy(filename, name);
-@@ -68,8 +75,8 @@
- 	}
- 
- 	int len = strlen(zipname);
--	if (!(port == UNZ_END_OF_LIST_OF_FILE || port == UNZ_OK) || filesize == 0 ||
--		(len > 5 && strcasecmp(zipname + len - 5, ".msu1") == 0 && strcasecmp(filename, "program.rom") != 0))
-+	if (!(port == UNZ_END_OF_LIST_OF_FILE || port == UNZ_OK) || filesize == 0 /*||
-+		(len > 5 && strcasecmp(zipname + len - 5, ".msu1") == 0 && strcasecmp(filename, "program.rom") != 0)*/)
- 	{
- 		if (unzClose(file) != UNZ_OK)
- 			assert(FALSE);
---- a/libretro/libretro.cpp	2025-10-17 00:15:17.555208008 +0800
-+++ b/libretro/libretro.cpp	2025-10-18 22:54:56.843855711 +0800
-@@ -819,7 +819,7 @@
+diff --git a/libretro/libretro.cpp b/libretro/libretro.cpp
+index 9b31592..b105782 100644
+--- a/libretro/libretro.cpp
++++ b/libretro/libretro.cpp
+@@ -1102,7 +1102,7 @@ void retro_get_system_info(struct retro_system_info *info)
  #endif
      info->library_version = VERSION GIT_VERSION;
      info->valid_extensions = "smc|sfc|swc|fig|bs|st|zip|msu1";
@@ -43,3 +18,44 @@ Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
      info->block_extract = false;
  }
  
+diff --git a/loadzip.cpp b/loadzip.cpp
+index 9adfd36..4f2bc84 100644
+--- a/loadzip.cpp
++++ b/loadzip.cpp
+@@ -49,6 +49,13 @@ static int find_rom_entry (const struct zip_archive *ar, uint32 *out_size)
+ 			break;
+ 		}
+ 
++		if (len > 4 && strcmp(name + len - 4, ".sfc") == 0)
++		{
++			best = i;
++			best_size = size;
++			break;
++		}
++
+ 		if (strncasecmp(name, "program.rom", 11) == 0)
+ 		{
+ 			best = i;
+@@ -67,7 +74,6 @@ bool8 LoadZip (const char *zipname, uint32 *TotalFileSize, uint8 *buffer)
+ 	char			filename[ZIP_MAX_NAME];
+ 	uint32			filesize = 0;
+ 	int			idx;
+-	int			len;
+ 
+ 	*TotalFileSize = 0;
+ 
+@@ -83,14 +89,6 @@ bool8 LoadZip (const char *zipname, uint32 *TotalFileSize, uint8 *buffer)
+ 
+ 	strcpy(filename, ar.entries[idx].name);
+ 
+-	len = (int) strlen(zipname);
+-	if (len > 5 && strcasecmp(zipname + len - 5, ".msu1") == 0 &&
+-	    strcasecmp(filename, "program.rom") != 0)
+-	{
+-		zip_archive_close(&ar);
+-		return (FALSE);
+-	}
+-
+ 	// find extension
+ 	char	tmp[2] = { 0, 0 };
+ 	char	*ext = strrchr(filename, '.');

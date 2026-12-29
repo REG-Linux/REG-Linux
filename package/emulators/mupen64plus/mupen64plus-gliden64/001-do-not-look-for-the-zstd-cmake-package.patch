@@ -1,0 +1,27 @@
+From: Romain TISSERAND <romain.tisserand@gmail.com>
+Subject: [PATCH] GLideNHQ: do not look for the zstd CMake package
+
+Buildroot builds zstd with its Makefile, which installs no
+zstdConfig.cmake. The library is linked by name anyway, so the lookup is
+not needed.
+
+Signed-off-by: Romain TISSERAND <romain.tisserand@gmail.com>
+---
+--- a/src/GLideNHQ/CMakeLists.txt
++++ b/src/GLideNHQ/CMakeLists.txt
+@@ -97,7 +97,6 @@
+   if(MINGW OR BCMHOST OR APPLE OR USE_SYSTEM_LIBS)
+     FIND_PACKAGE( ZLIB REQUIRED )
+     FIND_PACKAGE( PNG REQUIRED )
+-    FIND_PACKAGE( zstd REQUIRED )
+     target_link_libraries(GLideNHQd
+       ${PNG_LIBRARIES}
+       ${ZLIB_LIBRARIES}
+@@ -139,7 +138,6 @@
+   elseif(BCMHOST OR MINGW OR APPLE OR USE_SYSTEM_LIBS)
+     FIND_PACKAGE( ZLIB REQUIRED )
+     FIND_PACKAGE( PNG REQUIRED )
+-    FIND_PACKAGE( zstd REQUIRED )
+     target_link_libraries(GLideNHQ
+       ${PNG_LIBRARIES}
+       ${ZLIB_LIBRARIES}

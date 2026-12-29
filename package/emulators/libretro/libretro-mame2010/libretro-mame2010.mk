@@ -3,8 +3,8 @@
 # libretro-mame2010
 #
 ################################################################################
-# Version.: Commits on Sep 2, 2026
-LIBRETRO_MAME2010_VERSION = dff8aadd1c3f38215af3955746d6e19abe0ddcea
+# Version: Commits on Nov 22, 2026
+LIBRETRO_MAME2010_VERSION = 16a9093cf0fded4895c035e7fb01e88f38eaf08d
 LIBRETRO_MAME2010_SITE = $(call github,libretro,mame2010-libretro,$(LIBRETRO_MAME2010_VERSION))
 LIBRETRO_MAME2010_LICENSE = MAME
 
