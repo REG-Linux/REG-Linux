@@ -1,0 +1,84 @@
+#!/bin/dash
+#
+# ODROID XU4 / HC1: after a warm reboot the on-board RTL8153 USB ethernet chip
+# sometimes fails to enumerate. It has no reset line: when eth0 is missing, cut
+# its supplies (LDO15 and LDO17 of the S2MPS11 PMIC) for half a second, once.
+
+[ "$1" = "start" ] || exit 0
+
+grep -qE "hardkernel,odroid-(xu4|hc1)" /proc/device-tree/compatible || exit 0
+
+NET=/sys/class/net/eth0
+PMIC=0x66
+LDO15=0x4b
+LDO17=0x4d
+
+log() {
+    echo "S07ethernet: $*" > /dev/kmsg
+}
+
+# wait_eth0 SECONDS
+wait_eth0() {
+    n=$(($1 * 5))
+    while [ ! -e "$NET" ]; do
+        [ "$n" -gt 0 ] || return 1
+        n=$((n - 1))
+        sleep 0.2
+    done
+}
+
+reg_read() {
+    i2ctransfer -f -y "$BUS" "w1@$PMIC" "$1" r1
+}
+
+reg_write() {
+    i2ctransfer -f -y "$BUS" "w2@$PMIC" "$1" "$2"
+}
+
+supplies_on() {
+    reg_write "$LDO15" "$V15"
+    reg_write "$LDO17" "$V17"
+}
+
+power_cycle() {
+    for d in /sys/bus/i2c/devices/*-0066; do
+        [ -e "$d" ] || return 1
+        BUS=${d##*/}
+        BUS=${BUS%-0066}
+        break
+    done
+
+    V15=$(reg_read "$LDO15") && V17=$(reg_read "$LDO17") || return 1
+    # bits 7:6 = enable; leave everything alone if a supply is already off
+    [ $((V15 & 0xc0)) -ne 0 ] && [ $((V17 & 0xc0)) -ne 0 ] || return 1
+
+    trap supplies_on EXIT
+    trap 'exit 1' HUP INT TERM
+    reg_write "$LDO15" $((V15 & 0x3f))
+    reg_write "$LDO17" $((V17 & 0x3f))
+    sleep 0.5
+    supplies_on
+    trap - EXIT
+}
+
+[ -e "$NET" ] && exit 0
+
+(
+    wait_eth0 6 && exit 0
+
+    log "eth0 is missing, power cycling the ethernet chip"
+    if ! power_cycle; then
+        log "power cycle failed"
+        exit 1
+    fi
+
+    if wait_eth0 15; then
+        log "eth0 is back"
+        # dhcpcd does not pick up an interface that shows up after it started
+        /etc/init.d/S08dhcpcd restart
+    else
+        log "eth0 is still missing"
+    fi
+) > /dev/null 2>&1 &
+
+exit 0
